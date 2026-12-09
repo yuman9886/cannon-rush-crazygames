@@ -46,7 +46,7 @@ import {
   wallBounds,
 } from './stages';
 import type { StageSpec, StageGimmicks, SkillKey, FinalBossType, HeroKey, MutatorKey, CannonStats } from './stages';
-import { getMasteryMult, formatGold } from './stages';
+import { getMasteryMult, formatGold, FONT } from './stages';
 import { sfx } from './audio';
 import { SpatialGrid } from './SpatialGrid';
 import { pickTacticalCards, findNewSynergies, getSynergyMatchFor } from './cards';
@@ -486,7 +486,7 @@ export class BattleScene extends Phaser.Scene {
       .setVisible(false);
     this.windLabel = this.add
       .text(-100, -100, '', {
-        fontFamily: "'Pretendard Variable',Pretendard,-apple-system,sans-serif",
+        fontFamily: FONT,
         fontSize: '9.5px',
         fontStyle: 'bold',
         align: 'center',
@@ -507,7 +507,7 @@ export class BattleScene extends Phaser.Scene {
       .setVisible(false);
     this.windLabel2 = this.add
       .text(-100, -100, '', {
-        fontFamily: "'Pretendard Variable',Pretendard,-apple-system,sans-serif",
+        fontFamily: FONT,
         fontSize: '9.5px',
         fontStyle: 'bold',
         align: 'center',
@@ -525,7 +525,7 @@ export class BattleScene extends Phaser.Scene {
       this.gateSwapChips.push(
         this.add
           .text(-100, -100, '', {
-            fontFamily: "'Pretendard Variable',Pretendard,-apple-system,sans-serif",
+            fontFamily: FONT,
             fontSize: '12px',
             fontStyle: 'bold',
             align: 'center',
@@ -575,7 +575,7 @@ export class BattleScene extends Phaser.Scene {
     this.movingBannerSpr = this.add.image(-100, -100, mbKey).setOrigin(0.5, 0.5).setDepth(18.3).setVisible(false);
     this.movingBannerTxt = this.add
       .text(-100, -100, '✨ x2', {
-        fontFamily: "'Pretendard Variable',Pretendard,-apple-system,sans-serif",
+        fontFamily: FONT,
         fontSize: '12px',
         fontStyle: 'bold',
         color: '#ffffff',
@@ -7961,11 +7961,13 @@ export class BattleScene extends Phaser.Scene {
       this.syncPropSprite(this.propCenterImg, null, 0, 0, 0, 0);
       const eqHero = this.cb.getSave().equippedHero;
       const shrineKey =
-        eqHero === 'lancer' && hasCustomAsset('prop-shrine-lancer')
-          ? 'prop-shrine-lancer'
-          : eqHero === 'archmage' && hasCustomAsset('prop-shrine-archmage')
-            ? 'prop-shrine-archmage'
-            : 'prop-shrine';
+        eqHero === 'bannerman' && hasCustomAsset('prop-shrine-bannerman')
+          ? 'prop-shrine-bannerman'
+          : eqHero === 'lancer' && hasCustomAsset('prop-shrine-lancer')
+            ? 'prop-shrine-lancer'
+            : eqHero === 'archmage' && hasCustomAsset('prop-shrine-archmage')
+              ? 'prop-shrine-archmage'
+              : 'prop-shrine';
       this.syncPropSprite(this.propRightImg, shrineKey, 316, -25, 88, 82);
     } else if (ti === 3) {
       this.syncPropSprite(this.propLeftImg, 'prop-bomb-single', 94.5, -18, 66, 68);
@@ -7980,11 +7982,13 @@ export class BattleScene extends Phaser.Scene {
       this.syncPropSprite(this.propCenterImg, null, 0, 0, 0, 0);
       const eqHero = this.cb.getSave().equippedHero;
       const shrineKey =
-        eqHero === 'lancer' && hasCustomAsset('prop-shrine-lancer')
-          ? 'prop-shrine-lancer'
-          : eqHero === 'archmage' && hasCustomAsset('prop-shrine-archmage')
-            ? 'prop-shrine-archmage'
-            : 'prop-shrine';
+        eqHero === 'bannerman' && hasCustomAsset('prop-shrine-bannerman')
+          ? 'prop-shrine-bannerman'
+          : eqHero === 'lancer' && hasCustomAsset('prop-shrine-lancer')
+            ? 'prop-shrine-lancer'
+            : eqHero === 'archmage' && hasCustomAsset('prop-shrine-archmage')
+              ? 'prop-shrine-archmage'
+              : 'prop-shrine';
       this.syncPropSprite(this.propRightImg, shrineKey, 325.5, -24, 80, 74);
     } else if (ti === 6) {
       this.syncPropSprite(this.propLeftImg, 'prop-shrine', 104, -22, 74, 72, HERO_SHRINE_Y);
@@ -7995,11 +7999,13 @@ export class BattleScene extends Phaser.Scene {
       this.syncPropSprite(this.propCenterImg, 'prop-bomb-triple', 274, -21, 62, 60);
       const eqHero = this.cb.getSave().equippedHero;
       const shrineKey =
-        eqHero === 'lancer' && hasCustomAsset('prop-shrine-lancer')
-          ? 'prop-shrine-lancer'
-          : eqHero === 'archmage' && hasCustomAsset('prop-shrine-archmage')
-            ? 'prop-shrine-archmage'
-            : 'prop-shrine';
+        eqHero === 'bannerman' && hasCustomAsset('prop-shrine-bannerman')
+          ? 'prop-shrine-bannerman'
+          : eqHero === 'lancer' && hasCustomAsset('prop-shrine-lancer')
+            ? 'prop-shrine-lancer'
+            : eqHero === 'archmage' && hasCustomAsset('prop-shrine-archmage')
+              ? 'prop-shrine-archmage'
+              : 'prop-shrine';
       this.syncPropSprite(this.propRightImg, shrineKey, 338, -24, 68, 60);
     } else {
       this.syncPropSprite(this.propLeftImg, null, 0, 0, 0, 0);

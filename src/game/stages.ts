@@ -20,7 +20,7 @@ export const DIV4_2 = 210;
 export const DIV4_3 = 287;
 export const BREACH_Y = 628;
 export const CAN_Y = 668;
-export const FONT = "'Pretendard Variable',Pretendard,-apple-system,sans-serif";
+export const FONT = "'Lilita One', 'Nunito', sans-serif";
 
 export const BASE_FIRE_RATE = 3.0;
 export const SKILL_MAX_LV = 10;
@@ -948,7 +948,7 @@ export const THEMES: ThemeInfo[] = [
   },
 ];
 
-const SAVE_KEY = 'top_lords_timber_v7';
+export const SAVE_KEY = 'cannon_rush_cg_v1';
 const mem: Record<string, string> = {};
 const UPG_BASE: Record<UpgradeKey, number> = { march: 90, multi: 95, rope: 95, gold: 90 };
 

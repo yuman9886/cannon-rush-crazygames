@@ -1,10 +1,9 @@
 import { isDevSandbox } from './devMode';
 
-export const SUPABASE_URL =
-  (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://gvmjlkopmrrwxkunoplt.supabase.co';
-export const SUPABASE_ANON_KEY =
-  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
-  'sb_publishable_8NIfGui3W8evaT1wmX3kcA_5l5Lwqra';
+// CrazyGames build: no third-party backend. Remote leaderboard / config requests are fully disabled
+// and only the local personal-best cache is used.
+export const SUPABASE_URL = '';
+export const SUPABASE_ANON_KEY = '';
 
 const PROFILE_KEY = 'cannon_rush_player_profile_v1';
 const LOCAL_SCORE_KEY = 'cannon_rush_local_lb_score_v1';
@@ -144,7 +143,7 @@ function updateLocalScore(maxStage: number, stars: number, bestEndless: number):
 }
 
 export function isRemoteLeaderboardEnabled(): boolean {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  return false;
 }
 
 function restHeaders(): Record<string, string> {

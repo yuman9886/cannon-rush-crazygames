@@ -48,6 +48,7 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'prop-shrine', path: 'assets/props/prop-shrine.webp', displayH: 68 },
   { key: 'prop-shrine-archmage', path: 'assets/props/prop-shrine-archmage.webp', displayH: 68 },
   { key: 'prop-shrine-lancer', path: 'assets/props/prop-shrine-lancer.webp', displayH: 68 },
+  { key: 'prop-shrine-bannerman', path: 'assets/props/prop-shrine-bannerman.webp', displayH: 88 },
   { key: 'prop-bomb-single', path: 'assets/props/prop-bomb-single.webp', displayH: 60 },
   { key: 'prop-bomb-triple', path: 'assets/props/prop-bomb-triple.webp', displayH: 60 },
   { key: 'prop-catapult', path: 'assets/props/prop-catapult.webp', displayH: 64 },

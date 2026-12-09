@@ -3,12 +3,16 @@ declare const __APP_VERSION__: string | undefined;
 export const CURRENT_APP_VERSION: string =
   typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : 'dev';
 
+// CrazyGames build: the game runs inside the portal iframe and must never reload itself.
+// Version polling and window.location.replace() are fully disabled.
+export const AUTO_RELOAD_ENABLED = false;
+
 const RELOAD_GUARD_KEY = 'cannon_rush_reload_ver_v1';
 const POLL_INTERVAL_MS = 90_000;
 const MIN_CHECK_GAP_MS = 25_000;
 
 export async function fetchRemoteVersion(): Promise<string | null> {
-  if (import.meta.env.DEV) return null;
+  if (import.meta.env.DEV || !AUTO_RELOAD_ENABLED) return null;
   try {
     const base = import.meta.env.BASE_URL || './';
     const res = await fetch(`${base}version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -24,6 +28,7 @@ export async function fetchRemoteVersion(): Promise<string | null> {
 }
 
 export function isAutoReloadBlocked(remoteVer: string): boolean {
+  if (!AUTO_RELOAD_ENABLED) return true;
   try {
     return sessionStorage.getItem(RELOAD_GUARD_KEY) === remoteVer;
   } catch {
@@ -32,6 +37,7 @@ export function isAutoReloadBlocked(remoteVer: string): boolean {
 }
 
 export function applyAppUpdate(remoteVer: string, manual = false): void {
+  if (!AUTO_RELOAD_ENABLED) return;
   try {
     sessionStorage.setItem(RELOAD_GUARD_KEY, remoteVer);
   } catch {
@@ -68,6 +74,10 @@ export function createVersionWatcher(
       checking = false;
     }
   };
+
+  if (!AUTO_RELOAD_ENABLED) {
+    return { checkNow: () => Promise.resolve(), getPendingVersion: () => null };
+  }
 
   window.setInterval(() => {
     void check('poll');

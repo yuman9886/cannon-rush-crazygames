@@ -1,3 +1,7 @@
+import '@fontsource/lilita-one/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/nunito/900.css';
 import './style.css';
 import * as Phaser from 'phaser';
 import {
@@ -71,6 +75,7 @@ import {
   countClaimableAchieves,
   totalClaimedAchieves,
   syncDailyReset,
+  SAVE_KEY,
 } from './game/stages';
 import type { SaveData, UpgradeKey, SkillKey, MasteryKey, CannonKey, HeroKey, MutatorKey, AchieveTrackId } from './game/stages';
 import { TACTICAL_CARDS, CARD_SYNERGIES, CARD_MAP } from './game/cards';
@@ -147,6 +152,18 @@ import {
   clearAllLocalData,
 } from './game/devMode';
 import { createVersionWatcher, applyAppUpdate, isAutoReloadBlocked } from './game/versionCheck';
+import {
+  initCrazySdk,
+  cgLoadingStart,
+  cgLoadingStop,
+  cgGameplayStart,
+  cgGameplayStop,
+  cgHappytime,
+  cgRequestBanner,
+  cgClearBanner,
+  isCgAdActive,
+} from './game/crazySdk';
+import { setAdLifecycleHooks, requestMidgameAd, MIDGAME_MIN_STAGE } from './game/ads';
 
 let pendingUpdateVer: string | null = null;
 let updateReloading = false;
@@ -204,7 +221,16 @@ const setText = (id: string, text: string): void => {
 const isDevAdSim = (): boolean => isDevUrlFlag() || isDevSandbox();
 
 let S: SaveData = loadSave();
-sfx.setMuted(S.muted);
+// Final mute = player toggle OR CrazyGames platform mute OR an ad currently playing.
+let cgPlatformMuted = false;
+let adAudioMuted = false;
+function applyAudioMute(): void {
+  sfx.setMuted(S.muted || cgPlatformMuted || adAudioMuted);
+}
+applyAudioMute();
+// Beginner protection: ST 1~3 never cost a power gem on defeat / retreat.
+const BEGINNER_PROTECT_MAX_STAGE = 3;
+const isBeginnerProtected = (stage: number): boolean => stage <= BEGINNER_PROTECT_MAX_STAGE;
 const RESET_BTN_LABEL = '🔄 강화 초기화';
 let resetArm = false;
 function disarmUpgradeReset(): void {
@@ -578,11 +604,13 @@ function showIconPopover(el: HTMLElement): void {
 
   const appRect = appEl.getBoundingClientRect();
   const elRect = el.getBoundingClientRect();
+  // #app may be CSS-scaled on desktop (--app-scale): convert screen px back to #app layout px.
+  const k = appEl.offsetWidth > 0 ? appRect.width / appEl.offsetWidth : 1;
   const popW = pop.offsetWidth;
   const popH = pop.offsetHeight;
-  const targetCx = elRect.left - appRect.left + elRect.width * 0.5;
-  const targetTop = elRect.top - appRect.top;
-  const targetBottom = elRect.bottom - appRect.top;
+  const targetCx = (elRect.left - appRect.left + elRect.width * 0.5) / k;
+  const targetTop = (elRect.top - appRect.top) / k;
+  const targetBottom = (elRect.bottom - appRect.top) / k;
 
   let top = targetTop - popH - 8;
   let isBelow = false;
@@ -591,7 +619,7 @@ function showIconPopover(el: HTMLElement): void {
     isBelow = true;
   }
   const minLeft = 10;
-  const maxLeft = Math.max(minLeft, appRect.width - popW - 10);
+  const maxLeft = Math.max(minLeft, appEl.offsetWidth - popW - 10);
   const left = Math.max(minLeft, Math.min(maxLeft, targetCx - popW * 0.5));
   const arrowLeft = Math.max(14, Math.min(popW - 14, targetCx - left));
 
@@ -780,6 +808,7 @@ function syncUI(): void {
   setText('statTotalStars', totalSt);
   setText('portalStars', totalSt);
   setText('homeLatestBadge', `STAGE ${S.unlocked}`);
+  setText('homePlayLabel', `PLAY STAGE ${S.unlocked}`);
   const achBadgeEl = $id('achieveBadge');
   if (achBadgeEl) {
     const claimableCnt = countClaimableAchieves(S);
@@ -1280,6 +1309,11 @@ function pickCardSlot(slotIdx: number): void {
 
 function showBriefModal(info: BriefingInfo): void {
   hideIconPopover();
+  if (info.stage === 1 && !S.tutDone && !info.hasCards) {
+    // First-ever ST 1: drop straight into battle; the non-blocking tutorial overlay explains controls.
+    battleScene.confirmBriefing();
+    return;
+  }
   const sp = getSpec(info.stage, info.hard, S.upg.gold);
   const th = getThemeCopy(sp);
   const modeTag = info.hard ? '🔥 하드코어' : '표준';
@@ -1426,9 +1460,11 @@ function handleFinish(res: BattleResult): void {
   S.gemPending = false;
   S.gemPendingAt = 0;
   syncPowerGems(S);
-  if (!res.win && !globalInfiniteGems) {
+  const beginnerSaved = !res.win && !globalInfiniteGems && isBeginnerProtected(S.stage);
+  if (!res.win && !globalInfiniteGems && !beginnerSaved) {
     consumePowerGem(S);
   }
+  if (res.win) cgHappytime();
 
   let cBonus = 0;
   let gainedRuby = 0;
@@ -1528,6 +1564,9 @@ function handleFinish(res: BattleResult): void {
     } else if (res.win) {
       resGemBadge.textContent = `💎 승리 보너스 · 파워젬 보존 (${S.powerGems}/${MAX_POWER_GEMS})`;
       resGemBadge.className = 'res-gem-badge is-safe';
+    } else if (beginnerSaved) {
+      resGemBadge.textContent = `🛡️ Beginner Protection · No gem lost (${S.powerGems}/${MAX_POWER_GEMS})`;
+      resGemBadge.className = 'res-gem-badge is-safe is-beginner';
     } else {
       resGemBadge.textContent = `💎 파워젬 -1 (남은 ${S.powerGems}/${MAX_POWER_GEMS})`;
       resGemBadge.className = 'res-gem-badge is-loss';
@@ -1571,7 +1610,7 @@ const battleScene = new BattleScene({
   onBriefing: showBriefModal,
   onReviveOffer: showReviveOffer,
   onGemPendingArm: () => {
-    if (!globalInfiniteGems && !S.gemPending) {
+    if (!globalInfiniteGems && !S.gemPending && !isBeginnerProtected(S.stage)) {
       S.gemPending = true;
       S.gemPendingAt = Date.now();
       save();
@@ -1585,7 +1624,7 @@ const battleScene = new BattleScene({
   },
 });
 
-new Phaser.Game({
+const phaserGame = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game-root',
   width: W,
@@ -1669,6 +1708,7 @@ function handleCannonAction(id: CannonKey): void {
     S.cannons.push(id);
     S.equippedCannon = id;
     disarmUpgradeReset();
+    cgHappytime();
   } else {
     S.equippedCannon = id;
   }
@@ -1707,6 +1747,7 @@ function handleHeroAction(id: HeroKey): void {
     S.heroes.push(id);
     S.equippedHero = id;
     disarmUpgradeReset();
+    cgHappytime();
   } else {
     S.equippedHero = id;
   }
@@ -1723,6 +1764,7 @@ function unlockRubyHero(id: 'bannerman' | 'lancer'): boolean {
   S.heroes.push(id);
   S.equippedHero = id;
   disarmUpgradeReset();
+  cgHappytime();
   save();
   syncUI();
   sfx.goblinKill();
@@ -1811,18 +1853,10 @@ function upgradeSkill(id: SkillKey): void {
   syncUI();
 }
 
-function shareToast(msg: string): void {
-  const el = $id('shareMsg');
-  if (el) {
-    el.textContent = msg;
-    el.classList.remove('hidden');
-  }
-}
-
 const base = import.meta.env.BASE_URL;
 const homeAssets: [string, string][] = [
   ['homeBgImg', `${base}assets/maps/home-bg.webp`],
-  ['homeLogoImg', `${base}assets/ui/home-logo.webp`],
+  ['homeLogoImg', `${base}assets/ui/home-logo-en.webp`],
   ['icSwords', `${base}assets/ui/icon-swords.webp`],
   ['icForge', `${base}assets/ui/icon-forge.webp`],
   ['icAchieve', `${base}assets/ui/icon-achieve.webp`],
@@ -2170,6 +2204,7 @@ function showPortal(): void {
   $id('bottomDock')?.classList.add('hidden');
   $id('mainShell')?.classList.add('in-portal');
   setText('homeLatestBadge', `STAGE ${S.unlocked}`);
+  setText('homePlayLabel', `PLAY STAGE ${S.unlocked}`);
   syncUI();
   if (bootDone) maybeNotifyDailyOnHome();
 }
@@ -2810,7 +2845,6 @@ function launchBattleNow(): void {
   $id('pauseModal')?.classList.add('hidden');
   $id('briefModal')?.classList.add('hidden');
   $id('cardModal')?.classList.add('hidden');
-  $id('shareModal')?.classList.add('hidden');
   resetHudCards();
   $id('hudBar')?.classList.remove('hidden');
   syncSkillDock(
@@ -2837,6 +2871,7 @@ function launchBattleNow(): void {
 }
 
 let adRefillBusy = false;
+let midgameBusy = false;
 
 const actions: Record<string, () => void> = {
   adRevive: () => {
@@ -2884,6 +2919,11 @@ const actions: Record<string, () => void> = {
   },
   tabPortal: () => showPortal(),
   openStageSelect: () => showStageSelect(true),
+  playLatest: () => {
+    S.stage = S.unlocked;
+    save();
+    actions.startGame();
+  },
   openUpgradeFromHome: () => showUpgrade(),
   tabHome: () => {
     const fromOther = Boolean($id('screenHome')?.classList.contains('hidden'));
@@ -3070,10 +3110,12 @@ const actions: Record<string, () => void> = {
     showToast('💡 기믹 안내 팝업이 초기화되어 다시 표시됩니다!');
   },
   openLeaderboard: () => {
+    // CrazyGames build: no remote ranking. Route to the local personal-record (Codex stats) tab.
     resetArm = false;
     setText('btnReset', RESET_BTN_LABEL);
-    $id('leaderboardModal')?.classList.remove('hidden');
-    void submitScore(S.unlocked, totalStars(S), 0).then(() => renderLeaderboard());
+    void submitScore(S.unlocked, totalStars(S), 0);
+    codexTab = 'stats';
+    actions.openCodex();
   },
   closeLeaderboard: () => {
     $id('leaderboardModal')?.classList.add('hidden');
@@ -3214,7 +3256,7 @@ const actions: Record<string, () => void> = {
   },
   toggleMute: () => {
     S.muted = !S.muted;
-    sfx.setMuted(S.muted);
+    applyAudioMute();
     if (!S.muted) {
       sfx.unlock();
       sfx.uiClick();
@@ -3252,7 +3294,7 @@ const actions: Record<string, () => void> = {
     const elapsedBattle = battleScene.getBattleTimeSec();
     S.gemPending = false;
     S.gemPendingAt = 0;
-    if (!globalInfiniteGems && elapsedBattle > GEM_PENDING_SEC) {
+    if (!globalInfiniteGems && elapsedBattle > GEM_PENDING_SEC && !isBeginnerProtected(S.stage)) {
       consumePowerGem(S);
       save();
     }
@@ -3280,8 +3322,7 @@ const actions: Record<string, () => void> = {
       $id('briefModal')?.classList.add('hidden');
       $id('cardModal')?.classList.add('hidden');
       $id('resultModal')?.classList.add('hidden');
-      $id('shareModal')?.classList.add('hidden');
-      $id('mainShell')?.classList.remove('hidden');
+        $id('mainShell')?.classList.remove('hidden');
       battleScene.startDemo(S.stage);
       syncUI();
       showStageSelect(false);
@@ -3439,7 +3480,6 @@ const actions: Record<string, () => void> = {
     $id('briefModal')?.classList.add('hidden');
     $id('pauseModal')?.classList.add('hidden');
     $id('cardModal')?.classList.add('hidden');
-    $id('shareModal')?.classList.add('hidden');
     $id('leaderboardModal')?.classList.add('hidden');
     $id('game-root')?.classList.add('locked');
     $id('gimmickModal')?.classList.remove('hidden');
@@ -3449,8 +3489,12 @@ const actions: Record<string, () => void> = {
     S.gemPending = false;
     S.gemPendingAt = 0;
     if (!globalInfiniteGems && elapsedBattle > GEM_PENDING_SEC) {
-      consumePowerGem(S);
-      showToast('💎 중도 후퇴로 파워젬 1개가 소모되었습니다.');
+      if (isBeginnerProtected(S.stage)) {
+        showToast('🛡️ Beginner Protection: no power gem lost (Stage 1-3)');
+      } else {
+        consumePowerGem(S);
+        showToast('💎 중도 후퇴로 파워젬 1개가 소모되었습니다.');
+      }
     }
     clearTimers();
     hideBanner();
@@ -3475,7 +3519,6 @@ const actions: Record<string, () => void> = {
     $id('briefModal')?.classList.add('hidden');
     $id('cardModal')?.classList.add('hidden');
     $id('resultModal')?.classList.add('hidden');
-    $id('shareModal')?.classList.add('hidden');
     $id('mainShell')?.classList.remove('hidden');
     battleScene.startDemo(S.stage);
     syncUI();
@@ -3493,16 +3536,25 @@ const actions: Record<string, () => void> = {
       actions.openGemModal();
       return;
     }
+    if (midgameBusy) return;
     const won = lastWin;
+    const clearedStage = S.stage;
     lastWin = false;
     if (won) S.stage = Math.min(S.unlocked, S.stage + 1);
     save();
+    if (won && clearedStage >= MIDGAME_MIN_STAGE) {
+      midgameBusy = true;
+      void requestMidgameAd(clearedStage).finally(() => {
+        midgameBusy = false;
+        actions.startGame();
+      });
+      return;
+    }
     actions.startGame();
   },
   modalUpgrade: () => {
     lastWin = false;
     $id('resultModal')?.classList.add('hidden');
-    $id('shareModal')?.classList.add('hidden');
     $id('mainShell')?.classList.remove('hidden');
     $id('game-root')?.classList.add('locked');
     battleScene.startDemo(S.stage);
@@ -3516,7 +3568,6 @@ const actions: Record<string, () => void> = {
   modalHome: () => {
     lastWin = false;
     $id('resultModal')?.classList.add('hidden');
-    $id('shareModal')?.classList.add('hidden');
     $id('mainShell')?.classList.remove('hidden');
     $id('game-root')?.classList.add('locked');
     battleScene.startDemo(S.stage);
@@ -3527,46 +3578,11 @@ const actions: Record<string, () => void> = {
       void versionWatcher.checkNow();
     }
   },
-  openShare: () => {
-    resetArm = false;
-    setText('btnReset', RESET_BTN_LABEL);
-    $id('shareMsg')?.classList.add('hidden');
-    setText(
-      'envBadge',
-      typeof navigator.share === 'function'
-        ? '✅ 모바일 링크 바로 공유를 지원하는 브라우저입니다'
-        : 'ℹ️ 링크 복사 버튼으로 카카오톡·메신저에 공유하세요',
-    );
-    $id('shareModal')?.classList.remove('hidden');
-  },
-  closeShare: () => {
-    $id('shareModal')?.classList.add('hidden');
-  },
-  shareUrl: () => {
-    const url = window.location.href;
-    if (typeof navigator.share === 'function') {
-      navigator
-        .share({
-          title: '캐논 러시',
-          text: '왕실 군단 배틀 같이 플레이해봐!',
-          url,
-        })
-        .catch(() => {});
-      return;
-    }
-    copyStr(url);
-    shareToast('🔗 게임 주소(URL)가 클립보드에 복사되었습니다!');
-  },
-  copyUrl: () => {
-    copyStr(window.location.href);
-    shareToast('🔗 게임 주소(URL)가 클립보드에 복사되었습니다!');
-  },
   copyRecord: () => {
     copyStr(
-      `🏰 [캐논 러시]\n해금: STAGE ${S.unlocked} · 누적 별점 ⭐${totalStars(S)}\n업그레이드: 행군 Lv.${S.upg.march} / 추가발사 Lv.${S.upg.multi}\n접속 주소: ${window.location.href}`,
+      `🏰 [Cannon Rush]\nSTAGE ${S.unlocked} · ⭐${totalStars(S)}\nMarch Lv.${S.upg.march} / Multi Lv.${S.upg.multi}`,
     );
-    shareToast('🏅 내 부대 전적과 게임 주소가 복사되었습니다!');
-    showToast('🏅 내 부대 전적과 게임 주소가 복사되었습니다!');
+    showToast('🏅 Record copied to clipboard!');
   },
   openDev: () => {
     void refreshGlobalInfiniteGems(true, false);
@@ -3697,7 +3713,7 @@ const actions: Record<string, () => void> = {
       showToast('⚠️ 한번 더 누르면 내 기기 기록이 완전 초기화됩니다.');
       return;
     }
-    clearAllLocalData('top_lords_timber_v7');
+    clearAllLocalData(SAVE_KEY);
     memHiddenGimmicks = [];
     S = defaultSave();
     battleScene.setDevGodMode(false);
@@ -3902,10 +3918,6 @@ let snipeSuppressClickUntil = 0;
 }
 document.addEventListener('click', (e) => {
   const target = e.target as HTMLElement | null;
-  if (target && target.id === 'shareModal') {
-    actions.closeShare();
-    return;
-  }
   if (target && target.id === 'leaderboardModal') {
     actions.closeLeaderboard();
     return;
@@ -4050,9 +4062,211 @@ window.addEventListener('pagehide', () => flushGemBeforeHide());
 window.addEventListener('pageshow', () => syncGemFromResume(false));
 window.addEventListener('focus', () => syncGemFromResume(false));
 window.addEventListener('storage', (e) => {
-  if (e.key === 'top_lords_timber_v7') syncGemFromResume(true);
+  if (e.key === SAVE_KEY) syncGemFromResume(true);
 });
 window.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+
+// ───────────────────────── CrazyGames lifecycle · PC layout · keyboard ─────────────────────────
+const SIDE_PANEL_MIN_W = 980;
+const BLOCKING_MODALS = [
+  'pauseModal',
+  'cardModal',
+  'briefModal',
+  'resultModal',
+  'reviveModal',
+  'gimmickModal',
+  'gemModal',
+  'devModal',
+];
+const isVisible = (id: string): boolean => {
+  const el = $id(id);
+  return Boolean(el && !el.classList.contains('hidden'));
+};
+const isInBattle = (): boolean => isVisible('hudBar');
+const isMenuContext = (): boolean => isVisible('mainShell') || isVisible('resultModal');
+
+function syncGameplayState(): void {
+  if (isCgAdActive()) return;
+  const playing = isInBattle() && !battleScene.isPaused() && !BLOCKING_MODALS.some(isVisible);
+  if (playing) cgGameplayStart();
+  else cgGameplayStop();
+}
+
+function syncPcSidePanels(): void {
+  const wide = document.body.classList.contains('is-desktop') && window.innerWidth >= SIDE_PANEL_MIN_W;
+  const battle = isInBattle();
+  $id('pcBannerWrap')?.classList.toggle('hidden', battle);
+  $id('pcBattleSummary')?.classList.toggle('hidden', !battle);
+  if (battle) {
+    const sp = getSpec(S.stage, S.hard, S.upg.gold);
+    setText('pcSumStage', `STAGE ${S.stage}${S.hard ? ' · HARD' : ''}`);
+    setText('pcSumTheme', getThemeCopy(sp).name);
+    setText('pcSumStars', renderStarsText(Math.min(3, S.stars[starKey(S.stage, S.hard)] ?? 0)));
+    setText('pcSumGems', globalInfiniteGems ? '∞' : `${S.powerGems}/${MAX_POWER_GEMS}`);
+  }
+  if (wide && !battle && isMenuContext()) cgRequestBanner('cgSideBanner', 300, 250);
+  else cgClearBanner('cgSideBanner');
+}
+
+let lastSideBattle: boolean | null = null;
+window.setInterval(() => {
+  if (kbSnipeSlot >= 0 && (!isInBattle() || battleScene.isPaused())) endKbSnipe(false);
+  syncGameplayState();
+  const battle = isInBattle();
+  if (battle !== lastSideBattle) {
+    lastSideBattle = battle;
+    syncPcSidePanels();
+  }
+}, 400);
+
+// PC 16:9 iframe: lock #app to its 420×760 logical size and scale it uniformly so nothing is clipped.
+const APP_W = 420;
+const APP_H = 760;
+function applyStageScale(): void {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const desktop = vw >= 600 && vw / Math.max(1, vh) >= 0.8;
+  document.body.classList.toggle('is-desktop', desktop);
+  document.body.classList.toggle('has-side-panels', desktop && vw >= SIDE_PANEL_MIN_W);
+  if (desktop) {
+    const scale = Math.min((vh - 12) / APP_H, (vw - 12) / APP_W);
+    document.documentElement.style.setProperty('--app-scale', Math.max(0.3, scale).toFixed(4));
+  } else {
+    document.documentElement.style.setProperty('--app-scale', '1');
+  }
+  try {
+    phaserGame.scale.refresh();
+  } catch {
+    // scale manager not booted yet
+  }
+  syncPcSidePanels();
+}
+window.addEventListener('resize', applyStageScale);
+applyStageScale();
+
+// Keyboard (physical e.code → AZERTY-safe). Escape is intentionally NOT bound (exits fullscreen).
+let lastMouseX: number | null = null;
+let lastMouseY: number | null = null;
+let kbSnipeSlot = -1;
+window.addEventListener(
+  'pointermove',
+  (e) => {
+    if (e.pointerType !== 'mouse') return;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    if (kbSnipeSlot >= 0) battleScene.updateSnipeAim(e.clientX, e.clientY, false);
+  },
+  { passive: true },
+);
+function endKbSnipe(fire: boolean): void {
+  if (kbSnipeSlot < 0) return;
+  const slot = kbSnipeSlot;
+  kbSnipeSlot = -1;
+  battleScene.setSnipeHold(false);
+  if (fire && battleScene.isSnipeAimValid()) {
+    const pt = battleScene.getSnipeAimCoords();
+    battleScene.fireSnipeAt(slot, pt.x, pt.y, true);
+  } else {
+    battleScene.cancelSnipeAim();
+  }
+}
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (kbSnipeSlot < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    endKbSnipe(e.button === 0);
+  },
+  true,
+);
+const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
+window.addEventListener(
+  'keydown',
+  (e) => {
+    const tgt = e.target as HTMLElement | null;
+    if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA')) return;
+    // Stop arrow/space from scrolling the CrazyGames parent page.
+    if (GAME_KEYS.has(e.code)) e.preventDefault();
+    if (!isInBattle() || e.repeat) return;
+    if (e.code === 'KeyP') {
+      if (!isVisible('pauseModal') && BLOCKING_MODALS.some(isVisible)) return;
+      endKbSnipe(false);
+      actions.togglePause();
+      return;
+    }
+    if (e.code === 'KeyX') {
+      actions.toggleSpeed();
+      return;
+    }
+    if (e.code === 'Digit1' || e.code === 'Digit2') {
+      const slot = e.code === 'Digit1' ? 0 : 1;
+      if (kbSnipeSlot === slot) {
+        // second press fires at the current aim (or cancels if aim is invalid)
+        e.stopImmediatePropagation();
+        endKbSnipe(true);
+        return;
+      }
+      if (S.equippedSkills[slot] === 'snipe' && lastMouseX !== null && lastMouseY !== null) {
+        if (!battleScene.canStartSnipeDrag(slot)) return;
+        // Snipe → aim mode: follow the mouse, click (or press the key again) to fire.
+        e.stopImmediatePropagation();
+        endKbSnipe(false);
+        kbSnipeSlot = slot;
+        battleScene.setSnipeHold(true);
+        battleScene.updateSnipeAim(lastMouseX, lastMouseY, false);
+      }
+      // other skills (or no mouse yet): BattleScene's own Digit handler casts instantly
+    }
+  },
+  true,
+);
+
+// Canvas text textures are drawn once; redraw them after the bundled fonts finish loading.
+void document.fonts?.ready.then(() => {
+  if (!isInBattle()) battleScene.startDemo(S.stage);
+});
+
+// CrazyGames SDK: init (2.5s guard), loading events, platform mute, ad pause/mute hooks.
+let sceneReady = false;
+phaserGame.events.once(Phaser.Core.Events.READY, () => {
+  // scene systems (and their event emitter) exist only once the game has booted
+  battleScene.events?.once(Phaser.Scenes.Events.CREATE, () => {
+    sceneReady = true;
+    cgLoadingStop();
+  });
+});
+setAdLifecycleHooks({
+  onAdStart: () => {
+    endKbSnipe(false);
+    adPausedBattle = false;
+    if (isInBattle() && !battleScene.isPaused()) {
+      battleScene.setPaused(true);
+      adPausedBattle = battleScene.isPaused();
+    }
+    adAudioMuted = true;
+    applyAudioMute();
+    cgGameplayStop();
+  },
+  onAdEnd: () => {
+    adAudioMuted = false;
+    applyAudioMute();
+    if (adPausedBattle) {
+      adPausedBattle = false;
+      battleScene.setPaused(false);
+    }
+    window.setTimeout(syncGameplayState, 0);
+  },
+  onAdUnavailable: () => showToast('📺 No ad available right now. Please try again later.'),
+});
+let adPausedBattle = false;
+void initCrazySdk((muted) => {
+  cgPlatformMuted = muted;
+  applyAudioMute();
+}).then(() => {
+  if (!sceneReady) cgLoadingStart();
+  syncPcSidePanels();
+});
 
 showPortal();
 if (syncDailyReset(S)) save();
@@ -4090,7 +4304,7 @@ if (bootOfflineRecovered > 0) {
 
 void fetchRemoteResetEpoch().then((remoteEpoch) => {
   if (remoteEpoch !== null && remoteEpoch > getLocalResetEpoch()) {
-    clearAllLocalData('top_lords_timber_v7');
+    clearAllLocalData(SAVE_KEY);
     memHiddenGimmicks = [];
     setLocalResetEpoch(remoteEpoch);
     S = defaultSave();
