@@ -2085,8 +2085,8 @@ export class BattleScene extends Phaser.Scene {
       const hMult = this.spec.hard ? 1.5 : 1;
       const twinBonus = Math.max(Math.round(60 * hMult), Math.round(this.spec.goldPerKill * this.effGoldMult() * 95));
       this.goldAcc += twinBonus;
-      this.addPop(rr.x, rr.y - 36, `🏆 TWIN BOSS BONUS +${formatGold(twinBonus)}🪙!`, '#fde047');
-      this.cb.onBanner?.(`🏆 Twin bosses slain! +${formatGold(twinBonus)}🪙 bonus!`);
+      this.addPop(rr.x, rr.y - 36, `🏆 TWIN BOSS BONUS +${formatGold(twinBonus)} Gold!`, '#fde047');
+      this.cb.onBanner?.(`🏆 Twin bosses slain! +${formatGold(twinBonus)} Gold bonus!`);
     }
   }
 
@@ -2103,7 +2103,7 @@ export class BattleScene extends Phaser.Scene {
       if (rr.bossType === 'behemoth') {
         const reward = Math.max(Math.round(36 * hMult * heroBossMult), Math.round(unitGold * 68));
         this.goldAcc += reward;
-        this.addPop(rr.x, rr.y - 18, `🌋 ${prefix}Behemoth down! +${formatGold(reward)}🪙`, '#fdba74');
+        this.addPop(rr.x, rr.y - 18, `🌋 ${prefix}Behemoth down! +${formatGold(reward)} Gold`, '#fdba74');
         if (!demo) {
           sfx.bossKill();
           this.addShake(6.8);
@@ -2114,7 +2114,7 @@ export class BattleScene extends Phaser.Scene {
       if (rr.bossType === 'summoner') {
         const reward = Math.max(Math.round(30 * hMult * heroBossMult), Math.round(unitGold * 55));
         this.goldAcc += reward;
-        this.addPop(rr.x, rr.y - 18, `🔮 ${prefix}Summoner down! +${formatGold(reward)}🪙`, '#e9d5ff');
+        this.addPop(rr.x, rr.y - 18, `🔮 ${prefix}Summoner down! +${formatGold(reward)} Gold`, '#e9d5ff');
         let weakened = 0;
         for (let i = 0; i < this.red.length; i++) {
           const e = this.red[i];
@@ -2144,7 +2144,7 @@ export class BattleScene extends Phaser.Scene {
       this.addPop(
         rr.x,
         rr.y - 16,
-        isOverlord ? `👑 ${prefix}Overlord down +${formatGold(reward)}🪙!` : `👑 ${prefix}Giant down +${formatGold(reward)}🪙!`,
+        isOverlord ? `👑 ${prefix}Overlord down +${formatGold(reward)} Gold!` : `👑 ${prefix}Giant down +${formatGold(reward)} Gold!`,
         isOverlord ? '#e9d5ff' : '#fde047',
       );
       if (!demo) {
@@ -2157,7 +2157,7 @@ export class BattleScene extends Phaser.Scene {
     if (rr.isElite) {
       const reward = Math.max(Math.round(8 * hMult), Math.round(unitGold * 14));
       this.goldAcc += reward;
-      this.addPop(rr.x, rr.y - 14, `⚔️ ${prefix}Elite KO +${formatGold(reward)}🪙!`, '#fda4af');
+      this.addPop(rr.x, rr.y - 14, `⚔️ ${prefix}Elite KO +${formatGold(reward)} Gold!`, '#fda4af');
       if (!demo) sfx.hit();
     }
   }
@@ -2239,7 +2239,7 @@ export class BattleScene extends Phaser.Scene {
       this.rings.push({ x: col.x, y: col.y, r: 4, max: 56, col: '#f43f5e' });
       sfx.bossKill();
       this.addShake(8.5);
-      this.addPop(col.x, col.y - 24, `👁️ COLOSSUS SLAIN! +${formatGold(bonus)}🪙`, '#fde047');
+      this.addPop(col.x, col.y - 24, `👁️ COLOSSUS SLAIN! +${formatGold(bonus)} Gold`, '#fde047');
       this.finishBattle(true);
       return true;
     }
@@ -2275,7 +2275,7 @@ export class BattleScene extends Phaser.Scene {
       this.rings.push({ x: gol.x, y: gol.y, r: 5, max: 60, col: '#ef4444' });
       sfx.bossKill();
       this.addShake(9.5);
-      this.addPop(gol.x, gol.y - 24, `🗿 GOLEM DOWN! +${formatGold(bonus)}🪙`, '#fde047');
+      this.addPop(gol.x, gol.y - 24, `🗿 GOLEM DOWN! +${formatGold(bonus)} Gold`, '#fde047');
       this.finishBattle(true);
       return true;
     }
@@ -7709,7 +7709,7 @@ export class BattleScene extends Phaser.Scene {
         } else if (!demo && deadRed.isBomber && deadRed.hp <= 0) {
           const bomberBonus = this.bomberBonusGold();
           this.goldAcc += bomberBonus;
-          this.addPop(deadRed.x, deadRed.y - 12, `💣 BOMBER STOPPED! +${formatGold(bomberBonus)}🪙`, '#fde047');
+          this.addPop(deadRed.x, deadRed.y - 12, `💣 BOMBER STOPPED! +${formatGold(bomberBonus)} Gold`, '#fde047');
         }
         swapPop(this.red, i);
       }

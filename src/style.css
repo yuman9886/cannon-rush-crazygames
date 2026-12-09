@@ -3956,3 +3956,10 @@ button .ui-ic {
   border-radius: 50%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
+
+/* Card picker: coin artwork fills the 42px card icon tile like the emoji glyphs do */
+.tcard-ico .ui-ic {
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+}
