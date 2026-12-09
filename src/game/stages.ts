@@ -45,46 +45,46 @@ export const SKILLS: readonly SkillDef[] = [
   {
     id: 'poison',
     icon: '☠️',
-    name: '독가스 폭탄',
-    short: '독가스',
+    name: 'Venom Cloud',
+    short: 'Venom',
     cost: 500,
     cd: 16,
     dur: 4.0,
     theme: 'toxic',
-    desc: '독가스 폭탄 투하 · 4초간 범위 지속 피해 · 쿨 16초',
+    desc: 'Drops a venom bomb · 4s area damage over time · 16s CD',
   },
   {
     id: 'freeze',
     icon: '❄️',
-    name: '혹한의 동결',
-    short: '동결',
+    name: 'Frost Nova',
+    short: 'Freeze',
     cost: 3000,
     cd: 14,
     dur: 3.5,
     theme: 'ice',
-    desc: '적 전체 3.5초 빙결(속도 -80%) + 전방 1피해 · 종료 후 쿨 14초',
+    desc: 'Freezes all enemies 3.5s (-80% speed) + 1 dmg · 14s CD after it ends',
   },
   {
     id: 'snipe',
     icon: '🎯',
-    name: '왕실 정밀 저격',
-    short: '저격',
+    name: 'Precision Snipe',
+    short: 'Snipe',
     cost: 4500,
     cd: 11,
     dur: 0,
     theme: 'snipe',
-    desc: '드래그 정밀 저격 · 정예/보스 최대 HP 비례 추가피해 · 자폭병 점화취소',
+    desc: 'Drag to aim · bonus dmg vs elite/boss max HP · defuses Bomber Raiders',
   },
   {
     id: 'meteor',
     icon: '☄️',
-    name: '왕실 운석 폭격',
-    short: '운석',
+    name: 'Meteor Storm',
+    short: 'Meteor',
     cost: 5000,
     cd: 20,
     dur: 0,
     theme: 'fire',
-    desc: '적 밀집군에 초대형 운석 4연발 (보스 2배 피해) · 쿨 20초',
+    desc: '4 giant meteors on the densest crowd (2× vs bosses) · 20s CD',
   },
 ];
 
@@ -112,27 +112,27 @@ export interface SkillEvoMeta {
 export const SKILL_EVO_META: Record<SkillKey, SkillEvoMeta> = {
   poison: {
     icon: '☣️',
-    name: '역병의 황산 안개',
-    short: '황산',
-    desc: '5초(10틱)·반경 86px · 안개 적 받는 피해 +20% · 처치 시 맹독 파열(2피해)',
+    name: 'Plague Acid Mist',
+    short: 'Acid',
+    desc: '5s (10 ticks) · 86px radius · enemies in mist take +20% dmg · kills burst (2 dmg)',
   },
   freeze: {
     icon: '🧊',
-    name: '절대영도 빙하',
-    short: '빙하',
-    desc: '지속 +0.65초·즉발 ×2 · 자폭병 점화 정지 · 종료 시 빙하 파쇄',
+    name: 'Absolute Zero',
+    short: 'Glacier',
+    desc: '+0.65s duration · 2× burst · halts bomber fuses · shatters on end',
   },
   snipe: {
     icon: '⚡',
-    name: '심판의 레일건',
-    short: '레일건',
-    desc: '0.25초 후 60% 추가 저격 · 자폭병 처치 시 쿨 35% 환급 · 돌무더기·소환군주 +50%',
+    name: 'Judgment Railgun',
+    short: 'Railgun',
+    desc: 'Follow-up 60% shot after 0.25s · bomber kill refunds 35% CD · +50% vs rubble/Summoner',
   },
   meteor: {
     icon: '🌋',
-    name: '대재앙 유성우',
-    short: '유성우',
-    desc: '운석 +1발(7발)·반경+10 · 마지막 2지점 3초 화염지대 · 보스/성채 +25%',
+    name: 'Cataclysm Shower',
+    short: 'Cataclysm',
+    desc: '+1 meteor (7) · +10 radius · last 2 hits leave 3s fire · +25% vs boss/castle',
   },
 };
 
@@ -162,32 +162,32 @@ export const CANNONS: CannonDef[] = [
   {
     id: 'royal',
     icon: '🛡️',
-    name: '왕실 표준포',
+    name: 'Royal Cannon',
     cost: 0,
     rateMult: 1.0,
     propMult: 1.0,
     castleMult: 1.0,
-    desc: '균형 잡힌 기본 왕실 3연장포',
+    desc: 'Balanced standard triple-barrel cannon',
   },
   {
     id: 'frost',
     icon: '❄️',
-    name: '서리 산탄포',
+    name: 'Frost Cannon',
     cost: 1800,
     rateMult: 0.96,
     propMult: 0.88,
     castleMult: 0.92,
-    desc: '산탄 추가 출격 · 교전 즉시 광역 둔화 · 빙결 파쇄 추가 피해 · 사망 서리 폭발',
+    desc: 'Bonus scatter troops · instant AoE slow · shatter bonus dmg · frost burst on death',
   },
   {
     id: 'siege',
     icon: '🔥',
-    name: '황제 공성포',
+    name: 'Siege Cannon',
     cost: 6500,
     rateMult: 0.65,
     propMult: 1.66,
     castleMult: 1.71,
-    desc: '체력 2배 왕실 중갑병 · 기물 +66%/성채 +71% · 처치 시 화염 폭발',
+    desc: '2× HP heavy troops · props +66% / castle +71% · fiery blast on kill',
   },
 ];
 
@@ -304,32 +304,32 @@ export const HEROES: HeroDef[] = [
   {
     id: 'paladin',
     icon: '🛡️',
-    name: '왕실 성기사',
+    name: 'Royal Paladin',
     cost: 0,
-    desc: '최전선 근접 탱커 · 180° 대검 휩쓸기',
+    desc: 'Frontline melee tank · 180° greatsword sweep',
   },
   {
     id: 'archmage',
     icon: '⚡',
-    name: '폭풍 대마법사',
+    name: 'Storm Archmage',
     cost: 22000,
-    desc: '중거리 연쇄 번개 누커 · 보스/정예 추가 피해',
+    desc: 'Mid-range chain-lightning nuker · bonus dmg vs boss/elite',
   },
   {
     id: 'bannerman',
     icon: '🚩',
-    name: '왕실 군기수',
+    name: 'Royal Bannerman',
     cost: 0,
     rubyCost: 650,
-    desc: '유지 8.0초(초당 소모) · x2 복제 오라 · 강함성 넉백 · 기물/성채 강화',
+    desc: 'Lasts 8.0s (drains) · x2 clone aura · war-cry knockback · props/castle boost',
   },
   {
     id: 'lancer',
     icon: '🔱',
-    name: '질풍 랜서',
+    name: 'Gale Lancer',
     cost: 0,
     rubyCost: 500,
-    desc: '고속 관통 돌격(보스/정예 ×1.75) · 충격파 정예 체력비례 · 원거리 창격',
+    desc: 'Fast piercing charge (boss/elite ×1.75) · %HP elite shockwave · ranged spear',
   },
 ];
 
@@ -413,17 +413,17 @@ export function getHeroStats(id: HeroKey, rawLv: number): HeroStats {
 export function getHeroDesc(id: HeroKey, rawLv: number): string {
   if (id === 'lancer') {
     const ls = getLancerStats(rawLv);
-    return `체력 ${Math.round(ls.hpMult * 100)}% · 돌격 폭 ${ls.chargeHalfW * 2}px(각성 ${ls.awkChargeHalfW * 2}px) · 보스/정예 ×${ls.bossDmgMult.toFixed(2)} · 충격파 정예 체력 ${(ls.eliteImpactPct * 100).toFixed(1)}% · 재돌격 ${ls.reChargeCd.toFixed(1)}초 · 피해 +${ls.dmgAdd.toFixed(1)}`;
+    return `HP ${Math.round(ls.hpMult * 100)}% · Charge width ${ls.chargeHalfW * 2}px (awakened ${ls.awkChargeHalfW * 2}px) · Boss/elite ×${ls.bossDmgMult.toFixed(2)} · Shockwave ${(ls.eliteImpactPct * 100).toFixed(1)}% elite HP · Re-charge ${ls.reChargeCd.toFixed(1)}s · Dmg +${ls.dmgAdd.toFixed(1)}`;
   }
   const st = getHeroStats(id, rawLv);
   const hpPct = Math.round(st.hpMult * 100);
   if (id === 'archmage') {
-    return `체력 ${hpPct}% · 연쇄 ${st.chainCount}체(각성+3) · 피해 +${st.dmgAdd.toFixed(1)} · 보스/정예 ×${st.bossDmgMult.toFixed(1)}`;
+    return `HP ${hpPct}% · Chain ${st.chainCount} (awakened +3) · Dmg +${st.dmgAdd.toFixed(1)} · Boss/elite ×${st.bossDmgMult.toFixed(1)}`;
   }
   if (id === 'bannerman') {
-    return `유지 ${st.bannerLifeSec.toFixed(1)}초(초당 소모) · 장착 기물/성채 +15%(출격 +${Math.round(st.propAuraBonus * 100)}%) · ${st.auraPulseCd.toFixed(2)}초 ${st.cloneCount}명 복제 · 강함성`;
+    return `Lasts ${st.bannerLifeSec.toFixed(1)}s (drains) · Equipped props/castle +15% (deployed +${Math.round(st.propAuraBonus * 100)}%) · Clones ${st.cloneCount} every ${st.auraPulseCd.toFixed(2)}s · War Cry`;
   }
-  return `체력 ${hpPct}% · 휩쓸기 반경 ${Math.round(st.radius)}px · 추가 피해 +${st.dmgAdd.toFixed(1)}`;
+  return `HP ${hpPct}% · Sweep radius ${Math.round(st.radius)}px · Bonus dmg +${st.dmgAdd.toFixed(1)}`;
 }
 
 export function getAvgHeroLv(s: SaveData): number {
@@ -447,7 +447,7 @@ export interface LancerStats {
   thrustCd: number;
   reChargeCd: number;
   awkReChargeCd: number;
-  eliteImpactPct: number; // 착탄 충격파 전용 정예 최대 체력 비례 피해 (보스 제외)
+  eliteImpactPct: number; // Impact-shockwave damage as % of elite max HP (bosses excluded)
 }
 
 export function getLancerStats(rawLv: number): LancerStats {
@@ -513,12 +513,12 @@ export interface SaveData {
   gemUpdatedAt: number;
   gemPending: boolean;
   gemPendingAt: number;
-  dailyDate: string; // 'YYYY-MM-DD' (로컬 날짜)
-  dailyDoubleGoldCnt: number; // 오늘 골드 2배 광고 사용 횟수 (최대 5)
-  dailyRubyAdCnt: number; // 오늘 무료 루비 광고 사용 횟수 (최대 3)
+  dailyDate: string; // 'YYYY-MM-DD' (local date)
+  dailyDoubleGoldCnt: number; // 2× Gold ads used today (max 5)
+  dailyRubyAdCnt: number; // Free ruby ads used today (max 3)
   rubies: number;
   rubyRetroGranted: boolean;
-  checkinDay: number; // 0~7 누적 출석 수령 횟수 (7 도달 후 다음 날 0으로 순환)
+  checkinDay: number; // 0-7 check-ins claimed (wraps to 0 the day after reaching 7)
   lastCheckinDate: string; // 'YYYY-MM-DD'
   dailyQuests: DailyQuestProgress;
   ownedCannonSkins: CannonSkinId[];
@@ -713,9 +713,9 @@ export function getGoldMult(lv: number): number {
 export type FinalBossType = 'overlord' | 'behemoth' | 'summoner';
 
 export const FINAL_BOSS_NAME: Record<FinalBossType, string> = {
-  overlord: '👑 심연의 패왕',
-  behemoth: '🌋 용암 거수',
-  summoner: '🔮 공허의 소환군주',
+  overlord: '👑 Abyss Overlord',
+  behemoth: '🌋 Lava Behemoth',
+  summoner: '🔮 Void Summoner',
 };
 
 export type MutatorKey =
@@ -740,58 +740,58 @@ export const MUTATORS: MutatorDef[] = [
   {
     id: 'overdrive',
     icon: '⚡',
-    name: '과부하 전장',
-    short: '⚡ 과부하',
-    desc: '적 이속+22%·정예-20% / 스킬 쿨-40%·연사+15%',
+    name: 'Overdrive',
+    short: '⚡ Overdrive',
+    desc: 'Enemy speed +22% · elites -20% / Skill CD -40% · fire rate +15%',
   },
   {
     id: 'gate_swap',
     icon: '🔀',
-    name: '시공 게이트',
-    short: '🔀 시공게이트',
-    desc: '7.5초마다 게이트 배수 좌우 스왑 (1.5초 예고)',
+    name: 'Gate Swap',
+    short: '🔀 Gate Swap',
+    desc: 'Gate multipliers swap sides every 7.5s (1.5s warning)',
   },
   {
     id: 'plague_split',
     icon: '🩸',
-    name: '분열 역병',
-    short: '🩸 분열역병',
-    desc: 'HP 2+ 처치 시 22% 분열(1HP×2) · 광역 처치 시 억제',
+    name: 'Plague Split',
+    short: '🩸 Plague Split',
+    desc: 'Kills on 2+ HP foes: 22% split (1HP ×2) · suppressed by AoE kills',
   },
   {
     id: 'iron_front',
     icon: '🛡️',
-    name: '강철 전선',
-    short: '🛡️ 강철전선',
-    desc: '적 HP+25%·이속-12% / 기물·성채 피해+35%',
+    name: 'Iron Front',
+    short: '🛡️ Iron Front',
+    desc: 'Enemy HP +25% · speed -12% / Prop & castle dmg +35%',
   },
   {
     id: 'twin_wind',
     icon: '🌪️',
-    name: '쌍둥이 기류',
-    short: '🌪️ 쌍둥이기류',
-    desc: '파랑·빨강 바람 지대 2곳 동시 출현 (5.5초 교체)',
+    name: 'Twin Winds',
+    short: '🌪️ Twin Winds',
+    desc: 'Blue & red Wind Zones appear together (swap every 5.5s)',
   },
   {
     id: 'gold_frenzy',
     icon: '💰',
-    name: '황금 광란',
-    short: '💰 황금광란',
-    desc: '적 스폰+18% / 골드+45% · 고블린 11초 주기',
+    name: 'Gold Frenzy',
+    short: '💰 Gold Frenzy',
+    desc: 'Enemy spawns +18% / Gold +45% · Goblin every 11s',
   },
   {
     id: 'thunderstorm',
     icon: '⛈️',
-    name: '천둥번개',
-    short: '⛈️ 천둥번개',
-    desc: '4.5초마다 낙뢰(1초 예고) · 일반 병사 즉사(최대 12기) · 영웅/공성추 HP -22%',
+    name: 'Thunderstorm',
+    short: '⛈️ Thunderstorm',
+    desc: 'Lightning every 4.5s (1s warning) · kills regular troops (max 12) · hero/ram HP -22%',
   },
   {
     id: 'hailstorm',
     icon: '🌨️',
-    name: '우박 폭풍',
-    short: '🌨️ 우박폭풍',
-    desc: '상단 교전장 우박 · 초당 병사 HP -0.35 · 영웅/공성추 -2.2%(영웅전 -1.2%)',
+    name: 'Hailstorm',
+    short: '🌨️ Hailstorm',
+    desc: 'Hail on the upper field · troops -0.35 HP/s · hero/ram -2.2% (Hero Arena -1.2%)',
   },
 ];
 
@@ -867,8 +867,8 @@ export interface StageSpec {
   goblinHp: number;
   castleMaxHp: number;
   castleGoldRate: number;
-  cursedBannerHp: number; // 💀 저주 배너 정화 요구 체력
-  minusBannerDmg: number; // ⚠️ 이동 감산 배너 통과 시 병력 차감량
+  cursedBannerHp: number; // 💀 HP needed to purify the Cursed Banner
+  minusBannerDmg: number; // ⚠️ Troops lost when passing the Hazard Banner
   catapultHp: number;
   catapultCastleDmg: number;
   ramChargeMax: number;
@@ -907,44 +907,44 @@ export interface StageSpec {
 
 export const THEMES: ThemeInfo[] = [
   {
-    name: '설원 협곡 요새',
-    badge: '병목 x3 · 좌측 x4 · 중앙 x6 · 우측 x2',
-    tip: '<b>중앙 x6</b>·<b>좌측 x4</b> 돌파 → <b>병목 x3</b> 진입',
+    name: 'Frostbite Canyon',
+    badge: 'Choke x3 · Left x4 · Center x6 · Right x2',
+    tip: 'Break <b>Center x6</b> · <b>Left x4</b> → into <b>Choke x3</b>',
   },
   {
-    name: '황금 다연장포 성채',
-    badge: '병목 x3 · 좌측 직통 x2 · 중앙 x6 · 우측 황금 화포(HP 28)',
-    tip: '<b>우측 화포</b> 점령 시 자동 지원 · <b>중앙 x6</b> 돌파',
+    name: 'Golden Battery',
+    badge: 'Choke x3 · Left x2 · Center x6 · Right Gold Turret (HP 28)',
+    tip: 'Capture the <b>right turret</b> for auto support · break <b>Center x6</b>',
   },
   {
-    name: '심연의 성벽 대교',
-    badge: '대교 x3 · 3단 +1 계단 · 중앙 x6 · 성기사 성소 ⚡14',
-    tip: '<b>우측 성소</b> 충전 시 영웅 출격 · <b>좌측 +1×3</b> / <b>중앙 x6</b>',
+    name: 'Abyssal Bridge',
+    badge: 'Bridge x3 · 3-step +1 stairs · Center x6 · Paladin Shrine ⚡14',
+    tip: 'Charge the <b>right shrine</b> to deploy a hero · <b>Left +1×3</b> / <b>Center x6</b>',
   },
   {
-    name: '화산 요새 폭격로',
-    badge: '4공격로 · A 단발폭탄 · B x3 · C x6(밧줄) · D 3연발폭탄',
-    tip: '<b>A 단발·D 3연발</b> 무한 폭격 · <b>B x3 / C x6</b>',
+    name: 'Volcanic Barrage',
+    badge: '4 lanes · A Bomb · B x3 · C x6 (rope) · D Triple Bomb',
+    tip: '<b>A Bomb · D Triple</b> endless barrage · <b>B x3 / C x6</b>',
   },
   {
-    name: '황제 성채 공성전',
-    badge: '4공격로 공성 · A 투석기 · B x3 · C x6(밧줄) · D 공성추',
-    tip: '<b>적 성채</b> 파괴 시 승리 · <b>A 투석기·D 공성추</b>',
+    name: 'Imperial Siege',
+    badge: '4-lane siege · A Catapult · B x3 · C x6 (rope) · D Ram',
+    tip: 'Destroy the <b>enemy castle</b> to win · <b>A Catapult · D Ram</b>',
   },
   {
-    name: '심연의 왕좌: 거신 토벌전',
-    badge: '거신 토벌전 · A 3연폭탄 · B x3 · C x6 · D 영웅성소',
-    tip: '<b>수호 거신</b> 토벌 · <b>A 3연폭탄·D 영웅성소</b>로 <b>약점 ×1.5</b> 극딜',
+    name: 'Abyssal Throne',
+    badge: 'Colossus Raid · A Triple Bomb · B x3 · C x6 · D Hero Shrine',
+    tip: 'Slay the <b>Abyss Colossus</b> · burst its <b>weak point ×1.5</b> with <b>A Triple Bomb · D Hero Shrine</b>',
   },
   {
-    name: '왕실 영웅단 결전',
-    badge: '영웅전 · 좌 🛡️성기사 · 중 ⚡대마법사 · 우 🔱질풍 랜서',
-    tip: '3성소 영웅단(최대 8기) 지휘 · <b>적 5보스 러시</b> 격파 · 상한 시 HP 22% 회복+3.2초 광폭',
+    name: 'Royal Hero Arena',
+    badge: 'Hero Arena · L 🛡️Paladin · M ⚡Archmage · R 🔱Lancer',
+    tip: 'Command heroes from 3 shrines (max 8) · beat the <b>5-boss rush</b> · at cap: heal 22% HP + 3.2s frenzy',
   },
   {
-    name: '태고의 암석 요새: 거대 골렘',
-    badge: '25관문 · A 화포 · B x2 · C x4(밧줄) · D 3연폭탄 · E 영웅성소',
-    tip: '50초 내 <b>거대 골렘</b> 격파 · 돌무더기 철거 · 균열(×1.35) 극딜',
+    name: 'Ancient Stone Fortress',
+    badge: 'Gate 25 · A Turret · B x2 · C x4 (rope) · D Triple Bomb · E Hero Shrine',
+    tip: 'Defeat the <b>Ancient Golem</b> within 50s · clear rubble · burst its cracks (×1.35)',
   },
 ];
 
@@ -1058,7 +1058,7 @@ function countUniqueModeClears(s: SaveData, pred: (st: number) => boolean): numb
     const st = Number(k);
     const stars = Math.floor(Number(v) || 0);
     if (!Number.isFinite(st) || st < 1 || stars < 1 || !pred(st)) continue;
-    sum += stars >= 2 ? 2 : 1; // ★(표준) = 1점, ★★~★★★(하드코어) = 2점
+    sum += stars >= 2 ? 2 : 1; // ★ (normal) = 1 pt, ★★~★★★ (hardcore) = 2 pts
   }
   return sum;
 }
@@ -1084,65 +1084,65 @@ export const ACHIEVE_TRACKS: AchieveTrackDef[] = [
   {
     id: 'stage',
     icon: '🏁',
-    name: '스테이지 정복',
+    name: 'Stage Conqueror',
     getCur: (s) => Math.max(0, s.unlocked - 1),
     getTarget: (t) => (t + 1) * 5,
     getReward: (t) => roundAchieveGold(500 * Math.pow(t + 1, 2) * Math.pow(1.32, t)),
-    formatDesc: (target) => `STAGE ${target} 클리어`,
+    formatDesc: (target) => `Clear STAGE ${target}`,
   },
   {
     id: 'star',
     icon: '⭐',
-    name: '별빛 수확자',
+    name: 'Star Harvester',
     getCur: (s) => totalStars(s),
     getTarget: (t) => (t + 1) * 10,
     getReward: (t) => roundAchieveGold(600 * Math.pow(t + 1, 1.85) * Math.pow(1.24, t)),
-    formatDesc: (target) => `누적 별점 ${target.toLocaleString()}개 달성`,
+    formatDesc: (target) => `Earn ${target.toLocaleString()} total stars`,
   },
   {
     id: 'kills',
     icon: '💀',
-    name: '적군 섬멸',
+    name: 'Annihilator',
     getCur: (s) => s.stats?.totalKills ?? 0,
     getTarget: (t) => 1000 + 1250 * t + 250 * t * t,
     getReward: (t) => roundAchieveGold((200 + 350 * t + 220 * t * t) * Math.pow(1.06, t)),
-    formatDesc: (target) => `누적 적군 ${target.toLocaleString()}명 격파`,
+    formatDesc: (target) => `Defeat ${target.toLocaleString()} enemies`,
   },
   {
     id: 'boss',
     icon: '👹',
-    name: '보스 슬레이어',
+    name: 'Boss Slayer',
     getCur: (s) => s.stats?.bossKills ?? 0,
     getTarget: (t) => (5 * (t + 1) * (t + 2)) / 2,
     getReward: (t) => roundAchieveGold(350 * Math.pow(t + 1, 1.7) * Math.pow(1.48, t)),
-    formatDesc: (target) => `누적 보스급 ${target.toLocaleString()}기 토벌`,
+    formatDesc: (target) => `Slay ${target.toLocaleString()} bosses`,
   },
   {
     id: 'siege',
     icon: '🏰',
-    name: '공성 파괴자',
+    name: 'Siege Breaker',
     getCur: (s) => countUniqueModeClears(s, isSiegeStage),
     getTarget: (t) => (t === 0 ? 1 : t * 2),
     getReward: (t) => roundAchieveGold(450 * Math.pow(t + 1, 1.7) * Math.pow(1.48, t)),
-    formatDesc: (target) => `공성전 고유 클리어 ${target.toLocaleString()}회 (하드 ×2)`,
+    formatDesc: (target) => `Win ${target.toLocaleString()} unique Castle Sieges (Hard ×2)`,
   },
   {
     id: 'raid',
     icon: '👑',
-    name: '거신·골렘 사냥꾼',
+    name: 'Titan Hunter',
     getCur: (s) => countUniqueModeClears(s, (st) => isRaidStage(st) || isGolemStage(st)),
     getTarget: (t) => (t === 0 ? 1 : t * 2),
     getReward: (t) => roundAchieveGold(600 * Math.pow(t + 1, 1.7) * Math.pow(1.40, t)),
-    formatDesc: (target) => `거신·골렘 고유 토벌 ${target.toLocaleString()}회 (하드 ×2)`,
+    formatDesc: (target) => `Slay ${target.toLocaleString()} unique Colossi/Golems (Hard ×2)`,
   },
   {
     id: 'hero',
     icon: '🔱',
-    name: '영웅단 사령관',
+    name: 'Hero Commander',
     getCur: (s) => countUniqueModeClears(s, isHeroStage),
     getTarget: (t) => (t === 0 ? 1 : t * 2),
     getReward: (t) => roundAchieveGold(750 * Math.pow(t + 1, 1.7) * Math.pow(1.68, t)),
-    formatDesc: (target) => `영웅단 고유 결전 ${target.toLocaleString()}회 (하드 ×2)`,
+    formatDesc: (target) => `Win ${target.toLocaleString()} unique Hero Arenas (Hard ×2)`,
   },
 ];
 
@@ -1608,7 +1608,7 @@ export function calcUpgradeRefund(s: SaveData): number {
   for (const id of ownedHeroes) {
     const def = HERO_MAP[id];
     if (!def) continue;
-    // 🔱 랜서 해금은 루비 결제 → 골드 환급 제외 (골드 강화 비용만 합산)
+    // 🔱 Lancer unlock is paid in rubies → excluded from Gold refund (only Gold upgrade costs count)
     if (id !== 'paladin' && id !== 'lancer' && id !== 'bannerman') total += def.cost;
     const lv = Math.max(1, Math.min(HERO_MAX_LV, Math.floor(s.heroLv?.[id] || 1)));
     for (let i = 1; i < lv; i++) {
@@ -1807,89 +1807,89 @@ export function getCannonDesc(id: CannonKey, rawLv: number): string {
   const realRate = (BASE_FIRE_RATE * st.rateMult).toFixed(2);
   const propPct = Math.round(st.propMult * 100);
   if (id === 'frost') {
-    return `연사 ${realRate}/초(${ratePct}%) · 산탄 +${Math.round(st.bonusMulti * 100)}% · 둔화 -${Math.round(st.frostSlow * 100)}% · 파쇄 +${Math.round(st.frostShatterBonus * 100)}% · 사망 ${Math.round(st.frostDmgChance * 100)}% 동상(${st.frostDmg}피해)`;
+    return `Rate ${realRate}/s (${ratePct}%) · Scatter +${Math.round(st.bonusMulti * 100)}% · Slow -${Math.round(st.frostSlow * 100)}% · Shatter +${Math.round(st.frostShatterBonus * 100)}% · ${Math.round(st.frostDmgChance * 100)}% frostbite on death (${st.frostDmg} dmg)`;
   }
   if (id === 'siege') {
-    return `연사 ${realRate}/초(${ratePct}%) · 체력 2배 왕실 중갑병 · 기물 ${propPct}%/성채 ${Math.round(st.castleMult * 100)}% · 처치 ${Math.round(st.siegeExplodeChance * 100)}% 폭발(${st.siegeExplodeDmg}피해)`;
+    return `Rate ${realRate}/s (${ratePct}%) · 2× HP heavy troops · Props ${propPct}% / Castle ${Math.round(st.castleMult * 100)}% · ${Math.round(st.siegeExplodeChance * 100)}% blast on kill (${st.siegeExplodeDmg} dmg)`;
   }
-  const bonusTxt = st.bonusMulti > 0 ? ` · 추가 출격 +${Math.round(st.bonusMulti * 100)}%` : '';
-  const critTxt = st.royalCritChance > 0 ? ` · ${Math.round(st.royalCritChance * 100)}% 2배 근위병` : '';
-  return `연사 ${realRate}/초(${ratePct}%) · 기물/성채 ${propPct}%${bonusTxt}${critTxt}`;
+  const bonusTxt = st.bonusMulti > 0 ? ` · Bonus troops +${Math.round(st.bonusMulti * 100)}%` : '';
+  const critTxt = st.royalCritChance > 0 ? ` · ${Math.round(st.royalCritChance * 100)}% 2× guards` : '';
+  return `Rate ${realRate}/s (${ratePct}%) · Props/Castle ${propPct}%${bonusTxt}${critTxt}`;
 }
 
 export function getSkillDesc(id: SkillKey, lv: number): string {
   const def = SKILL_MAP[id];
   const st = getSkillStats(id, lv);
   if (id === 'freeze') {
-    return `적 전체 ${fmtNum(st.dur)}초 빙결(속도 -${Math.round(st.freezeSlow * 100)}%) · 스테이지 비례 즉발피해 · 쿨 ${def.cd}초`;
+    return `Freezes all enemies ${fmtNum(st.dur)}s (speed -${Math.round(st.freezeSlow * 100)}%) · stage-scaled burst · ${def.cd}s CD`;
   }
   if (id === 'poison') {
-    return `4초 독가스 · 스테이지 비례 틱피해 + 정예/보스 체력비례 추가피해 · 쿨 ${def.cd}초`;
+    return `4s venom cloud · stage-scaled ticks + %HP bonus vs elite/boss · ${def.cd}s CD`;
   }
   if (id === 'snipe') {
-    return `드래그 정밀 저격(반경 ${st.snipeRadius}px) · 정예 ${Math.round(st.snipeElitePct * 100)}%/보스 ${(st.snipeBossPct * 100).toFixed(1)}% 추가피해 · 자폭병 점화취소 · 쿨 ${fmtNum(st.snipeCd)}초`;
+    return `Drag-aim snipe (${st.snipeRadius}px radius) · +${Math.round(st.snipeElitePct * 100)}% elite / ${(st.snipeBossPct * 100).toFixed(1)}% boss HP dmg · defuses bombers · ${fmtNum(st.snipeCd)}s CD`;
   }
-  return `운석 ${st.meteorCount}연발 · 스테이지 비례 + 정예/보스/성채 체력비례 피해 · 쿨 ${def.cd}초`;
+  return `${st.meteorCount} meteors · stage-scaled + %HP dmg vs elite/boss/castle · ${def.cd}s CD`;
 }
 
 export function getThemeCopy(sp: StageSpec): ThemeInfo {
   if (sp.ti === 1) {
     return {
       name: THEMES[1].name,
-      badge: `병목 x3 · 좌측 직통 x2 · 중앙 x6(HP ${sp.cHP}) · 황금 화포(HP ${sp.turHP})`,
-      tip: `<b>우측 화포(${sp.turHP})</b> 점령 시 자동 지원 · <b>중앙 x6(${sp.cHP})</b> 돌파`,
+      badge: `Choke x3 · Left x2 · Center x6 (HP ${sp.cHP}) · Gold Turret (HP ${sp.turHP})`,
+      tip: `Capture the <b>right turret (${sp.turHP})</b> for auto support · break <b>Center x6 (${sp.cHP})</b>`,
     };
   }
   if (sp.ti === 2) {
     return {
       name: THEMES[2].name,
-      badge: `대교 x3 · 3단 +1 계단 · 중앙 x6(HP ${sp.cHP}) · 성기사 성소 ⚡${sp.shrineMax}`,
-      tip: `<b>우측 성소(${sp.shrineMax})</b> 충전 시 영웅 출격 · <b>좌측 +1×3</b> / <b>중앙 x6(${sp.cHP})</b>`,
+      badge: `Bridge x3 · 3-step +1 stairs · Center x6 (HP ${sp.cHP}) · Paladin Shrine ⚡${sp.shrineMax}`,
+      tip: `Charge the <b>right shrine (${sp.shrineMax})</b> to deploy a hero · <b>Left +1×3</b> / <b>Center x6 (${sp.cHP})</b>`,
     };
   }
   if (sp.ti === 3) {
     return {
       name: THEMES[3].name,
-      badge: `병목 x3 · A 폭탄(${sp.bombAHp}) · B x3 · C x6(${sp.cHP}) · D 3연폭탄(${sp.bombDHp})`,
-      tip: `<b>A 단발(${sp.bombAHp})·D 3연발(${sp.bombDHp})</b> 무한 폭격(${sp.bombDmg}피해) · <b>B x3 / C x6(${sp.cHP})</b>`,
+      badge: `Choke x3 · A Bomb (${sp.bombAHp}) · B x3 · C x6 (${sp.cHP}) · D Triple Bomb (${sp.bombDHp})`,
+      tip: `<b>A Bomb (${sp.bombAHp}) · D Triple (${sp.bombDHp})</b> endless barrage (${sp.bombDmg} dmg) · <b>B x3 / C x6 (${sp.cHP})</b>`,
     };
   }
   if (sp.ti === 4) {
     return {
       name: THEMES[4].name,
-      badge: `공성전 · 성채 HP ${sp.castleMaxHp} · A 투석기(${sp.catapultHp}) · B x3 · C x6(${sp.cHP}) · D 공성추(${sp.ramChargeMax})`,
-      tip: `<b>적 성채(${sp.castleMaxHp})</b> 파괴 시 승리 · <b>A 투석기(-${sp.catapultCastleDmg})·D 공성추(-${sp.ramCastleDmg})</b>`,
+      badge: `Castle Siege · Castle HP ${sp.castleMaxHp} · A Catapult (${sp.catapultHp}) · B x3 · C x6 (${sp.cHP}) · D Ram (${sp.ramChargeMax})`,
+      tip: `Destroy the <b>enemy castle (${sp.castleMaxHp})</b> to win · <b>A Catapult (-${sp.catapultCastleDmg}) · D Ram (-${sp.ramCastleDmg})</b>`,
     };
   }
   if (sp.ti === 5) {
     return {
       name: THEMES[5].name,
-      badge: `거신 토벌전 · A 3연폭탄(${sp.bombDHp}) · B x3 · C x6(${sp.cHP}) · D 영웅성소(${sp.shrineMax})`,
-      tip: `<b>수호 거신(${sp.raidBossHp})</b> 토벌 · <b>A 3연폭탄·D 영웅성소</b>로 <b>약점 ×1.5</b> 극딜`,
+      badge: `Colossus Raid · A Triple Bomb (${sp.bombDHp}) · B x3 · C x6 (${sp.cHP}) · D Hero Shrine (${sp.shrineMax})`,
+      tip: `Slay the <b>Abyss Colossus (${sp.raidBossHp})</b> · burst its <b>weak point ×1.5</b> with <b>A Triple Bomb · D Hero Shrine</b>`,
     };
   }
   if (sp.ti === 6) {
     return {
       name: THEMES[6].name,
-      badge: `영웅전 · 좌 🛡️성기사(${sp.heroShrineLeft}) · 중 ⚡대마법사(${sp.heroShrineMid}) · 우 🔱랜서(${sp.heroShrineRight})`,
-      tip: '3성소 영웅단(최대 8기) 지휘 · <b>적 5보스 러시</b> 격파 · 상한 시 HP 22% 회복+3.2초 광폭',
+      badge: `Hero Arena · L 🛡️Paladin (${sp.heroShrineLeft}) · M ⚡Archmage (${sp.heroShrineMid}) · R 🔱Lancer (${sp.heroShrineRight})`,
+      tip: 'Command heroes from 3 shrines (max 8) · beat the <b>5-boss rush</b> · at cap: heal 22% HP + 3.2s frenzy',
     };
   }
   if (sp.ti === 7) {
     return {
       name: THEMES[7].name,
-      badge: `25관문 · A 화포(${sp.turHP}) · B x2 · C x4(${sp.cHP}) · D 3연폭탄(${sp.bombDHp}) · E 영웅성소(${sp.shrineMax})`,
-      tip: `${sp.duration}초 내 <b>거대 골렘(${formatGold(sp.golemBossHp)})</b> 격파 · 돌무더기 철거 · 균열(×1.35) 극딜`,
+      badge: `Gate 25 · A Turret (${sp.turHP}) · B x2 · C x4 (${sp.cHP}) · D Triple Bomb (${sp.bombDHp}) · E Hero Shrine (${sp.shrineMax})`,
+      tip: `Defeat the <b>Ancient Golem (${formatGold(sp.golemBossHp)})</b> within ${sp.duration}s · clear rubble · burst its cracks (×1.35)`,
     };
   }
   return {
     name: THEMES[0].name,
-    badge: `병목 x3 · 좌측 x4(HP ${sp.lHP}) · 중앙 x6(HP ${sp.cHP}) · 우측 x2`,
-    tip: `<b>중앙 x6(${sp.cHP})</b>·<b>좌측 x4(${sp.lHP})</b> 돌파 → <b>병목 x${sp.neck}</b> 진입`,
+    badge: `Choke x3 · Left x4 (HP ${sp.lHP}) · Center x6 (HP ${sp.cHP}) · Right x2`,
+    tip: `Break <b>Center x6 (${sp.cHP})</b> · <b>Left x4 (${sp.lHP})</b> → into <b>Choke x${sp.neck}</b>`,
   };
 }
 
-// 자연 성장 유저(업적 포함)의 기물 집중 사격 DPS 기준선 (왕실 대포 · 시뮬레이션 평균)
+// Baseline focused prop DPS for a naturally progressing player (incl. feats; Royal Cannon · simulated average)
 const PROP_REF_DPS: [number, number][] = [
   [20, 91],
   [25, 113],
@@ -1927,9 +1927,9 @@ export function getSpec(st: number, hard: boolean, goldUpgLv: number): StageSpec
   const ti = isGolem ? 7 : isRaid ? 5 : isHero ? 6 : (safeSt - 1) % 5;
   const cycle = Math.floor((safeSt - 1) / 5);
   const post10 = Math.max(0, safeSt - 10);
-  // ST 50 이후 기물 비용이 아군 패권 rDmg 성장과 보폭을 맞추도록 제곱근 소프트캡 적용
+  // After ST 50, sqrt soft-cap so prop HP keeps pace with Dominion rDmg growth
   const effPropSt = safeSt <= 50 ? safeSt : 50 + Math.sqrt(safeSt - 50) * 2.2;
-  // 기물 최소 체력: 목표 파괴 시간(초) × 기준 DPS (ST 16→46 완만 램프, ST 24 이하는 기존 수치가 더 커서 변화 없음)
+  // Prop min HP: target break time (s) × baseline DPS (gentle ramp ST 16→46; no change at ST 24 and below where legacy values are larger)
   const propFloorW = Math.max(0, Math.min(1, (safeSt - 16) / 30));
   const propFloor = (sec: number, hardMult: number): number =>
     Math.round(sec * propRefDps(safeSt) * propFloorW * (hard ? hardMult : 1));

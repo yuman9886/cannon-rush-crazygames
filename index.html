@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>캐논 러시</title>
+  <title>Cannon Rush — Crowd Battle</title>
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yuman9886.github.io/Mini-Game-tug-of-war-/" />
-  <meta property="og:title" content="캐논 러시" />
-  <meta property="og:description" content="대포로 병력을 불려 적진을 뚫어라!" />
+  <meta property="og:title" content="Cannon Rush: Crowd Battle" />
+  <meta name="description" content="Fire your cannon through multiplier gates, grow a massive army and smash the enemy lines!" />
+  <meta property="og:description" content="Fire your cannon through multiplier gates, grow a massive army and smash the enemy lines!" />
   <meta property="og:image" content="https://yuman9886.github.io/Mini-Game-tug-of-war-/assets/ui/og-thumb.jpg" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
@@ -46,10 +47,10 @@
             <button type="button" id="btnPause" data-act="togglePause" class="b-wood" style="padding:4px 7px;font-size:10.5px">⏸️</button>
             <button type="button" id="btnSpeed" data-act="toggleSpeed" class="b-wood" style="padding:4px 7px;font-size:10.5px">1x</button>
             <button type="button" id="btnHudMute" data-act="toggleMute" class="b-wood" style="padding:4px 7px;font-size:10.5px">🔊</button>
-            <button type="button" id="btnDevHud" data-act="openDev" class="b-red hidden" style="padding:4px 7px;font-size:10.5px" title="개발자 테스트">🛠️</button>
+            <button type="button" id="btnDevHud" data-act="openDev" class="b-red hidden" style="padding:4px 7px;font-size:10.5px" title="Dev tools">🛠️</button>
             <span id="hudStage" class="chip b-gold">ST 1</span>
           </div>
-          <div class="gold-pill">🪙 <span id="hudGold">0</span></div>
+          <div class="gold-pill"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> <span id="hudGold">0</span></div>
         </div>
         <div id="fuseTrack"><div id="fuseRope"><span id="fuseSpark"></span></div></div>
         <div id="hudCards" class="hidden"></div>
@@ -58,28 +59,28 @@
 
     <!-- In-Battle Circular Skill Buttons (Bottom-Right, Max 2) -->
     <div id="skillDock" class="hidden">
-      <button type="button" id="skillBtn0" data-act="castSkill0" class="skill-orb sk-toxic hidden" aria-label="스킬 1">
+      <button type="button" id="skillBtn0" data-act="castSkill0" class="skill-orb sk-toxic hidden" aria-label="Skill 1">
         <span class="sk-sweep"></span>
-        <span class="sk-ico" id="skillIco0">☠️</span>
-        <span class="sk-lbl" id="skillLbl0">독가스</span>
+        <span class="sk-ico" id="skillIco0"></span>
+        <span class="sk-lbl" id="skillLbl0">Venom</span>
         <span class="sk-cd hidden" id="skillCd0"></span>
         <span class="sk-key">1</span>
       </button>
-      <button type="button" id="skillBtn1" data-act="castSkill1" class="skill-orb sk-ice hidden" aria-label="스킬 2">
+      <button type="button" id="skillBtn1" data-act="castSkill1" class="skill-orb sk-ice hidden" aria-label="Skill 2">
         <span class="sk-sweep"></span>
-        <span class="sk-ico" id="skillIco1">❄️</span>
-        <span class="sk-lbl" id="skillLbl1">동결</span>
+        <span class="sk-ico" id="skillIco1"></span>
+        <span class="sk-lbl" id="skillLbl1">Freeze</span>
         <span class="sk-cd hidden" id="skillCd1"></span>
         <span class="sk-key">2</span>
       </button>
     </div>
 
     <!-- Warning Banner & First-Play Tutorial Overlay (non-blocking) -->
-    <div id="warnBanner" class="hidden">⚠️ 경고! 공성 거인 돌격!</div>
+    <div id="warnBanner" class="hidden">⚠️ WARNING! Siege Giant incoming!</div>
     <div id="tutOverlay" class="hidden">
       <div class="tut-pill">
-        <div style="font-size:12.5px;font-weight:900;color:#fde68a">◀ 좌우 드래그(또는 A/D)로 대포 이동 ▶</div>
-        <div style="font-size:10.5px;color:#e2e8f0;margin-top:2px">열린 통로로 방어하며 밧줄·기물을 공략하세요!</div>
+        <div style="font-size:12.5px;font-weight:900;color:#fde68a">◀ Drag (or A/D) to move the cannon ▶</div>
+        <div style="font-size:10.5px;color:#e2e8f0;margin-top:2px">Hold the open lanes and break the ropes & props!</div>
       </div>
     </div>
 
@@ -89,37 +90,37 @@
       <div class="home-bg-vignette" aria-hidden="true"></div>
 
       <button type="button" id="updateBanner" data-act="applyUpdateNow" class="update-banner hidden">
-        🔄 새 패치가 준비되었습니다 · 터치해 바로 적용
+        🔄 A new update is ready · tap to apply
       </button>
 
       <div class="wood top-bar row">
         <div id="lobbyTitleTap" class="brand-title">
-          <div style="font-size:18px;font-weight:900;text-shadow:0 2px 0 #261409;line-height:1.1">캐논 러시</div>
+          <div style="font-size:18px;font-weight:900;text-shadow:0 2px 0 #261409;line-height:1.1">Cannon Rush</div>
         </div>
         <div class="top-bar-right">
-          <div class="gold-pill">🪙 <span id="lobbyGold">0</span></div>
+          <div class="gold-pill"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> <span id="lobbyGold">0</span></div>
           <div class="gold-pill portal-stars">⭐ <span id="portalStars">0</span></div>
           <div class="top-bar-icons">
-            <button type="button" id="btnDevLobby" data-act="openDev" class="medallion hidden" title="개발자 테스트">🛠️</button>
+            <button type="button" id="btnDevLobby" data-act="openDev" class="medallion hidden" title="Dev tools">🛠️</button>
             <button type="button" data-act="openLeaderboard" class="lb-top-btn" title="My records">
-              <span class="lb-top-ic">🏆</span>
+              <span class="lb-top-ic"><img class="ui-ic ui-ic-rank" src="/assets/ui/icon-rank.webp" alt="" /></span>
               <span class="lb-top-lbl">Records</span>
             </button>
-            <button type="button" id="btnLobbyMute" data-act="toggleMute" class="medallion" title="소리 켜기/끄기">🔊</button>
+            <button type="button" id="btnLobbyMute" data-act="toggleMute" class="medallion" title="Sound on/off">🔊</button>
           </div>
         </div>
       </div>
 
       <div class="gem-bar-row">
         <div class="lobby-top-left">
-          <button type="button" id="rubyBar" data-act="openShop" class="ruby-bar" title="왕실 루비">
-            <span class="ruby-bar-icon">♦️</span><span id="lobbyRubies">0</span>
+          <button type="button" id="rubyBar" data-act="openShop" class="ruby-bar" title="Royal Rubies">
+            <span class="ruby-bar-icon"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /></span><span id="lobbyRubies">0</span>
           </button>
-          <button type="button" id="dailyBtn" data-act="openDaily" class="daily-btn" title="출석 · 일일 미션">
-            📅 출석/미션<span id="dailyBadge" class="daily-badge hidden">0</span>
+          <button type="button" id="dailyBtn" data-act="openDaily" class="daily-btn" title="Daily check-in & missions">
+            <img class="ui-ic ui-ic-daily" src="/assets/ui/icon-daily.webp" alt="" /> Daily<span id="dailyBadge" class="daily-badge hidden">0</span>
           </button>
         </div>
-        <button type="button" id="gemBar" data-act="openGemModal" class="gem-bar" title="파워젬 충전소">
+        <button type="button" id="gemBar" data-act="openGemModal" class="gem-bar" title="Power Gems">
           <span id="gemBarIcons" class="gem-bar-icons"></span>
           <span id="gemBarTimer" class="gem-bar-timer">MAX</span>
           <span id="gemBarPlus" class="gem-bar-plus">+</span>
@@ -129,7 +130,7 @@
       <!-- Main Portal Home Screen -->
       <div id="screenMainHome" class="screen home-hub">
         <div class="home-logo-wrap">
-          <img id="homeLogoImg" class="home-logo-img" alt="캐논 러시" />
+          <img id="homeLogoImg" class="home-logo-img" alt="Cannon Rush" />
         </div>
 
         <div class="home-spacer"></div>
@@ -137,7 +138,7 @@
         <div class="home-cta-wrap">
           <div class="home-cta-pills">
             <div id="homeLatestBadge" class="home-stage-pill">STAGE 1</div>
-            <button type="button" data-act="openLeaderboard" class="home-rank-chip">🏆 My Records ›</button>
+            <button type="button" data-act="openLeaderboard" class="home-rank-chip"><img class="ui-ic" src="/assets/ui/icon-rank.webp" alt="" /> My Records ›</button>
           </div>
           <div class="home-cta-frame">
             <button type="button" id="btnHomePlay" data-act="playLatest" class="b-gold home-cta-btn">
@@ -151,32 +152,32 @@
         <div class="wood home-dock">
           <button type="button" data-act="openUpgradeFromHome" class="b-blue home-nav-btn">
             <img id="icForge" class="hn-ic-img" alt="" />
-            <span>강화소</span>
+            <span>Forge</span>
           </button>
           <button type="button" id="btnHomeShop" data-act="openShop" class="b-red home-nav-btn">
             <img id="icShop" class="hn-ic-img" alt="" />
             <span id="icShopFallback" class="hn-ic-fallback hidden">🏪</span>
-            <span>상점</span>
+            <span>Shop</span>
           </button>
           <button type="button" data-act="openAchieve" class="b-bronze home-nav-btn">
             <span id="achieveBadge" class="hn-badge hidden">0</span>
             <img id="icAchieve" class="hn-ic-img" alt="" />
-            <span>업적</span>
+            <span>Feats</span>
           </button>
           <button type="button" data-act="openCodex" class="b-emerald home-nav-btn">
             <img id="icCodex" class="hn-ic-img" alt="" />
             <span id="icCodexFallback" class="hn-ic-fallback hidden">📖</span>
-            <span>도감</span>
+            <span>Codex</span>
           </button>
         </div>
       </div>
 
       <div id="screenHome" class="screen hidden">
         <div class="wood card">
-          <div class="ribbon">전투 작전 사령부</div>
+          <div class="ribbon">War Room</div>
           <div class="grid2" style="margin-bottom:8px">
-            <button type="button" id="btnDiffStd" data-act="diffStd" class="b-blue" style="padding:7px 4px;font-size:11.5px">🛡️ 표준</button>
-            <button type="button" id="btnDiffHard" data-act="diffHard" class="b-off" style="padding:7px 4px;font-size:11.5px">🔥 하드코어</button>
+            <button type="button" id="btnDiffStd" data-act="diffStd" class="b-blue" style="padding:7px 4px;font-size:11.5px">🛡️ Normal</button>
+            <button type="button" id="btnDiffHard" data-act="diffHard" class="b-off" style="padding:7px 4px;font-size:11.5px">🔥 Hardcore</button>
           </div>
           <div class="row" style="gap:7px">
             <button type="button" id="btnPrevStage" data-act="prevStage" class="b-wood" style="width:42px;height:78px;font-size:16px">◀</button>
@@ -185,85 +186,85 @@
                 <div id="stStageNum" class="st-stage-num">STAGE 1</div>
                 <div id="stStars" class="st-stars-big">☆☆☆</div>
               </div>
-              <div id="stThemeName" class="st-theme-name">설원 협곡 요새</div>
+              <div id="stThemeName" class="st-theme-name">Frostbite Canyon</div>
               <div id="stIconStrip" class="icon-strip"></div>
             </div>
             <button type="button" id="btnNextStage" data-act="nextStage" class="b-wood" style="width:42px;height:78px;font-size:16px">▶</button>
           </div>
           <div id="recordStrip" class="row" style="margin-top:6px;font-size:10.5px;font-weight:800;color:#fde68a;justify-content:center;padding:0 2px">
-            <span>⭐ 누적 별점 <span id="statTotalStars">0</span></span>
+            <span>⭐ Total stars <span id="statTotalStars">0</span></span>
           </div>
           <div class="grid4" style="margin-top:8px">
-            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">🏃 행군</div><div id="statMarch" style="font-size:11.5px;font-weight:800;color:#fef3c7">+0%</div></div>
-            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">추가발사</div><div id="statMulti" style="font-size:11.5px;font-weight:800;color:#fef3c7">추가 +0%</div></div>
-            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">타격력</div><div id="statRope" style="font-size:11.5px;font-weight:800;color:#fef3c7">1.00</div></div>
-            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">전리품</div><div id="statGold" style="font-size:11.5px;font-weight:800;color:#fef3c7">100%</div></div>
+            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">🏃 March</div><div id="statMarch" style="font-size:11.5px;font-weight:800;color:#fef3c7">+0%</div></div>
+            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">Multi-shot</div><div id="statMulti" style="font-size:11.5px;font-weight:800;color:#fef3c7">+0%</div></div>
+            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">Prop dmg</div><div id="statRope" style="font-size:11.5px;font-weight:800;color:#fef3c7">1.00</div></div>
+            <div class="well" style="padding:5px 2px"><div style="font-size:9.5px;color:#d6b28d">Loot</div><div id="statGold" style="font-size:11.5px;font-weight:800;color:#fef3c7">100%</div></div>
           </div>
         </div>
-        <button type="button" id="btnStartGame" data-act="startGame" class="b-gold" style="width:100%;padding:14px;font-size:18px;border-radius:16px">⚔️ 전투 시작</button>
+        <button type="button" id="btnStartGame" data-act="startGame" class="b-gold" style="width:100%;padding:14px;font-size:18px;border-radius:16px">⚔️ BATTLE!</button>
       </div>
 
       <div id="screenUpgrade" class="screen hidden">
         <div class="wood card" style="display:flex;flex-direction:column;gap:8px">
-          <div class="ribbon">왕실 병기 강화소</div>
+          <div class="ribbon">Royal Forge</div>
 
           <div id="upgStatResetBar" class="row" style="margin-bottom:1px">
-            <span style="font-size:11px;color:#fde68a;font-weight:800">강화 · 클래스 · 스킬 (자동 저장)</span>
-            <button type="button" id="btnReset" data-act="resetSave" class="b-wood" style="padding:4px 8px;font-size:10px">🔄 강화 초기화</button>
+            <span style="font-size:11px;color:#fde68a;font-weight:800">Upgrades · Classes · Skills (auto-saved)</span>
+            <button type="button" id="btnReset" data-act="resetSave" class="b-wood" style="padding:4px 8px;font-size:10px">🔄 Reset upgrades</button>
           </div>
 
           <!-- Upgrade Sub-Tabs: Stat / Cannon / Hero / Skill -->
           <div class="grid4">
-            <button type="button" id="btnUpgTabStat" data-act="upgTabStat" class="b-gold" style="padding:7px 2px;font-size:11px">⚒️ 능력치</button>
-            <button type="button" id="btnUpgTabCannon" data-act="upgTabCannon" class="b-off" style="padding:7px 2px;font-size:11px">🎯 대포</button>
-            <button type="button" id="btnUpgTabHero" data-act="upgTabHero" class="b-off" style="padding:7px 2px;font-size:11px">🦸 영웅</button>
-            <button type="button" id="btnUpgTabSkill" data-act="upgTabSkill" class="b-off" style="padding:7px 2px;font-size:11px">✨ 스킬</button>
+            <button type="button" id="btnUpgTabStat" data-act="upgTabStat" class="b-gold" style="padding:7px 2px;font-size:11px">⚒️ Stats</button>
+            <button type="button" id="btnUpgTabCannon" data-act="upgTabCannon" class="b-off" style="padding:7px 2px;font-size:11px">🎯 Cannons</button>
+            <button type="button" id="btnUpgTabHero" data-act="upgTabHero" class="b-off" style="padding:7px 2px;font-size:11px">🦸 Heroes</button>
+            <button type="button" id="btnUpgTabSkill" data-act="upgTabSkill" class="b-off" style="padding:7px 2px;font-size:11px">✨ Skills</button>
           </div>
 
           <!-- Tab 1: Existing Stat Upgrades -->
           <div id="upgPaneStat" style="display:flex;flex-direction:column;gap:7px">
             <div class="well row" style="padding:8px 9px">
-              <div><div style="font-size:12.5px;font-weight:800">🏃 행군 가속 <span id="lv_march" style="color:#93c5fd">Lv.1</span></div><div id="desc_march" style="font-size:10px;color:#d6b28d">아군 보병 이속 +3.0% (점감 · 최대 Lv.15)</div></div>
-              <button type="button" id="buy_march" data-act="upgMarch" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 90</button>
+              <div><div style="font-size:12.5px;font-weight:800">🏃 March Speed <span id="lv_march" style="color:#93c5fd">Lv.1</span></div><div id="desc_march" style="font-size:10px;color:#d6b28d">Troop speed +3.0% (diminishing · max Lv.15)</div></div>
+              <button type="button" id="buy_march" data-act="upgMarch" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 90</button>
             </div>
             <div id="row_chargeCrit" class="well row is-awakened-upg hidden" style="padding:8px 9px">
-              <div><div style="font-size:12.5px;font-weight:800">⚔️ 돌격 치명타 <span id="lv_chargeCrit" style="color:#fde047">Lv.0/10</span></div><div id="desc_chargeCrit" style="font-size:10px;color:#fde68a">첫 적중 치명타 0%(×1.8) · 영웅 이속·공속 +0.0%</div></div>
-              <button type="button" id="buy_chargeCrit" data-act="upgChargeCrit" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 4,500</button>
+              <div><div style="font-size:12.5px;font-weight:800">⚔️ Charge Crit <span id="lv_chargeCrit" style="color:#fde047">Lv.0/10</span></div><div id="desc_chargeCrit" style="font-size:10px;color:#fde68a">First-hit crit 0% (×1.8) · hero move/attack speed +0.0%</div></div>
+              <button type="button" id="buy_chargeCrit" data-act="upgChargeCrit" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 4,500</button>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <div><div style="font-size:12.5px;font-weight:800"><span id="title_multi">👥 추가 발사</span> <span id="lv_multi" style="color:#93c5fd">Lv.1</span></div><div id="desc_multi" style="font-size:10px;color:#d6b28d">추가 발사 확률 +8% (현재 0% · 최대 Lv.20)</div></div>
-              <button type="button" id="buy_multi" data-act="upgMulti" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 95</button>
+              <div><div style="font-size:12.5px;font-weight:800"><span id="title_multi">👥 Multi-shot</span> <span id="lv_multi" style="color:#93c5fd">Lv.1</span></div><div id="desc_multi" style="font-size:10px;color:#d6b28d">Multi-shot chance +8% (now 0% · max Lv.20)</div></div>
+              <button type="button" id="buy_multi" data-act="upgMulti" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 95</button>
             </div>
             <div id="row_eliteGuard" class="well row is-awakened-upg hidden" style="padding:8px 9px">
-              <div><div style="font-size:12.5px;font-weight:800">👑 정예 근위병 소집 <span id="lv_eliteGuard" style="color:#fde047">Lv.0/10</span></div><div id="desc_eliteGuard" style="font-size:10px;color:#fde68a">포격 시 0% 확률로 체력 2배·이속+15% 정예 출격</div></div>
-              <button type="button" id="buy_eliteGuard" data-act="upgEliteGuard" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 8,500</button>
+              <div><div style="font-size:12.5px;font-weight:800">👑 Elite Guard Call <span id="lv_eliteGuard" style="color:#fde047">Lv.0/10</span></div><div id="desc_eliteGuard" style="font-size:10px;color:#fde68a">0% chance per shot to deploy a 2× HP, +15% speed elite</div></div>
+              <button type="button" id="buy_eliteGuard" data-act="upgEliteGuard" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 8,500</button>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <div><div style="font-size:12.5px;font-weight:800">🪓 기물 타격력 <span id="lv_rope" style="color:#93c5fd">Lv.1</span></div><div id="desc_rope" style="font-size:10px;color:#d6b28d">밧줄·화포·성소·폭탄 타격력 +25% 증가</div></div>
-              <button type="button" id="buy_rope" data-act="upgRope" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 95</button>
+              <div><div style="font-size:12.5px;font-weight:800">🪓 Prop Damage <span id="lv_rope" style="color:#93c5fd">Lv.1</span></div><div id="desc_rope" style="font-size:10px;color:#d6b28d">Damage to ropes, turrets, shrines & bombs +25%</div></div>
+              <button type="button" id="buy_rope" data-act="upgRope" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 95</button>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <div><div style="font-size:12.5px;font-weight:800">👑 전리품 보너스 <span id="lv_gold" style="color:#93c5fd">Lv.1</span></div><div id="desc_gold" style="font-size:10px;color:#d6b28d">적 처치 코인 획득량 +13%</div></div>
-              <button type="button" id="buy_gold" data-act="upgGold" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 90</button>
+              <div><div style="font-size:12.5px;font-weight:800">👑 Loot Bonus <span id="lv_gold" style="color:#93c5fd">Lv.1</span></div><div id="desc_gold" style="font-size:10px;color:#d6b28d">Gold from kills +13%</div></div>
+              <button type="button" id="buy_gold" data-act="upgGold" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 90</button>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div>
-                <div style="font-size:12.5px;font-weight:800">🛡️ 병사 강화 <span id="lv_soldierHp" style="color:#93c5fd">Lv.1/10</span></div>
-                <div id="desc_soldierHp" style="font-size:10px;color:#d6b28d">기본 병사 체력 +1 (현재 HP 1 · 중장갑병 HP 2)</div>
+                <div style="font-size:12.5px;font-weight:800">🛡️ Troop Armor <span id="lv_soldierHp" style="color:#93c5fd">Lv.1/10</span></div>
+                <div id="desc_soldierHp" style="font-size:10px;color:#d6b28d">Base troop HP +1 (now HP 1 · heavy troops HP 2)</div>
               </div>
-              <button type="button" id="buy_soldierHp" data-act="upgSoldierHp" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px">🪙 22,000</button>
+              <button type="button" id="buy_soldierHp" data-act="upgSoldierHp" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 22,000</button>
             </div>
 
             <div id="masterySection" class="mastery-section">
               <div id="masteryLockedCard" class="well mastery-locked-card">
-                <span>🔒 👑 왕실 패권 (무한 성장)</span>
-                <span class="mastery-lock-sub">STAGE 25 거대 골렘 돌파 시 해금</span>
+                <span>🔒 👑 Royal Dominion (endless growth)</span>
+                <span class="mastery-lock-sub">Unlocks after beating the STAGE 25 Ancient Golem</span>
               </div>
               <div id="masteryPanel" class="well mastery-panel hidden">
                 <div class="mastery-head">
                   <div class="mastery-title-wrap">
-                    <span class="mastery-title">👑 왕실 패권</span>
-                    <span id="masteryPromotedBadge" class="mastery-promo-badge hidden">⭐ 올마스터 · 상단 고정</span>
+                    <span class="mastery-title">👑 Royal Dominion</span>
+                    <span id="masteryPromotedBadge" class="mastery-promo-badge hidden">⭐ All maxed · pinned on top</span>
                   </div>
                   <div class="mastery-mult-group">
                     <button type="button" id="btnMasteryMult1" data-act="masteryMult1" class="b-gold mastery-mbtn">×1</button>
@@ -273,24 +274,24 @@
                 </div>
                 <div class="well row mastery-row" style="padding:7px 8px">
                   <div style="flex:1;min-width:0">
-                    <div style="font-size:12px;font-weight:800">⚔️ 군단 화력 <span id="lv_m_atk" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
-                    <div id="desc_m_atk" style="font-size:10px;color:#e9d5ff">전체 화력 +0.0% (다음 +2.0%)</div>
+                    <div style="font-size:12px;font-weight:800">⚔️ Legion Firepower <span id="lv_m_atk" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
+                    <div id="desc_m_atk" style="font-size:10px;color:#e9d5ff">All damage +0.0% (next +2.0%)</div>
                   </div>
-                  <button type="button" id="buy_m_atk" data-act="upgMastery_atk" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px">🪙 30K</button>
+                  <button type="button" id="buy_m_atk" data-act="upgMastery_atk" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 30K</button>
                 </div>
                 <div class="well row mastery-row" style="padding:7px 8px">
                   <div style="flex:1;min-width:0">
-                    <div style="font-size:12px;font-weight:800">🛡️ 왕실 장갑 <span id="lv_m_hp" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
-                    <div id="desc_m_hp" style="font-size:10px;color:#e9d5ff">병사·영웅 생존력 +0.0% (다음 +2.2%)</div>
+                    <div style="font-size:12px;font-weight:800">🛡️ Royal Armor <span id="lv_m_hp" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
+                    <div id="desc_m_hp" style="font-size:10px;color:#e9d5ff">Troop & hero toughness +0.0% (next +2.2%)</div>
                   </div>
-                  <button type="button" id="buy_m_hp" data-act="upgMastery_hp" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px">🪙 30K</button>
+                  <button type="button" id="buy_m_hp" data-act="upgMastery_hp" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 30K</button>
                 </div>
                 <div class="well row mastery-row" style="padding:7px 8px">
                   <div style="flex:1;min-width:0">
-                    <div style="font-size:12px;font-weight:800">💰 제국 징세 <span id="lv_m_gold" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
-                    <div id="desc_m_gold" style="font-size:10px;color:#e9d5ff">전체 골드 획득 +0.0% (다음 +2.5%)</div>
+                    <div style="font-size:12px;font-weight:800">💰 Imperial Tax <span id="lv_m_gold" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
+                    <div id="desc_m_gold" style="font-size:10px;color:#e9d5ff">All Gold earned +0.0% (next +2.5%)</div>
                   </div>
-                  <button type="button" id="buy_m_gold" data-act="upgMastery_gold" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px">🪙 30K</button>
+                  <button type="button" id="buy_m_gold" data-act="upgMastery_gold" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 30K</button>
                 </div>
               </div>
             </div>
@@ -299,37 +300,37 @@
           <!-- Tab 2: Cannon Classes (Unlock, Equip & Upgrade) -->
           <div id="upgPaneCannon" class="hidden" style="display:flex;flex-direction:column;gap:7px">
             <div class="well row" style="padding:7px 9px">
-              <span style="font-size:11px;color:#fde68a;font-weight:800">대포 클래스 선택 · 강화 (최대 Lv.10)</span>
-              <span id="equippedCannonLbl" class="slot-pill">🛡️ 왕실 표준포</span>
+              <span style="font-size:11px;color:#fde68a;font-weight:800">Choose & upgrade cannons (max Lv.10)</span>
+              <span id="equippedCannonLbl" class="slot-pill">🛡️ Royal Cannon</span>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">🛡️ 왕실 표준포 <span id="lvCannon_royal" style="color:#93c5fd">Lv.1/10</span> <span id="stCannon_royal" style="font-size:10px;color:#fde047">장착중</span></div>
-                <div id="descCannon_royal" style="font-size:10px;color:#d6b28d;margin-top:1px">균형 잡힌 기본 왕실 3연장포 (연사 100% · 기물 100%)</div>
+                <div style="font-size:12.5px;font-weight:800">🛡️ Royal Cannon <span id="lvCannon_royal" style="color:#93c5fd">Lv.1/10</span> <span id="stCannon_royal" style="font-size:10px;color:#fde047">Equipped</span></div>
+                <div id="descCannon_royal" style="font-size:10px;color:#d6b28d;margin-top:1px">Balanced standard triple-barrel cannon (rate 100% · props 100%)</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnCannon_royal" data-act="cannon_royal" class="b-blue" style="padding:6px 8px;font-size:11px">장착중</button>
-                <button type="button" id="upgCannon_royal" data-act="upgCannon_royal" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 320</button>
-              </div>
-            </div>
-            <div class="well row" style="padding:8px 9px">
-              <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">❄️ 서리 산탄포 <span id="lvCannon_frost" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stCannon_frost" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descCannon_frost" style="font-size:10px;color:#d6b28d;margin-top:1px">전원 서리병 출격 · 사망 시 광역 빙결 둔화</div>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnCannon_frost" data-act="cannon_frost" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 1,800</button>
-                <button type="button" id="upgCannon_frost" data-act="upgCannon_frost" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 550</button>
+                <button type="button" id="btnCannon_royal" data-act="cannon_royal" class="b-blue" style="padding:6px 8px;font-size:11px">Equipped</button>
+                <button type="button" id="upgCannon_royal" data-act="upgCannon_royal" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 320</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">🔥 황제 공성포 <span id="lvCannon_siege" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stCannon_siege" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descCannon_siege" style="font-size:10px;color:#d6b28d;margin-top:1px">체력 2배 중장갑병 · 기물/성채 강타 · 처치 시 화염 폭발</div>
+                <div style="font-size:12.5px;font-weight:800">❄️ Frost Cannon <span id="lvCannon_frost" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stCannon_frost" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descCannon_frost" style="font-size:10px;color:#d6b28d;margin-top:1px">Fires frost troops · AoE freeze-slow on death</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnCannon_siege" data-act="cannon_siege" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 6,500</button>
-                <button type="button" id="upgCannon_siege" data-act="upgCannon_siege" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 900</button>
+                <button type="button" id="btnCannon_frost" data-act="cannon_frost" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,800</button>
+                <button type="button" id="upgCannon_frost" data-act="upgCannon_frost" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 550</button>
+              </div>
+            </div>
+            <div class="well row" style="padding:8px 9px">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:800">🔥 Siege Cannon <span id="lvCannon_siege" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stCannon_siege" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descCannon_siege" style="font-size:10px;color:#d6b28d;margin-top:1px">2× HP heavy troops · smash props/castle · fiery blast on kill</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
+                <button type="button" id="btnCannon_siege" data-act="cannon_siege" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 6,500</button>
+                <button type="button" id="upgCannon_siege" data-act="upgCannon_siege" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 900</button>
               </div>
             </div>
           </div>
@@ -337,47 +338,47 @@
           <!-- Tab 3: Hero Classes (Unlock, Equip & Upgrade) -->
           <div id="upgPaneHero" class="hidden" style="display:flex;flex-direction:column;gap:7px">
             <div class="well row" style="padding:7px 9px">
-              <span style="font-size:11px;color:#fde68a;font-weight:800">영웅 클래스 선택 · 강화 (최대 Lv.10)</span>
-              <span id="equippedHeroLbl" class="slot-pill">🛡️ 왕실 성기사</span>
+              <span style="font-size:11px;color:#fde68a;font-weight:800">Choose & upgrade heroes (max Lv.10)</span>
+              <span id="equippedHeroLbl" class="slot-pill">🛡️ Royal Paladin</span>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">🛡️ 왕실 성기사 <span id="lvHero_paladin" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_paladin" style="font-size:10px;color:#fde047">장착중</span></div>
-                <div id="descHero_paladin" style="font-size:10px;color:#d6b28d;margin-top:1px">최전선 근접 탱커 · 180° 대검 휩쓸기</div>
+                <div style="font-size:12.5px;font-weight:800">🛡️ Royal Paladin <span id="lvHero_paladin" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_paladin" style="font-size:10px;color:#fde047">Equipped</span></div>
+                <div id="descHero_paladin" style="font-size:10px;color:#d6b28d;margin-top:1px">Frontline melee tank · 180° greatsword sweep</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_paladin" data-act="hero_paladin" class="b-blue" style="padding:6px 8px;font-size:11px">장착중</button>
-                <button type="button" id="upgHero_paladin" data-act="upgHero_paladin" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 900</button>
-              </div>
-            </div>
-            <div class="well row" style="padding:8px 9px">
-              <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">⚡ 폭풍 대마법사 <span id="lvHero_archmage" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_archmage" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descHero_archmage" style="font-size:10px;color:#d6b28d;margin-top:1px">중거리 연쇄 번개 누커 · 보스/정예 추가 피해</div>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_archmage" data-act="hero_archmage" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 22,000</button>
-                <button type="button" id="upgHero_archmage" data-act="upgHero_archmage" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 1,600</button>
+                <button type="button" id="btnHero_paladin" data-act="hero_paladin" class="b-blue" style="padding:6px 8px;font-size:11px">Equipped</button>
+                <button type="button" id="upgHero_paladin" data-act="upgHero_paladin" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 900</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">🔱 질풍 랜서 <span id="lvHero_lancer" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_lancer" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descHero_lancer" style="font-size:10px;color:#d6b28d;margin-top:1px">고속 관통 돌격(보스/정예 ×1.75) · 충격파 정예 체력비례 · 원거리 창격</div>
+                <div style="font-size:12.5px;font-weight:800">⚡ Storm Archmage <span id="lvHero_archmage" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_archmage" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descHero_archmage" style="font-size:10px;color:#d6b28d;margin-top:1px">Mid-range chain-lightning nuker · bonus dmg vs boss/elite</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_lancer" data-act="hero_lancer" class="b-gold" style="padding:6px 8px;font-size:11px">♦️ 500</button>
-                <button type="button" id="upgHero_lancer" data-act="upgHero_lancer" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 1,750</button>
+                <button type="button" id="btnHero_archmage" data-act="hero_archmage" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 22,000</button>
+                <button type="button" id="upgHero_archmage" data-act="upgHero_archmage" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,600</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">🚩 왕실 군기수 <span id="lvHero_bannerman" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_bannerman" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descHero_bannerman" style="font-size:10px;color:#d6b28d;margin-top:1px">유지 8.0초(초당 소모) · 주기적 x2 복제 오라 · 강함성 넉백·둔화</div>
+                <div style="font-size:12.5px;font-weight:800">🔱 Gale Lancer <span id="lvHero_lancer" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_lancer" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descHero_lancer" style="font-size:10px;color:#d6b28d;margin-top:1px">Fast piercing charge (boss/elite ×1.75) · %HP elite shockwave · ranged spear</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_bannerman" data-act="hero_bannerman" class="b-gold" style="padding:6px 8px;font-size:11px">♦️ 650</button>
-                <button type="button" id="upgHero_bannerman" data-act="upgHero_bannerman" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 1,900</button>
+                <button type="button" id="btnHero_lancer" data-act="hero_lancer" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> 500</button>
+                <button type="button" id="upgHero_lancer" data-act="upgHero_lancer" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,750</button>
+              </div>
+            </div>
+            <div class="well row" style="padding:8px 9px">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:800">🚩 Royal Bannerman <span id="lvHero_bannerman" class="hidden" style="color:#93c5fd">Lv.1/10</span> <span id="stHero_bannerman" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descHero_bannerman" style="font-size:10px;color:#d6b28d;margin-top:1px">Lasts 8.0s (drains) · periodic x2 clone aura · war-cry knockback & slow</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
+                <button type="button" id="btnHero_bannerman" data-act="hero_bannerman" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> 650</button>
+                <button type="button" id="upgHero_bannerman" data-act="upgHero_bannerman" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,900</button>
               </div>
             </div>
           </div>
@@ -385,54 +386,58 @@
           <!-- Tab 3: Skill Shop & Equip (Max 2 Slots) -->
           <div id="upgPaneSkill" class="hidden" style="display:flex;flex-direction:column;gap:7px">
             <div class="well row" style="padding:7px 9px">
-              <span style="font-size:11px;color:#fde68a;font-weight:800">우하단 스킬 슬롯 (<span id="skillSlotCount">0</span>/2)</span>
+              <span style="font-size:11px;color:#fde68a;font-weight:800">Skill slots (<span id="skillSlotCount">0</span>/2)</span>
               <div style="display:flex;align-items:center;gap:6px">
-                <span id="skillSlot0" class="slot-pill">1: 비어있음</span>
-                <span id="skillSlot1" class="slot-pill">2: 비어있음</span>
+                <span id="skillSlot0" class="slot-pill">1: Empty</span>
+                <span id="skillSlot1" class="slot-pill">2: Empty</span>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
+              <img class="upg-sk-ic" src="/assets/ui/icon-sk-poison.webp" alt="" />
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">☠️ 독가스 폭탄 <span id="lvSkill_poison" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_poison" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descSkill_poison" style="font-size:10px;color:#d6b28d;margin-top:1px">독가스 폭탄 투하 · 4초간 고정 범위 지속 피해 · 쿨 16초</div>
+                <div style="font-size:12.5px;font-weight:800">Venom Cloud <span id="lvSkill_poison" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_poison" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descSkill_poison" style="font-size:10px;color:#d6b28d;margin-top:1px">Drops a venom bomb · 4s area damage over time · 16s CD</div>
                 <div id="evoDescSkill_poison" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_poison" data-act="skill_poison" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 500</button>
-                <button type="button" id="upgSkill_poison" data-act="upgSkill_poison" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 350</button>
+                <button type="button" id="btnSkill_poison" data-act="skill_poison" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 500</button>
+                <button type="button" id="upgSkill_poison" data-act="upgSkill_poison" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 350</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
+              <img class="upg-sk-ic" src="/assets/ui/icon-sk-freeze.webp" alt="" />
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">❄️ 혹한의 동결 <span id="lvSkill_freeze" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_freeze" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descSkill_freeze" style="font-size:10px;color:#d6b28d;margin-top:1px">적 전체 3.5초 빙결(속도 -80%) + 전방 1피해 · 쿨 14초</div>
+                <div style="font-size:12.5px;font-weight:800">Frost Nova <span id="lvSkill_freeze" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_freeze" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descSkill_freeze" style="font-size:10px;color:#d6b28d;margin-top:1px">Freezes all enemies 3.5s (-80% speed) + 1 dmg · 14s CD</div>
                 <div id="evoDescSkill_freeze" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_freeze" data-act="skill_freeze" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 3,000</button>
-                <button type="button" id="upgSkill_freeze" data-act="upgSkill_freeze" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 750</button>
+                <button type="button" id="btnSkill_freeze" data-act="skill_freeze" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 3,000</button>
+                <button type="button" id="upgSkill_freeze" data-act="upgSkill_freeze" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 750</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
+              <img class="upg-sk-ic" src="/assets/ui/icon-sk-snipe.webp" alt="" />
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">🎯 왕실 정밀 저격 <span id="lvSkill_snipe" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_snipe" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descSkill_snipe" style="font-size:10px;color:#d6b28d;margin-top:1px">드래그 정밀 저격 · 정예/보스 최대 HP 비례 추가피해 · 자폭병 점화취소</div>
+                <div style="font-size:12.5px;font-weight:800">Precision Snipe <span id="lvSkill_snipe" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_snipe" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descSkill_snipe" style="font-size:10px;color:#d6b28d;margin-top:1px">Drag to aim · bonus dmg vs elite/boss max HP · defuses Bomber Raiders</div>
                 <div id="evoDescSkill_snipe" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_snipe" data-act="skill_snipe" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 4,500</button>
-                <button type="button" id="upgSkill_snipe" data-act="upgSkill_snipe" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 1,000</button>
+                <button type="button" id="btnSkill_snipe" data-act="skill_snipe" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 4,500</button>
+                <button type="button" id="upgSkill_snipe" data-act="upgSkill_snipe" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,000</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
+              <img class="upg-sk-ic" src="/assets/ui/icon-sk-meteor.webp" alt="" />
               <div style="flex:1;min-width:0">
-                <div style="font-size:12.5px;font-weight:800">☄️ 왕실 운석 폭격 <span id="lvSkill_meteor" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_meteor" style="font-size:10px;color:#93c5fd">미보유</span></div>
-                <div id="descSkill_meteor" style="font-size:10px;color:#d6b28d;margin-top:1px">적 밀집군에 초대형 운석 4연발 (보스 2배 피해) · 쿨 20초</div>
+                <div style="font-size:12.5px;font-weight:800">Meteor Storm <span id="lvSkill_meteor" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_meteor" style="font-size:10px;color:#93c5fd">Locked</span></div>
+                <div id="descSkill_meteor" style="font-size:10px;color:#d6b28d;margin-top:1px">4 giant meteors on the densest crowd (2× vs bosses) · 20s CD</div>
                 <div id="evoDescSkill_meteor" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_meteor" data-act="skill_meteor" class="b-gold" style="padding:6px 8px;font-size:11px">🪙 5,000</button>
-                <button type="button" id="upgSkill_meteor" data-act="upgSkill_meteor" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">강화 🪙 1,200</button>
+                <button type="button" id="btnSkill_meteor" data-act="skill_meteor" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 5,000</button>
+                <button type="button" id="upgSkill_meteor" data-act="upgSkill_meteor" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,200</button>
               </div>
             </div>
           </div>
@@ -440,9 +445,9 @@
       </div>
 
       <div id="bottomDock" class="hidden">
-        <button type="button" id="btnTabPortal" data-act="tabPortal" class="b-wood" style="padding:10px;font-size:12.5px">🏠 홈</button>
-        <button type="button" id="btnTabHome" data-act="tabHome" class="b-gold" style="padding:10px;font-size:12.5px">⚔️ 스테이지</button>
-        <button type="button" id="btnTabUpg" data-act="tabUpg" class="b-off" style="padding:10px;font-size:12.5px">⚒️ 강화소</button>
+        <button type="button" id="btnTabPortal" data-act="tabPortal" class="b-wood" style="padding:10px;font-size:12.5px">🏠 Home</button>
+        <button type="button" id="btnTabHome" data-act="tabHome" class="b-gold" style="padding:10px;font-size:12.5px">⚔️ Stages</button>
+        <button type="button" id="btnTabUpg" data-act="tabUpg" class="b-off" style="padding:10px;font-size:12.5px">⚒️ Forge</button>
       </div>
     </div>
 
@@ -451,12 +456,12 @@
     <!-- Pause Modal -->
     <div id="pauseModal" class="modal-bg hidden">
       <div class="wood modal-box">
-        <div class="ribbon">⏸️ 전투 일시정지</div>
-        <div style="font-size:12px;color:#fef3c7;font-weight:700;margin-bottom:12px">전투가 잠시 멈췄습니다.</div>
-        <button type="button" data-act="pauseResume" class="b-gold" style="width:100%;padding:11px;font-size:14px;margin-bottom:8px">▶️ 전투 계속하기</button>
+        <div class="ribbon">⏸️ Paused</div>
+        <div style="font-size:12px;color:#fef3c7;font-weight:700;margin-bottom:12px">The battle is on hold.</div>
+        <button type="button" data-act="pauseResume" class="b-gold" style="width:100%;padding:11px;font-size:14px;margin-bottom:8px">▶️ Resume</button>
         <div class="grid2">
-          <button type="button" data-act="pauseRestart" class="b-blue" style="padding:9px;font-size:12px">🔄 다시 시작</button>
-          <button type="button" data-act="retreat" class="b-wood" style="padding:9px;font-size:12px">🏰 사령부</button>
+          <button type="button" data-act="pauseRestart" class="b-blue" style="padding:9px;font-size:12px">🔄 Restart</button>
+          <button type="button" data-act="retreat" class="b-wood" style="padding:9px;font-size:12px">🏰 Lobby</button>
         </div>
         <div id="pauseGemNote" class="pause-gem-note"></div>
       </div>
@@ -465,11 +470,11 @@
     <!-- Pre-Stage Gimmick Tooltip Modal -->
     <div id="gimmickModal" class="modal-bg hidden" style="z-index:55">
       <div class="wood modal-box gimmick-modal-box">
-        <div id="gmModalTitle" class="ribbon">⚡ 전장 기믹 안내</div>
-        <div id="gmModalNew" class="brief-new-badge hidden">🆕 신규 전장 기믹 해금!</div>
+        <div id="gmModalTitle" class="ribbon">⚡ Battlefield Briefing</div>
+        <div id="gmModalNew" class="brief-new-badge hidden">🆕 New battlefield mechanic!</div>
         <div id="gmModalList" class="gm-modal-list"></div>
         <div class="gm-modal-btns">
-          <button type="button" data-act="gimmickStart" class="b-gold" style="width:100%;padding:11px;font-size:14.5px">⚔️ 전투 시작</button>
+          <button type="button" data-act="gimmickStart" class="b-gold" style="width:100%;padding:11px;font-size:14.5px">⚔️ BATTLE!</button>
         </div>
       </div>
     </div>
@@ -477,28 +482,28 @@
     <!-- Stage Briefing Modal -->
     <div id="briefModal" class="modal-bg hidden">
       <div class="wood modal-box brief-modal-box">
-        <div id="briefTitle" class="ribbon">STAGE 1 · 전투 브리핑</div>
+        <div id="briefTitle" class="ribbon">STAGE 1 · Briefing</div>
         <div class="well brief-goal-head">
           <div id="briefModeIcon" class="brief-mode-ic"></div>
           <div class="brief-goal-meta">
-            <div id="briefGoal" class="brief-goal-line">적 웨이브 격퇴</div>
-            <div id="briefStar" class="brief-star-chip">표준 ★ · 하드코어 ★★~★★★</div>
+            <div id="briefGoal" class="brief-goal-line">Repel the enemy waves</div>
+            <div id="briefStar" class="brief-star-chip">Normal ★ · Hardcore ★★~★★★</div>
           </div>
         </div>
         <div id="briefIconWrap" class="brief-icon-wrap">
-          <div id="briefCardBadge" class="brief-new-badge hidden">🎉 NEW! 10스테이지 해금</div>
+          <div id="briefCardBadge" class="brief-new-badge hidden">🎉 NEW! Stage 10 unlocked</div>
           <div id="briefIconRow" class="icon-strip"></div>
-          <div class="brief-icon-hint">아이콘에 올리거나 길게 눌러 상세 보기</div>
+          <div class="brief-icon-hint">Hover or long-press icons for details</div>
         </div>
-        <button type="button" id="btnBriefGo" data-act="confirmBriefing" class="b-gold" style="width:100%;padding:11px;font-size:14px">⚔️ 전투 출격</button>
+        <button type="button" id="btnBriefGo" data-act="confirmBriefing" class="b-gold" style="width:100%;padding:11px;font-size:14px">⚔️ DEPLOY!</button>
       </div>
     </div>
 
     <!-- Tactical Card Draft Modal (Stage 10+) -->
     <div id="cardModal" class="modal-bg hidden">
       <div class="wood modal-box">
-        <div class="ribbon">🃏 전술 카드 선택</div>
-        <div style="font-size:11.5px;color:#fef3c7;font-weight:700;margin-bottom:8px">이번 전투에 적용할 전술 카드를 1장 선택하세요!</div>
+        <div class="ribbon">🃏 Pick a Tactic Card</div>
+        <div style="font-size:11.5px;color:#fef3c7;font-weight:700;margin-bottom:8px">Choose 1 tactic card for this battle!</div>
         <div class="tcard-list">
           <button type="button" id="tCard0" data-act="pickCard0" class="tcard tc-atk"></button>
           <button type="button" id="tCard1" data-act="pickCard1" class="tcard tc-util"></button>
@@ -510,23 +515,23 @@
     <!-- Result Receipt Modal -->
     <div id="resultModal" class="modal-bg hidden">
       <div class="wood modal-box">
-        <div id="resSign" class="ribbon">🏆 전투 승리!</div>
+        <div id="resSign" class="ribbon">🏆 VICTORY!</div>
         <div id="resStars" style="font-size:24px;letter-spacing:4px;margin:-2px 0 4px;color:#fbbf24;text-shadow:0 2px 0 #261409">★★★</div>
-        <div id="resSub" style="font-size:12px;color:#fef3c7;font-weight:700;margin-bottom:8px">적 군단을 완벽히 섬멸했습니다!</div>
+        <div id="resSub" style="font-size:12px;color:#fef3c7;font-weight:700;margin-bottom:8px">The enemy legion has been wiped out!</div>
         <div id="resGemBadge" class="res-gem-badge hidden"></div>
         <div class="well" style="padding:10px 12px;margin-bottom:11px">
-          <div class="rc-row"><span>전투 시간</span><span id="rcTime">0.0초</span></div>
-          <div class="rc-row"><span>처치 적군</span><span id="rcKills">0명</span></div>
-          <div class="rc-row"><span>처치 비례 전리품</span><span id="rcKillGold">+0</span></div>
-          <div class="rc-row"><span>클리어 / 생존 보너스</span><span id="rcClearGold">+0</span></div>
-          <div class="rc-row" style="border-top:1.5px dashed rgba(255,255,255,.22);padding-top:6px;margin:0;color:#fde047;font-size:13.5px;font-weight:900"><span>총 획득 코인</span><span id="rcTotal">+0</span></div>
-          <div id="rcRubyRow" class="rc-row hidden" style="margin:5px 0 0;color:#fda4af;font-weight:900"><span>♦️ 최초 별점 루비</span><span id="rcRuby">+0♦️</span></div>
+          <div class="rc-row"><span>Battle time</span><span id="rcTime">0.0s</span></div>
+          <div class="rc-row"><span>Enemies defeated</span><span id="rcKills">0</span></div>
+          <div class="rc-row"><span>Kill loot</span><span id="rcKillGold">+0</span></div>
+          <div class="rc-row"><span>Clear / survival bonus</span><span id="rcClearGold">+0</span></div>
+          <div class="rc-row" style="border-top:1.5px dashed rgba(255,255,255,.22);padding-top:6px;margin:0;color:#fde047;font-size:13.5px;font-weight:900"><span>Total Gold</span><span id="rcTotal">+0</span></div>
+          <div id="rcRubyRow" class="rc-row hidden" style="margin:5px 0 0;color:#fda4af;font-weight:900"><span><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> First-star Royal Rubies</span><span id="rcRuby">+0</span></div>
         </div>
-        <button type="button" id="btnResDoubleGold" data-act="adDoubleGold" class="b-gold hidden" style="width:100%;padding:10px;font-size:12.5px;margin-bottom:8px">📺 광고 보고 2배 받기</button>
-        <button type="button" id="btnResMain" data-act="modalPrimary" class="b-gold" style="width:100%;padding:11px;font-size:14px;margin-bottom:8px">다음 스테이지 ▶</button>
+        <button type="button" id="btnResDoubleGold" data-act="adDoubleGold" class="b-gold hidden" style="width:100%;padding:10px;font-size:12.5px;margin-bottom:8px">📺 Watch ad for 2× Gold</button>
+        <button type="button" id="btnResMain" data-act="modalPrimary" class="b-gold" style="width:100%;padding:11px;font-size:14px;margin-bottom:8px">NEXT STAGE ▶</button>
         <div class="grid2">
-          <button type="button" data-act="modalUpgrade" class="b-blue" style="padding:9px;font-size:12px">⚒️ 강화소</button>
-          <button type="button" data-act="modalHome" class="b-wood" style="padding:9px;font-size:12px">🏰 사령부</button>
+          <button type="button" data-act="modalUpgrade" class="b-blue" style="padding:9px;font-size:12px">⚒️ Forge</button>
+          <button type="button" data-act="modalHome" class="b-wood" style="padding:9px;font-size:12px">🏰 Lobby</button>
         </div>
       </div>
     </div>
@@ -534,21 +539,21 @@
     <!-- Global Leaderboard Modal -->
     <div id="leaderboardModal" class="modal-bg hidden" style="z-index:52">
       <div class="wood modal-box lb-modal-box">
-        <div class="ribbon">🏆 전 세계 지휘관 랭킹</div>
+        <div class="ribbon">🏆 Leaderboard</div>
         <div class="lb-tabs">
-          <button type="button" id="btnLbTabStage" data-act="lbTabStage" class="b-gold" style="padding:7px 4px;font-size:11.5px">⚔️ 스테이지</button>
-          <button type="button" id="btnLbTabStars" data-act="lbTabStars" class="b-off" style="padding:7px 4px;font-size:11.5px">⭐ 별 갯수</button>
+          <button type="button" id="btnLbTabStage" data-act="lbTabStage" class="b-gold" style="padding:7px 4px;font-size:11.5px">⚔️ Stage</button>
+          <button type="button" id="btnLbTabStars" data-act="lbTabStars" class="b-off" style="padding:7px 4px;font-size:11.5px">⭐ Stars</button>
         </div>
         <div class="lb-nick-row">
-          <input id="lbNickInput" class="lb-nick-input" type="text" maxlength="12" placeholder="지휘관 이름 (1~12자)" />
-          <button type="button" data-act="lbSaveNick" class="b-blue" style="padding:7px 10px;font-size:11.5px">변경</button>
-          <span id="lbMyRank" class="lb-my-rank">내 순위 -</span>
+          <input id="lbNickInput" class="lb-nick-input" type="text" maxlength="12" placeholder="Commander name (1-12 chars)" />
+          <button type="button" data-act="lbSaveNick" class="b-blue" style="padding:7px 10px;font-size:11.5px">Save</button>
+          <span id="lbMyRank" class="lb-my-rank">My rank -</span>
         </div>
-        <div id="lbStatus" class="lb-status">랭킹 불러오는 중...</div>
+        <div id="lbStatus" class="lb-status">Loading…</div>
         <div id="lbList" class="lb-list"></div>
         <div class="grid2">
-          <button type="button" data-act="lbRefresh" class="b-blue" style="padding:9px;font-size:12px">🔄 새로고침</button>
-          <button type="button" data-act="closeLeaderboard" class="b-wood" style="padding:9px;font-size:12px">닫기</button>
+          <button type="button" data-act="lbRefresh" class="b-blue" style="padding:9px;font-size:12px">🔄 Refresh</button>
+          <button type="button" data-act="closeLeaderboard" class="b-wood" style="padding:9px;font-size:12px">Close</button>
         </div>
       </div>
     </div>
@@ -556,14 +561,14 @@
     <!-- Royal Achievements Modal -->
     <div id="achieveModal" class="modal-bg hidden" style="z-index:58">
       <div class="wood modal-box ach-modal-box">
-        <div class="ribbon">🏆 왕실 업적</div>
+        <div class="ribbon">🏆 Royal Feats</div>
         <div class="ach-top-bar">
-          <span id="achSummary">누적 달성 0단계</span>
-          <button type="button" id="btnClaimAllAch" data-act="claimAllAchieve" class="b-gold" style="padding:6px 12px;font-size:11.5px">🪙 모두 수령</button>
+          <span id="achSummary">0 tiers completed</span>
+          <button type="button" id="btnClaimAllAch" data-act="claimAllAchieve" class="b-gold" style="padding:6px 12px;font-size:11.5px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> Claim all</button>
         </div>
         <div id="achList" class="ach-list"></div>
         <div class="ach-foot-btns">
-          <button type="button" data-act="closeAchieve" class="b-wood" style="width:100%;padding:9px;font-size:12px">닫기</button>
+          <button type="button" data-act="closeAchieve" class="b-wood" style="width:100%;padding:9px;font-size:12px">Close</button>
         </div>
       </div>
     </div>
@@ -571,19 +576,19 @@
     <!-- Royal Shop Modal -->
     <div id="shopModal" class="modal-bg hidden" style="z-index:61">
       <div class="wood modal-box shop-modal-box">
-        <div class="ribbon">🏪 왕실 상점</div>
+        <div class="ribbon">🏪 Royal Shop</div>
         <div class="shop-top-bar">
-          <span>보유 루비</span>
-          <span class="shop-ruby-amt">♦️ <span id="shopRubies">0</span></span>
+          <span>Royal Rubies</span>
+          <span class="shop-ruby-amt"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> <span id="shopRubies">0</span></span>
         </div>
         <div class="daily-tabs shop-tabs">
-          <button type="button" id="btnShopTabCos" data-act="shopTabCos" class="b-gold">🎨 치장</button>
-          <button type="button" id="btnShopTabSpecial" data-act="shopTabSpecial" class="b-off">🦸 스페셜</button>
-          <button type="button" id="btnShopTabSupply" data-act="shopTabSupply" class="b-off">📺 보급</button>
+          <button type="button" id="btnShopTabCos" data-act="shopTabCos" class="b-gold">🎨 Cosmetics</button>
+          <button type="button" id="btnShopTabSpecial" data-act="shopTabSpecial" class="b-off">🦸 Special</button>
+          <button type="button" id="btnShopTabSupply" data-act="shopTabSupply" class="b-off">📺 Supplies</button>
         </div>
         <div id="shopBody" class="shop-body"></div>
         <div class="ach-foot-btns">
-          <button type="button" data-act="closeShop" class="b-wood" style="width:100%;padding:9px;font-size:12px">닫기</button>
+          <button type="button" data-act="closeShop" class="b-wood" style="width:100%;padding:9px;font-size:12px">Close</button>
         </div>
       </div>
     </div>
@@ -591,17 +596,17 @@
     <!-- Daily Check-in & Quest Modal -->
     <div id="dailyModal" class="modal-bg hidden" style="z-index:60">
       <div class="wood modal-box daily-modal-box">
-        <div class="ribbon">📅 출석 &amp; 일일 미션</div>
+        <div class="ribbon"><img class="ui-ic ui-ic-daily" src="/assets/ui/icon-daily.webp" alt="" /> Daily Check-in &amp; Missions</div>
         <div class="daily-tabs">
-          <button type="button" id="btnDailyTabCheckin" data-act="dailyTabCheckin" class="b-gold">📅 7일 출석</button>
-          <button type="button" id="btnDailyTabQuest" data-act="dailyTabQuest" class="b-off">📋 일일 미션</button>
+          <button type="button" id="btnDailyTabCheckin" data-act="dailyTabCheckin" class="b-gold">7-Day Check-in</button>
+          <button type="button" id="btnDailyTabQuest" data-act="dailyTabQuest" class="b-off">📋 Daily Missions</button>
         </div>
         <div id="dailyCheckinPane" class="daily-pane">
           <div id="dailyCheckinGrid" class="daily-ck-grid"></div>
           <div id="dailyCheckinInfo" class="daily-info"></div>
           <div class="daily-ck-btns">
-            <button type="button" id="btnCheckin1x" data-act="claimCheckin1x" class="b-wood">그냥 받기</button>
-            <button type="button" id="btnCheckin2x" data-act="claimCheckin2x" class="b-gold">📺 광고 보고 2배 받기</button>
+            <button type="button" id="btnCheckin1x" data-act="claimCheckin1x" class="b-wood">Claim</button>
+            <button type="button" id="btnCheckin2x" data-act="claimCheckin2x" class="b-gold">📺 Watch ad for 2×</button>
           </div>
         </div>
         <div id="dailyQuestPane" class="daily-pane hidden">
@@ -609,7 +614,7 @@
           <div id="dailyBonusCard" class="daily-bonus"></div>
         </div>
         <div class="ach-foot-btns">
-          <button type="button" data-act="closeDaily" class="b-wood" style="width:100%;padding:9px;font-size:12px">닫기</button>
+          <button type="button" data-act="closeDaily" class="b-wood" style="width:100%;padding:9px;font-size:12px">Close</button>
         </div>
       </div>
     </div>
@@ -617,58 +622,58 @@
     <!-- Royal Codex & Stats Modal -->
     <div id="codexModal" class="modal-bg hidden" style="z-index:58">
       <div class="wood modal-box codex-modal-box">
-        <div class="ribbon">📖 왕실 도감 &amp; 전적</div>
+        <div class="ribbon">📖 Royal Codex &amp; Records</div>
         <div class="codex-tabs">
-          <button type="button" id="btnCodexBoss" data-act="codexTabBoss" class="b-gold">👹 보스</button>
-          <button type="button" id="btnCodexSynergy" data-act="codexTabSynergy" class="b-off">✨ 시너지</button>
-          <button type="button" id="btnCodexField" data-act="codexTabField" class="b-off">⚡ 전장</button>
-          <button type="button" id="btnCodexStats" data-act="codexTabStats" class="b-off">📊 전적</button>
+          <button type="button" id="btnCodexBoss" data-act="codexTabBoss" class="b-gold">👹 Bosses</button>
+          <button type="button" id="btnCodexSynergy" data-act="codexTabSynergy" class="b-off">✨ Synergies</button>
+          <button type="button" id="btnCodexField" data-act="codexTabField" class="b-off">⚡ Field</button>
+          <button type="button" id="btnCodexStats" data-act="codexTabStats" class="b-off">📊 Records</button>
         </div>
         <div id="codexBody" class="codex-body"></div>
-        <button type="button" data-act="closeCodex" class="b-wood" style="width:100%;padding:9px;font-size:12px">닫기</button>
+        <button type="button" data-act="closeCodex" class="b-wood" style="width:100%;padding:9px;font-size:12px">Close</button>
       </div>
     </div>
 
     <!-- Power Gem Refill Modal -->
     <div id="gemModal" class="modal-bg hidden" style="z-index:59">
       <div class="wood modal-box gem-modal-box">
-        <div class="ribbon">💎 왕실 파워젬</div>
+        <div class="ribbon">💎 Power Gems</div>
         <div id="gemModalSlots" class="gem-slots"></div>
-        <div id="gemModalTimer" class="gem-modal-timer">✅ 파워젬 가득 참 (3/3)</div>
+        <div id="gemModalTimer" class="gem-modal-timer">✅ Power Gems full (3/3)</div>
         <div class="gem-rules">
-          <span class="eff-chip is-buff">🏆 클리어 시 무소모</span>
-          <span class="eff-chip is-warn">💀 패배 시 -1</span>
-          <span class="eff-chip is-gold">⏱️ 5분마다 +1</span>
+          <span class="eff-chip is-buff">🏆 Free on victory</span>
+          <span class="eff-chip is-warn">💀 -1 on defeat</span>
+          <span class="eff-chip is-gold">⏱️ +1 every 5 min</span>
         </div>
         <button type="button" id="btnAdRefillGem" data-act="adRefillGems" class="b-emerald gem-ad-btn">
-          <span>📺 광고 보고 풀충전 (3/3)</span>
-          <span id="gemAdSoonTag" class="gem-soon-tag">준비중</span>
+          <span>📺 Watch ad to refill (3/3)</span>
+          <span id="gemAdSoonTag" class="gem-soon-tag">Soon</span>
         </button>
-        <button type="button" data-act="closeGemModal" class="b-wood" style="width:100%;padding:9px;font-size:12px;margin-top:7px">닫기</button>
+        <button type="button" data-act="closeGemModal" class="b-wood" style="width:100%;padding:9px;font-size:12px;margin-top:7px">Close</button>
       </div>
     </div>
 
     <!-- Battle Revive Modal -->
     <div id="reviveModal" class="modal-bg hidden" style="z-index:62">
       <div class="wood modal-box revive-modal-box">
-        <div class="ribbon">🔄 왕실 부활</div>
-        <div id="reviveTitle" class="revive-title">💥 방어선 붕괴 — 부활하시겠습니까?</div>
-        <div id="reviveMsg" class="revive-msg">전방 적군 일소 · 영웅 지원 · 스킬 쿨 초기화</div>
+        <div class="ribbon">🔄 Royal Revive</div>
+        <div id="reviveTitle" class="revive-title">💥 The line has fallen — revive?</div>
+        <div id="reviveMsg" class="revive-msg">Clears the front · hero backup · skill CDs reset</div>
         <div class="revive-timer">
           <div class="revive-track"><div id="reviveBar" class="revive-bar"></div></div>
-          <span id="reviveCount" class="revive-count">5초</span>
+          <span id="reviveCount" class="revive-count">5s</span>
         </div>
-        <button type="button" id="btnReviveAd" data-act="adRevive" class="b-gold" style="width:100%;padding:11px;font-size:13px;margin-bottom:7px">📺 광고 보고 1회 부활 (파워젬 보존)</button>
-        <button type="button" id="btnReviveDecline" data-act="declineRevive" class="b-wood" style="width:100%;padding:9px;font-size:12px">포기하고 결과 보기</button>
+        <button type="button" id="btnReviveAd" data-act="adRevive" class="b-gold" style="width:100%;padding:11px;font-size:13px;margin-bottom:7px">📺 Watch ad to revive (keep Power Gem)</button>
+        <button type="button" id="btnReviveDecline" data-act="declineRevive" class="b-wood" style="width:100%;padding:9px;font-size:12px">Give up & see results</button>
       </div>
     </div>
 
     <!-- Rewarded Ad Simulation Modal -->
     <div id="adSimModal" class="modal-bg hidden" style="z-index:75">
       <div class="wood modal-box ad-sim-box">
-        <button type="button" id="btnAdSimCancel" class="medallion ad-sim-close" aria-label="닫기">✕</button>
-        <div id="adSimTitle" class="ribbon">📺 보상 광고</div>
-        <div id="adSimMsg" class="ad-sim-msg">보급 준비 중…</div>
+        <button type="button" id="btnAdSimCancel" class="medallion ad-sim-close" aria-label="Close">✕</button>
+        <div id="adSimTitle" class="ribbon">📺 Rewarded Ad</div>
+        <div id="adSimMsg" class="ad-sim-msg">Preparing your reward…</div>
         <div class="revive-track"><div id="adSimBar" class="ad-sim-bar"></div></div>
         <div id="adSimCount" class="ad-sim-count">3s</div>
       </div>
@@ -677,20 +682,20 @@
     <!-- Developer Test Mode Modal -->
     <div id="devModal" class="modal-bg hidden" style="z-index:65">
       <div class="wood modal-box dev-modal-box">
-        <div class="ribbon">🛠️ 개발자 테스트 모드</div>
-        <div id="devSandboxBadge" class="dev-badge">🔒 샌드박스 대기</div>
+        <div class="ribbon">🛠️ Developer Test Mode</div>
+        <div id="devSandboxBadge" class="dev-badge">🔒 Sandbox idle</div>
 
-        <div class="dev-sec-title">💰 골드</div>
+        <div class="dev-sec-title">💰 Gold</div>
         <div class="dev-grid">
           <button type="button" data-act="devGold100k" class="b-gold">+100K</button>
           <button type="button" data-act="devGold10m" class="b-gold">+10M</button>
-          <button type="button" data-act="devGoldInf" class="b-gold">♾️ 무한 골드</button>
+          <button type="button" data-act="devGoldInf" class="b-gold">♾️ Infinite Gold</button>
         </div>
 
-        <div class="dev-sec-title">🎯 스테이지 이동</div>
+        <div class="dev-sec-title">🎯 Jump to Stage</div>
         <div class="dev-stage-row">
           <input id="devStageInput" type="number" min="1" max="999" value="30" />
-          <button type="button" data-act="devStageGo" class="b-blue" style="padding:7px 14px;font-size:11.5px">이동</button>
+          <button type="button" data-act="devStageGo" class="b-blue" style="padding:7px 14px;font-size:11.5px">Go</button>
         </div>
         <div class="dev-grid cols5">
           <button type="button" data-act="devSt10" class="b-wood">ST 10</button>
@@ -700,35 +705,35 @@
           <button type="button" data-act="devSt45" class="b-wood">ST 45</button>
         </div>
 
-        <div class="dev-sec-title">⚡ 세팅</div>
+        <div class="dev-sec-title">⚡ Setup</div>
         <div class="dev-grid cols2">
-          <button type="button" data-act="devAllMax" class="b-gold">🔥 올 MAX 풀강</button>
-          <button type="button" data-act="devMaxStars" class="b-blue">⭐ 전 스테이지 3별</button>
-          <button type="button" data-act="devAddRubies" class="b-red">♦️ +1,000 루비</button>
+          <button type="button" data-act="devAllMax" class="b-gold">🔥 Max everything</button>
+          <button type="button" data-act="devMaxStars" class="b-blue">⭐ 3 stars everywhere</button>
+          <button type="button" data-act="devAddRubies" class="b-red">+1,000 Royal Rubies</button>
         </div>
 
-        <div class="dev-sec-title">💎 파워젬</div>
+        <div class="dev-sec-title">💎 Power Gems</div>
         <div class="dev-grid cols2">
-          <button type="button" data-act="devGemFull" class="b-emerald">💎 젬 풀충전(3/3)</button>
-          <button type="button" data-act="devGemZero" class="b-red">💎 젬 0으로 설정</button>
+          <button type="button" data-act="devGemFull" class="b-emerald">💎 Gems full (3/3)</button>
+          <button type="button" data-act="devGemZero" class="b-red">💎 Gems to 0</button>
         </div>
-        <button type="button" id="btnDevGlobalInfGems" data-act="devToggleGlobalInfGems" class="b-off" style="width:100%;margin-top:5px;padding:8px 6px;font-size:11.5px">🌐 전체 유저 파워젬 무한: OFF</button>
+        <button type="button" id="btnDevGlobalInfGems" data-act="devToggleGlobalInfGems" class="b-off" style="width:100%;margin-top:5px;padding:8px 6px;font-size:11.5px">🌐 Global infinite gems: OFF</button>
 
-        <div class="dev-sec-title">⚔️ 전투 치트</div>
+        <div class="dev-sec-title">⚔️ Battle Cheats</div>
         <div class="dev-grid cols2">
-          <button type="button" data-act="devWin" class="b-gold">🏆 즉시 승리</button>
-          <button type="button" data-act="devDraft" class="b-blue">🃏 카드 뽑기</button>
-          <button type="button" data-act="devBoss" class="b-red">👹 보스 소환</button>
-          <button type="button" id="btnDevGod" data-act="devToggleGod" class="b-off">🛡️ 무적 OFF</button>
+          <button type="button" data-act="devWin" class="b-gold">🏆 Instant win</button>
+          <button type="button" data-act="devDraft" class="b-blue">🃏 Draft cards</button>
+          <button type="button" data-act="devBoss" class="b-red">👹 Spawn boss</button>
+          <button type="button" id="btnDevGod" data-act="devToggleGod" class="b-off">🛡️ God OFF</button>
         </div>
 
-        <div class="dev-sec-title">🧹 리셋 &amp; 복원</div>
+        <div class="dev-sec-title">🧹 Reset &amp; Restore</div>
         <div class="dev-grid cols2" style="margin-bottom:10px">
-          <button type="button" id="btnDevRestore" data-act="devRestore" class="b-blue">↩️ 원본 세이브 복원</button>
-          <button type="button" id="btnDevHardReset" data-act="devHardReset" class="b-red">💣 내 기기 완전 하드리셋</button>
+          <button type="button" id="btnDevRestore" data-act="devRestore" class="b-blue">↩️ Restore original save</button>
+          <button type="button" id="btnDevHardReset" data-act="devHardReset" class="b-red">💣 Hard reset this device</button>
         </div>
 
-        <button type="button" data-act="closeDev" class="b-wood" style="width:100%;padding:9px;font-size:12px">닫기</button>
+        <button type="button" data-act="closeDev" class="b-wood" style="width:100%;padding:9px;font-size:12px">Close</button>
       </div>
     </div>
 

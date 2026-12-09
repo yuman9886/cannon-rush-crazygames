@@ -473,7 +473,7 @@ export class BattleScene extends Phaser.Scene {
     this.bossFxFloorGfx = this.add.graphics().setDepth(8.5);
     this.bossFxAirGfx = this.add.graphics().setDepth(19.5);
     this.snipeLockText = this.add
-      .text(0, 0, '💣 락온!', { fontSize: '13px', color: '#fbbf24', fontStyle: 'bold', stroke: '#450a0a', strokeThickness: 3 })
+      .text(0, 0, '💣 LOCK ON!', { fontSize: '13px', color: '#fbbf24', fontStyle: 'bold', stroke: '#450a0a', strokeThickness: 3 })
       .setOrigin(0.5, 1)
       .setDepth(19.8)
       .setVisible(false);
@@ -785,7 +785,7 @@ export class BattleScene extends Phaser.Scene {
         dead: false,
       });
       const lDef = HERO_MAP.lancer;
-      this.addPop(x, y - 20, `${lDef.icon} ${popPrefix}${lDef.name} 출격 HP ${hHp}!`, '#6ee7b7');
+      this.addPop(x, y - 20, `${lDef.icon} ${popPrefix}${lDef.name} · HP ${hHp}!`, '#6ee7b7');
       return;
     }
     const hSt = getHeroStats(hType, s.heroLv?.[hType] ?? 1);
@@ -807,7 +807,7 @@ export class BattleScene extends Phaser.Scene {
       dead: false,
     });
     const def = HERO_MAP[hType] ?? HERO_MAP.paladin;
-    this.addPop(x, y - 20, `${def.icon} ${popPrefix}${def.name} 출격 HP ${hHp}!`, '#fde047');
+    this.addPop(x, y - 20, `${def.icon} ${popPrefix}${def.name} · HP ${hHp}!`, '#fde047');
   }
 
   private getLancerLv(sp: StageSpec): number {
@@ -816,7 +816,7 @@ export class BattleScene extends Phaser.Scene {
     return (s.heroes ?? []).includes('lancer') ? Math.max(s.heroLv?.lancer ?? 1, getAvgHeroLv(s)) : getAvgHeroLv(s);
   }
 
-  // 🔱 일반전 하단(분리벽/밧줄 구간) 랜서 안전 이동: 성기사와 동일한 열린 차선 정렬 + 밧줄/분리벽 클램프
+  // 🔱 Frontline lower area (divider/rope zone): Lancer moves safely along the same open lane as the Paladin, clamped to rope/dividers
   private moveLancerTransit(hr: HeroUnit, ti: number, dt: number, spdMult: number, holdFront: boolean): void {
     const oldX = hr.x;
     const isFourH = ti === 3 || ti === 4 || ti === 5;
@@ -937,7 +937,7 @@ export class BattleScene extends Phaser.Scene {
         if (er.hp <= 0) {
           er.dead = true;
           kills++;
-          if (er.isBoss || er.isElite) this.awardSpecialKill(er, demo, '폭발 ');
+          if (er.isBoss || er.isElite) this.awardSpecialKill(er, demo, 'Blast ');
         }
       }
     }
@@ -959,12 +959,12 @@ export class BattleScene extends Phaser.Scene {
     }
     const classLabel =
       hType === 'lancer'
-        ? '🔱 질풍 랜서'
+        ? '🔱 Gale Lancer'
         : hType === 'archmage'
-          ? '⚡ 폭풍 대마법사'
+          ? '⚡ Storm Archmage'
           : hType === 'bannerman'
-            ? '🚩 왕실 군기수'
-            : '🛡️ 왕실 성기사';
+            ? '🚩 Royal Bannerman'
+            : '🛡️ Royal Paladin';
 
     if (sp.isHeroStage && livingCnt >= MAX_ARENA_HEROES) {
       let targets = this.heroes.filter((h) => !h.dead && (h.heroType ?? 'paladin') === hType);
@@ -978,7 +978,7 @@ export class BattleScene extends Phaser.Scene {
         this.rings.push({ x, y, r: 10, max: 62, col: '#fde047' });
         this.rings.push({ x, y, r: 6, max: 44, col: '#34d399' });
       }
-      this.addPop(x, y - 22, `🔥 ${classLabel} 전원 회복+3.2초 광폭!`, '#fde047');
+      this.addPop(x, y - 22, `🔥 ${classLabel}: FULL HEAL + 3.2s FRENZY!`, '#fde047');
       if (!demo) sfx.bannerRally();
       return;
     }
@@ -1039,7 +1039,7 @@ export class BattleScene extends Phaser.Scene {
         col: hType === 'lancer' ? '#34d399' : hType === 'archmage' ? '#38bdf8' : '#fde047',
       });
     }
-    this.addPop(x, y - 20, `${popPrefix}${classLabel} 출격 HP ${hHp}!`, hType === 'lancer' ? '#6ee7b7' : '#fde047');
+    this.addPop(x, y - 20, `${popPrefix}${classLabel} · HP ${hHp}!`, hType === 'lancer' ? '#6ee7b7' : '#fde047');
     if (!demo) sfx.heroSpawn();
   }
 
@@ -1074,12 +1074,12 @@ export class BattleScene extends Phaser.Scene {
       case 'instant_hero': {
         if (sp.isHeroStage) {
           const s = this.cb.getSave();
-          this.spawnArenaHero(sp, s.equippedHero ?? 'paladin', 210, HERO_WALL_Y - 14, false, '긴급 지원 ');
+          this.spawnArenaHero(sp, s.equippedHero ?? 'paladin', 210, HERO_WALL_Y - 14, false, 'Backup: ');
           this.addShake(3.8);
           break;
         }
         const hx = this.getOpenHeroLaneX(sp.ti);
-        this.spawnEquippedHero(sp, hx, CAN_Y - 16, false, '긴급 지원 ');
+        this.spawnEquippedHero(sp, hx, CAN_Y - 16, false, 'Backup: ');
         sfx.heroSpawn();
         this.addShake(3.8);
         break;
@@ -1138,10 +1138,10 @@ export class BattleScene extends Phaser.Scene {
           case 'golden_crusade': {
             if (sp.isHeroStage) {
               const s = this.cb.getSave();
-              this.spawnArenaHero(sp, s.equippedHero ?? 'paladin', 210, HERO_WALL_Y - 14, true, '각성 성전군 ');
+              this.spawnArenaHero(sp, s.equippedHero ?? 'paladin', 210, HERO_WALL_Y - 14, true, 'Crusade: ');
             } else {
               const hx = this.getOpenHeroLaneX(sp.ti);
-              this.spawnEquippedHero(sp, hx, CAN_Y - 16, true, '각성 성전군 ');
+              this.spawnEquippedHero(sp, hx, CAN_Y - 16, true, 'Crusade: ');
               sfx.heroSpawn();
             }
             this.synHeroTimer = 20.0;
@@ -1151,14 +1151,14 @@ export class BattleScene extends Phaser.Scene {
             break;
         }
         sfx.synergyEvolve();
-        this.cb.onBanner?.(`✨ 시너지 진화! ${syn.icon} ${syn.name} 발동!`);
+        this.cb.onBanner?.(`✨ SYNERGY! ${syn.icon} ${syn.name}!`);
         this.cb.onSynergy?.(syn);
       }
     }
 
     if (!evolved) {
       sfx.cardPick();
-      this.cb.onBanner?.(`${card.icon} ${card.name} 발동!`);
+      this.cb.onBanner?.(`${card.icon} ${card.name}!`);
     }
     return card;
   }
@@ -1197,7 +1197,7 @@ export class BattleScene extends Phaser.Scene {
           if (rr.hp <= 0) {
             rr.dead = true;
             fKills++;
-            this.awardSpecialKill(rr, false, '빙결 ');
+            this.awardSpecialKill(rr, false, 'Freeze ');
             this.triggerAcidRupture(rr, false);
           }
         }
@@ -1210,7 +1210,7 @@ export class BattleScene extends Phaser.Scene {
       this.addPop(
         W * 0.5,
         NECK_Y - 70,
-        fKills > 0 ? `${evo ? '🧊 절대영도!' : '❄️ 빙결!'} ${fKills}처치` : evo ? '🧊 절대영도 빙하!' : '❄️ 전장 동결!',
+        fKills > 0 ? `${evo ? '🧊 ABSOLUTE ZERO!' : '❄️ FREEZE!'} ${fKills} KO` : evo ? '🧊 ABSOLUTE ZERO!' : '❄️ FREEZE!',
         '#7dd3fc',
       );
       sfx.skillFreeze();
@@ -1218,8 +1218,8 @@ export class BattleScene extends Phaser.Scene {
       const durTxt = fDur.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
       this.cb.onBanner?.(
         evo
-          ? `🧊 절대영도 빙하! ${durTxt}초 빙결 · 자폭 점화 정지!`
-          : `❄️ 혹한의 동결! 적군 ${durTxt}초 빙결!`,
+          ? `🧊 Absolute Zero! ${durTxt}s freeze · bomber fuses halted!`
+          : `❄️ Frost Nova! Enemies frozen ${durTxt}s!`,
       );
       return true;
     }
@@ -1242,14 +1242,14 @@ export class BattleScene extends Phaser.Scene {
         evolved: evo,
       });
       this.rings.push({ x: this.canX, y: CAN_Y - 12, r: 8, max: 54, col: evo ? '#a3e635' : '#4ade80' });
-      this.addPop(this.canX, CAN_Y - 40, evo ? '☣️ 황산 안개 투하!' : '☠️ 독가스 투하!', '#bef264');
+      this.addPop(this.canX, CAN_Y - 40, evo ? '☣️ ACID MIST!' : '☠️ VENOM!', '#bef264');
       sfx.skillPoison();
       this.addShake(2.4);
       const durTxt = pDur.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
       this.cb.onBanner?.(
         evo
-          ? `☣️ 역병의 황산 안개! ${durTxt}초 부식 취약 +20% · 맹독 파열!`
-          : `☠️ 독가스 폭탄! ${durTxt}초간 범위 독성 피해!`,
+          ? `☣️ Plague Acid Mist! ${durTxt}s · +20% dmg taken · toxic bursts!`
+          : `☠️ Venom Cloud! ${durTxt}s of area poison!`,
       );
       return true;
     }
@@ -1275,7 +1275,7 @@ export class BattleScene extends Phaser.Scene {
     sfx.skillMeteor();
     this.addShake(5.0);
     this.cb.onBanner?.(
-      evo ? `🌋 대재앙 유성우 ${totalCount}연발 · 화염 지대 전개!` : `☄️ 왕실 운석 폭격 ${totalCount}연발!`,
+      evo ? `🌋 Cataclysm Shower ×${totalCount} · fire zones!` : `☄️ Meteor Storm ×${totalCount}!`,
     );
     return true;
   }
@@ -1434,7 +1434,7 @@ export class BattleScene extends Phaser.Scene {
     const killOne = (rr: RedUnit): void => {
       rr.dead = true;
       kills++;
-      this.awardSpecialKill(rr, false, '저격 ');
+      this.awardSpecialKill(rr, false, 'Snipe ');
       this.triggerAcidRupture(rr, false, false);
     };
     for (let i = 0; i < this.red.length; i++) {
@@ -1453,7 +1453,7 @@ export class BattleScene extends Phaser.Scene {
           killOne(rr);
           bomberKills++;
           this.goldAcc += this.bomberBonusGold();
-          this.addPop(rr.x, rr.y - 20, '🎯 자폭병 저격 차단!', '#fde047');
+          this.addPop(rr.x, rr.y - 20, '🎯 BOMBER DEFUSED!', '#fde047');
         }
       } else if (rr.bossType === 'colossus' || rr.bossType === 'golem') {
         this.damageColossus(rr, baseDmg * 1.2 + rr.maxHp * sk.snipeRaidPct * pctScale, false);
@@ -1491,14 +1491,14 @@ export class BattleScene extends Phaser.Scene {
       bp.hp -= baseDmg * 1.8 * (evo ? 1.5 : 1) + bp.maxHp * sk.snipeBoulderPct * pctScale * (evo ? 1.5 : 1);
       this.underlayDirty = true;
       if (bp.hp <= 0) {
-        this.addPop(bp.wx, bp.wy - 22, '🪨 저격으로 돌무더기 분쇄!', '#fde047');
+        this.addPop(bp.wx, bp.wy - 22, '🪨 RUBBLE SHATTERED!', '#fde047');
         swapPop(this.boulders, bi);
       }
     }
     if (bomberKills > 0 && evo) {
       this.skillCDs.snipe *= 0.65;
       this.hudAcc = 1;
-      this.addPop(wx, wy - 36, '⚡ 쿨타임 -35%!', '#67e8f9');
+      this.addPop(wx, wy - 36, '⚡ CD -35%!', '#67e8f9');
     }
     this.snipeBeams.push({ x: wx, y: wy, radius, t: 0, maxT: 0.22, evolved: evo });
     if (this.rings.length < 34) {
@@ -2034,7 +2034,7 @@ export class BattleScene extends Phaser.Scene {
                   this.kills++;
                   this.goldAcc += sp.goldPerKill * this.effGoldMult();
                   if (fr.isBoss || fr.isElite) {
-                    this.awardSpecialKill(fr, demo, '서리 ');
+                    this.awardSpecialKill(fr, demo, 'Frost ');
                   }
                 }
               }
@@ -2075,7 +2075,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.rings.length < 36) {
       this.rings.push({ x: ex, y: ey, r: 8, max: 32, col: '#f43f5e' });
     }
-    this.addPop(ex, ey + 16, `⚔️ 정예 출현 HP ${hp}!`, '#fda4af');
+    this.addPop(ex, ey + 16, `⚔️ ELITE! HP ${hp}`, '#fda4af');
   }
 
   private checkTwinBossClearBonus(rr: RedUnit, demo: boolean): void {
@@ -2085,8 +2085,8 @@ export class BattleScene extends Phaser.Scene {
       const hMult = this.spec.hard ? 1.5 : 1;
       const twinBonus = Math.max(Math.round(60 * hMult), Math.round(this.spec.goldPerKill * this.effGoldMult() * 95));
       this.goldAcc += twinBonus;
-      this.addPop(rr.x, rr.y - 36, `🏆 쌍보스 토벌 보너스 +${formatGold(twinBonus)}🪙!`, '#fde047');
-      this.cb.onBanner?.(`🏆 쌍보스 완전 토벌! +${formatGold(twinBonus)}🪙 보너스!`);
+      this.addPop(rr.x, rr.y - 36, `🏆 TWIN BOSS BONUS +${formatGold(twinBonus)}🪙!`, '#fde047');
+      this.cb.onBanner?.(`🏆 Twin bosses slain! +${formatGold(twinBonus)}🪙 bonus!`);
     }
   }
 
@@ -2103,7 +2103,7 @@ export class BattleScene extends Phaser.Scene {
       if (rr.bossType === 'behemoth') {
         const reward = Math.max(Math.round(36 * hMult * heroBossMult), Math.round(unitGold * 68));
         this.goldAcc += reward;
-        this.addPop(rr.x, rr.y - 18, `🌋 ${prefix}용암 거수 격파! +${formatGold(reward)}🪙`, '#fdba74');
+        this.addPop(rr.x, rr.y - 18, `🌋 ${prefix}Behemoth down! +${formatGold(reward)}🪙`, '#fdba74');
         if (!demo) {
           sfx.bossKill();
           this.addShake(6.8);
@@ -2114,7 +2114,7 @@ export class BattleScene extends Phaser.Scene {
       if (rr.bossType === 'summoner') {
         const reward = Math.max(Math.round(30 * hMult * heroBossMult), Math.round(unitGold * 55));
         this.goldAcc += reward;
-        this.addPop(rr.x, rr.y - 18, `🔮 ${prefix}소환군주 격파! +${formatGold(reward)}🪙`, '#e9d5ff');
+        this.addPop(rr.x, rr.y - 18, `🔮 ${prefix}Summoner down! +${formatGold(reward)}🪙`, '#e9d5ff');
         let weakened = 0;
         for (let i = 0; i < this.red.length; i++) {
           const e = this.red[i];
@@ -2126,7 +2126,7 @@ export class BattleScene extends Phaser.Scene {
           }
         }
         if (weakened > 0) {
-          this.addPop(rr.x, rr.y + 8, '💥 소환 연결 붕괴!', '#e9d5ff');
+          this.addPop(rr.x, rr.y + 8, '💥 SUMMON LINK BROKEN!', '#e9d5ff');
         }
         if (!demo) {
           sfx.bossKill();
@@ -2144,7 +2144,7 @@ export class BattleScene extends Phaser.Scene {
       this.addPop(
         rr.x,
         rr.y - 16,
-        isOverlord ? `👑 ${prefix}패왕 격파 +${formatGold(reward)}🪙!` : `👑 ${prefix}거인 처치 +${formatGold(reward)}🪙!`,
+        isOverlord ? `👑 ${prefix}Overlord down +${formatGold(reward)}🪙!` : `👑 ${prefix}Giant down +${formatGold(reward)}🪙!`,
         isOverlord ? '#e9d5ff' : '#fde047',
       );
       if (!demo) {
@@ -2157,7 +2157,7 @@ export class BattleScene extends Phaser.Scene {
     if (rr.isElite) {
       const reward = Math.max(Math.round(8 * hMult), Math.round(unitGold * 14));
       this.goldAcc += reward;
-      this.addPop(rr.x, rr.y - 14, `⚔️ ${prefix}정예 처치 +${formatGold(reward)}🪙!`, '#fda4af');
+      this.addPop(rr.x, rr.y - 14, `⚔️ ${prefix}Elite KO +${formatGold(reward)}🪙!`, '#fda4af');
       if (!demo) sfx.hit();
     }
   }
@@ -2192,7 +2192,7 @@ export class BattleScene extends Phaser.Scene {
             if (nr.hp <= 0) {
               nr.dead = true;
               aKills++;
-              this.awardSpecialKill(nr, demo, '파열 ');
+              this.awardSpecialKill(nr, demo, 'Burst ');
             }
           }
         }
@@ -2239,7 +2239,7 @@ export class BattleScene extends Phaser.Scene {
       this.rings.push({ x: col.x, y: col.y, r: 4, max: 56, col: '#f43f5e' });
       sfx.bossKill();
       this.addShake(8.5);
-      this.addPop(col.x, col.y - 24, `👁️ 수호 거신 토벌! +${formatGold(bonus)}🪙`, '#fde047');
+      this.addPop(col.x, col.y - 24, `👁️ COLOSSUS SLAIN! +${formatGold(bonus)}🪙`, '#fde047');
       this.finishBattle(true);
       return true;
     }
@@ -2275,7 +2275,7 @@ export class BattleScene extends Phaser.Scene {
       this.rings.push({ x: gol.x, y: gol.y, r: 5, max: 60, col: '#ef4444' });
       sfx.bossKill();
       this.addShake(9.5);
-      this.addPop(gol.x, gol.y - 24, `🗿 거대 골렘 격파! 관문 돌파! +${formatGold(bonus)}🪙`, '#fde047');
+      this.addPop(gol.x, gol.y - 24, `🗿 GOLEM DOWN! +${formatGold(bonus)}🪙`, '#fde047');
       this.finishBattle(true);
       return true;
     }
@@ -2341,7 +2341,7 @@ export class BattleScene extends Phaser.Scene {
           this.twinBoss2Sec = this.timeSec + 4.5;
           sfx.twinBossWarn();
           this.addShake(6.5);
-          this.cb.onBanner?.(`🔥 쌍보스 강림! [${FINAL_BOSS_NAME[twinPair[0]]} & ${FINAL_BOSS_NAME[twinPair[1]]}]`);
+          this.cb.onBanner?.(`🔥 Twin bosses! [${FINAL_BOSS_NAME[twinPair[0]]} & ${FINAL_BOSS_NAME[twinPair[1]]}]`);
         }
         if (this.castleBossStage === 2 && ratio <= 0.22 && this.twinBossPendingType) {
           const t2 = this.twinBossPendingType;
@@ -2372,7 +2372,7 @@ export class BattleScene extends Phaser.Scene {
       this.rings.push({ x: 210, y: SIEGE_GATE_Y + 4, r: 12, max: 96, col: '#fde047' });
       this.rings.push({ x: 170, y: SIEGE_GATE_Y + 8, r: 8, max: 72, col: '#f97316' });
       this.rings.push({ x: 250, y: SIEGE_GATE_Y + 8, r: 8, max: 72, col: '#ef4444' });
-      this.addPop(210, SIEGE_GATE_Y + 4, '🏰 적 성채 붕괴!', '#fde047');
+      this.addPop(210, SIEGE_GATE_Y + 4, '🏰 CASTLE DESTROYED!', '#fde047');
       this.addShake(8.0);
       sfx.artillery();
       this.finishBattle(true);
@@ -2403,12 +2403,12 @@ export class BattleScene extends Phaser.Scene {
       dead: false,
     });
     this.rings.push({ x: bx, y: by, r: 10, max: 52, col: '#ef4444' });
-    this.addPop(bx, by + 16, `👹 공성 거인 HP ${hp}!`, '#fca5a5');
+    this.addPop(bx, by + 16, `👹 SIEGE GIANT HP ${hp}`, '#fca5a5');
     if (this.mode === 'PLAYING') {
       sfx.bossWarn();
       this.addShake(5.5);
       if (forcedX === undefined) {
-        this.cb.onBanner?.('⚠️ 경고! 공성 거인 돌격!');
+        this.cb.onBanner?.('⚠️ WARNING! Siege Giant incoming!');
       }
     }
   }
@@ -2453,18 +2453,18 @@ export class BattleScene extends Phaser.Scene {
       });
       this.rings.push({ x: bx, y: by, r: 12, max: 72, col: '#f97316' });
       this.rings.push({ x: bx, y: by, r: 6, max: 48, col: '#fde047' });
-      this.addPop(bx, by + 18, `🌋 용암 거수 HP ${hp}!`, '#fdba74');
+      this.addPop(bx, by + 18, `🌋 BEHEMOTH HP ${hp}`, '#fdba74');
       if (this.mode === 'PLAYING') {
         if (!isTwin) {
           sfx.overlordWarn();
           this.addShake(5.5);
           if (forcedHp === undefined) {
-            this.cb.onBanner?.('🌋 초거대 보스 [용암 거수] 출현! 대지 강타를 조심하세요!');
+            this.cb.onBanner?.('🌋 Lava Behemoth has arrived! Watch out for ground slams!');
           }
         } else if (isSecondTwin) {
           sfx.overlordWarn();
           this.addShake(5.5);
-          this.cb.onBanner?.(`🔥 2차 쌍보스 합류! ${FINAL_BOSS_NAME[bossType]}`);
+          this.cb.onBanner?.(`🔥 Second boss joins! ${FINAL_BOSS_NAME[bossType]}`);
         }
       }
       return;
@@ -2494,18 +2494,18 @@ export class BattleScene extends Phaser.Scene {
       });
       this.rings.push({ x: bx, y: by, r: 12, max: 66, col: '#a855f7' });
       this.rings.push({ x: bx, y: by, r: 6, max: 44, col: '#f0abfc' });
-      this.addPop(bx, by + 18, `🔮 공허의 소환군주 HP ${hp}!`, '#e9d5ff');
+      this.addPop(bx, by + 18, `🔮 SUMMONER HP ${hp}`, '#e9d5ff');
       if (this.mode === 'PLAYING') {
         if (!isTwin) {
           sfx.overlordWarn();
           this.addShake(4.2);
           if (forcedHp === undefined) {
-            this.cb.onBanner?.('🔮 어둠의 보스 [공허의 소환군주] 출현! 병목 정예 투척 주의!');
+            this.cb.onBanner?.('🔮 Void Summoner has arrived! Beware of elites hurled at the choke!');
           }
         } else if (isSecondTwin) {
           sfx.overlordWarn();
           this.addShake(4.2);
-          this.cb.onBanner?.(`🔥 2차 쌍보스 합류! ${FINAL_BOSS_NAME[bossType]}`);
+          this.cb.onBanner?.(`🔥 Second boss joins! ${FINAL_BOSS_NAME[bossType]}`);
         }
       }
       return;
@@ -2530,18 +2530,18 @@ export class BattleScene extends Phaser.Scene {
     });
     this.rings.push({ x: bx, y: by, r: 12, max: 66, col: '#c084fc' });
     this.rings.push({ x: bx, y: by, r: 6, max: 46, col: '#f43f5e' });
-    this.addPop(bx, by + 18, `👑 심연의 패왕 HP ${hp}!`, '#e9d5ff');
+    this.addPop(bx, by + 18, `👑 OVERLORD HP ${hp}`, '#e9d5ff');
     if (this.mode === 'PLAYING') {
       if (!isTwin) {
         sfx.overlordWarn();
         this.addShake(7.0);
         if (forcedHp === undefined) {
-          this.cb.onBanner?.('🔥 최종 보스 강림! 심연의 패왕 출현!');
+          this.cb.onBanner?.('🔥 Final boss! The Abyss Overlord descends!');
         }
       } else if (isSecondTwin) {
         sfx.overlordWarn();
         this.addShake(6.0);
-        this.cb.onBanner?.(`🔥 2차 쌍보스 합류! ${FINAL_BOSS_NAME[bossType]}`);
+        this.cb.onBanner?.(`🔥 Second boss joins! ${FINAL_BOSS_NAME[bossType]}`);
       }
     }
   }
@@ -2642,7 +2642,7 @@ export class BattleScene extends Phaser.Scene {
       this.bombAMax = sp.bombAHp;
       const bombRad = Math.round(sp.bombRadius * 1.35);
       this.launchBomb(sp.bombDmg, bombRad, false);
-      this.addPop(94.5, PROP_Y - 28, '💣 화염 폭탄 투하!', '#fb923c');
+      this.addPop(94.5, PROP_Y - 28, '💣 FIRE BOMB!', '#fb923c');
       if (this.mode === 'PLAYING') {
         sfx.ropeBreak();
         this.addShake(2.8);
@@ -2665,7 +2665,7 @@ export class BattleScene extends Phaser.Scene {
         { delay: 0.38, dmg: sp.bombDmg, radius: bombRad, triple: true, seq: 2 },
         { delay: 0.76, dmg: sp.bombDmg, radius: bombRad, triple: true, seq: 3 },
       );
-      this.addPop(325.5, PROP_Y - 28, '🔥 3연발 시차 폭격!', '#fda4af');
+      this.addPop(325.5, PROP_Y - 28, '🔥 TRIPLE BOMB!', '#fda4af');
       if (this.mode === 'PLAYING') {
         sfx.ropeBreak();
         this.addShake(3.6);
@@ -2697,7 +2697,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.tracers.length < 18) {
         this.tracers.push({ x1: 94.5, y1: PROP_Y - 16, x2: tx, y2: ty, t: 0.28, maxT: 0.28 });
       }
-      this.addPop(94.5, PROP_Y - 28, '🪨 공성 투석기 발사!', '#fde047');
+      this.addPop(94.5, PROP_Y - 28, '🪨 CATAPULT FIRE!', '#fde047');
       if (this.mode === 'PLAYING') {
         sfx.ropeBreak();
         this.addShake(3.2);
@@ -2718,11 +2718,11 @@ export class BattleScene extends Phaser.Scene {
     const blocked = livingRams >= this.MAX_ACTIVE_RAMS || this.ramSpawnCD > 0;
     const dmg = rDmg * this.propPowerScale(b.power);
     if (blocked) {
-      // 99% 프리차지(잔여 1)까지만 누적하고 출격 보류
+      // Hold at 99% pre-charge (1 left) and delay deployment
       this.ramCharge = Math.max(1, this.ramCharge - dmg);
       if (livingRams >= this.MAX_ACTIVE_RAMS && this.mode === 'PLAYING' && this.timeSec - this.ramFullWarnAt >= 3.0) {
         this.ramFullWarnAt = this.timeSec;
-        this.addPop(325.5, PROP_Y - 30, '🐏 최대 2대 출격 중!', '#f87171');
+        this.addPop(325.5, PROP_Y - 30, '🐏 MAX 2 RAMS OUT!', '#f87171');
       }
       return;
     }
@@ -2740,7 +2740,7 @@ export class BattleScene extends Phaser.Scene {
         cd: 0,
         dead: false,
       });
-      this.addPop(325.5, PROP_Y - 28, '🐏 공성추 출격!', '#93c5fd');
+      this.addPop(325.5, PROP_Y - 28, '🐏 RAM DEPLOYED!', '#93c5fd');
       if (this.mode === 'PLAYING') {
         sfx.heroSpawn();
         this.addShake(3.5);
@@ -3143,10 +3143,10 @@ export class BattleScene extends Phaser.Scene {
       this.freezeTimer = Math.max(this.freezeTimer, 3.5);
     }
     if (this.spec.isHeroStage) {
-      this.spawnArenaHero(this.spec, 'paladin', 190, HERO_WALL_Y - 14, false, '부활 ');
-      this.spawnArenaHero(this.spec, 'lancer', 230, HERO_WALL_Y - 14, false, '부활 ');
+      this.spawnArenaHero(this.spec, 'paladin', 190, HERO_WALL_Y - 14, false, 'Revived ');
+      this.spawnArenaHero(this.spec, 'lancer', 230, HERO_WALL_Y - 14, false, 'Revived ');
     } else {
-      this.spawnEquippedHero(this.spec, this.getOpenHeroLaneX(this.spec.ti), CAN_Y - 16, false, '부활 ');
+      this.spawnEquippedHero(this.spec, this.getOpenHeroLaneX(this.spec.ti), CAN_Y - 16, false, 'Revived ');
     }
     (Object.keys(this.skillCDs) as SkillKey[]).forEach((k) => {
       this.skillCDs[k] = 0;
@@ -3158,7 +3158,7 @@ export class BattleScene extends Phaser.Scene {
     }
     sfx.goblinKill();
     this.addShake(5.5);
-    this.cb.onBanner?.('✨ 왕실 부활 발동! 전선 재구축!');
+    this.cb.onBanner?.('✨ Royal Revive! The front is restored!');
   }
 
   public declineRevive(): void {
@@ -3287,23 +3287,23 @@ export class BattleScene extends Phaser.Scene {
       if (this.heroBossStage === 0 && this.timeSec >= 5) {
         this.heroBossStage = 1;
         this.spawnBoss(sp, 140, Math.round(sp.bossHp * 0.72 * heroArenaBossScale));
-        this.cb.onBanner?.('👹 [1/5] 공성 거인 좌측 출격!');
+        this.cb.onBanner?.('👹 [1/5] Siege Giant on the left!');
       } else if (this.heroBossStage === 1 && this.timeSec >= 11) {
         this.heroBossStage = 2;
         this.spawnBoss(sp, 280, Math.round(sp.bossHp * 0.8 * heroArenaBossScale));
-        this.cb.onBanner?.('👹 [2/5] 공성 거인 우측 협공!');
+        this.cb.onBanner?.('👹 [2/5] Siege Giant flanks right!');
       } else if (this.heroBossStage === 2 && this.timeSec >= 17) {
         this.heroBossStage = 3;
         this.spawnOverlordBoss(sp, 'overlord', 1, false, false, 210, Math.round(sp.overlordHp * 0.7 * heroArenaBossScale));
-        this.cb.onBanner?.('👑 [3/5] 심연의 패왕 강림!');
+        this.cb.onBanner?.('👑 [3/5] The Abyss Overlord descends!');
       } else if (this.heroBossStage === 3 && this.timeSec >= 23) {
         this.heroBossStage = 4;
         this.spawnOverlordBoss(sp, 'summoner', 1, false, false, 210, Math.round(sp.overlordHp * 0.72 * heroArenaBossScale));
-        this.cb.onBanner?.('🔮 [4/5] 공허의 소환군주 출현!');
+        this.cb.onBanner?.('🔮 [4/5] The Void Summoner appears!');
       } else if (this.heroBossStage === 4 && this.timeSec >= 29) {
         this.heroBossStage = 5;
         this.spawnOverlordBoss(sp, 'behemoth', 1, false, false, 210, Math.round(sp.overlordHp * 1.15 * heroArenaBossScale));
-        this.cb.onBanner?.('🌋 [5/5] 최종 보스 용암 거수 강림!');
+        this.cb.onBanner?.('🌋 [5/5] Final boss: Lava Behemoth!');
       }
     }
 
@@ -3324,7 +3324,7 @@ export class BattleScene extends Phaser.Scene {
         this.twinBoss2Sec = this.timeSec + 4.5;
         sfx.twinBossWarn();
         this.addShake(6.5);
-        this.cb.onBanner?.(`⚔️ 쌍보스 강림! ${FINAL_BOSS_NAME[t1]} & ${FINAL_BOSS_NAME[t2]}!`);
+        this.cb.onBanner?.(`⚔️ Twin bosses! ${FINAL_BOSS_NAME[t1]} & ${FINAL_BOSS_NAME[t2]}!`);
       } else {
         this.spawnOverlordBoss(sp);
       }
@@ -3383,7 +3383,7 @@ export class BattleScene extends Phaser.Scene {
         if (this.rings.length < 36) {
           this.rings.push({ x: bX, y: bY, r: 6, max: 26, col: '#f97316' });
         }
-        this.addPop(bX, bY + 14, '💣 자폭병 돌진!', '#fb923c');
+        this.addPop(bX, bY + 14, '💣 BOMBER RUSH!', '#fb923c');
       }
       this.nextBomberSec += sp.bomberInterval * (this.hasMut('overdrive') ? 0.85 : 1);
     }
@@ -3589,7 +3589,7 @@ export class BattleScene extends Phaser.Scene {
                 if (rr.hp <= 0) {
                   rr.dead = true;
                   sKills++;
-                  this.awardSpecialKill(rr, false, '파쇄 ');
+                  this.awardSpecialKill(rr, false, 'Shatter ');
                   this.triggerAcidRupture(rr, false);
                 }
               }
@@ -3604,7 +3604,7 @@ export class BattleScene extends Phaser.Scene {
             this.addPop(
               W * 0.5,
               NECK_Y - 62,
-              sKills > 0 ? `🧊 절대영도 빙하 파쇄! ${sKills}처치` : '🧊 절대영도 빙하 파쇄!',
+              sKills > 0 ? `🧊 SHATTER! ${sKills} KO` : '🧊 SHATTER!',
               '#7dd3fc',
             );
             sfx.skillFreeze();
@@ -3638,7 +3638,7 @@ export class BattleScene extends Phaser.Scene {
               if (rr.hp <= 0) {
                 rr.dead = true;
                 azKills++;
-                if (rr.isBoss || rr.isElite) this.awardSpecialKill(rr, false, '절대영도 ');
+                if (rr.isBoss || rr.isElite) this.awardSpecialKill(rr, false, 'Zero ');
               }
             }
           }
@@ -3649,7 +3649,7 @@ export class BattleScene extends Phaser.Scene {
           if (this.rings.length < 36) {
             this.rings.push({ x: W * 0.5, y: NECK_Y - 50, r: 12, max: 145, col: '#38bdf8' });
           }
-          this.addPop(W * 0.5, NECK_Y - 60, '🧊 절대영도 파동!', '#7dd3fc');
+          this.addPop(W * 0.5, NECK_Y - 60, '🧊 FROST WAVE!', '#7dd3fc');
         }
       }
 
@@ -3661,7 +3661,7 @@ export class BattleScene extends Phaser.Scene {
           if (sp.isSiege) {
             this.damageCastle(Math.round(sp.catapultCastleDmg * 0.6), W * 0.5, 154, false);
           }
-          this.addPop(W * 0.5, NECK_Y - 40, '💣 궤도 포격!', '#fb923c');
+          this.addPop(W * 0.5, NECK_Y - 40, '💣 ORBITAL STRIKE!', '#fb923c');
           if (this.mode === 'RESULT') return;
         }
       }
@@ -3671,10 +3671,10 @@ export class BattleScene extends Phaser.Scene {
         if (this.synHeroTimer <= 0) {
           this.synHeroTimer = 20.0;
           if (sp.isHeroStage) {
-            this.spawnArenaHero(sp, s.equippedHero ?? 'paladin', 210, HERO_WALL_Y - 14, false, '성전군 지원 ');
+            this.spawnArenaHero(sp, s.equippedHero ?? 'paladin', 210, HERO_WALL_Y - 14, false, 'Crusade: ');
           } else if (this.heroes.length < 4) {
             const hx = this.getOpenHeroLaneX(ti);
-            this.spawnEquippedHero(sp, hx, CAN_Y - 16, false, '성전군 지원 ');
+            this.spawnEquippedHero(sp, hx, CAN_Y - 16, false, 'Crusade: ');
             sfx.heroSpawn();
           }
         }
@@ -3764,7 +3764,7 @@ export class BattleScene extends Phaser.Scene {
               this.cursedIdleTimer = 0;
               this.cursedStayTimer = 0;
               this.rings.push({ x: this.bannerX, y: MOVING_BANNER_Y, r: 8, max: 44, col: '#f43f5e' });
-              this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '💀 저주 배너 출현!', '#fda4af');
+              this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '💀 CURSED BANNER!', '#fda4af');
             }
           }
         } else {
@@ -3779,7 +3779,7 @@ export class BattleScene extends Phaser.Scene {
               this.bannerX = (sMin + sMax) * 0.5;
               this.bannerHalfW = (sMax - sMin) * 0.5;
               this.rings.push({ x: this.bannerX, y: MOVING_BANNER_Y, r: 8, max: 44, col: '#f43f5e' });
-              this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '💀 저주 배너 이동!', '#fda4af');
+              this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '💀 BANNER MOVED!', '#fda4af');
             }
           } else if (!demo) {
             this.cursedIdleTimer += dt;
@@ -3796,7 +3796,7 @@ export class BattleScene extends Phaser.Scene {
               this.bannerX = (sMin + sMax) * 0.5;
               this.bannerHalfW = (sMax - sMin) * 0.5;
               this.rings.push({ x: this.bannerX, y: MOVING_BANNER_Y, r: 8, max: 44, col: '#f43f5e' });
-              this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '💀 방치 감지! 저주 배너 이동!', '#fda4af');
+              this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '💀 IGNORED! BANNER MOVED!', '#fda4af');
             }
           }
           const [sMin, sMax] = slots[this.cursedSlotIdx] ?? slots[0];
@@ -3817,7 +3817,7 @@ export class BattleScene extends Phaser.Scene {
         this.gateSwapTimer = 7.5;
         this.gateSwapShift++;
         sfx.gateSwap();
-        this.addPop(W * 0.5, GATE_MID_Y - 22, '🔀 게이트 위치 스왑!', '#e879f9');
+        this.addPop(W * 0.5, GATE_MID_Y - 22, '🔀 GATE SWAP!', '#e879f9');
       }
     }
     const goblinEnabled = this.gimmicks.goldGoblin || this.hasMut('gold_frenzy');
@@ -3830,7 +3830,7 @@ export class BattleScene extends Phaser.Scene {
         const maxHp = sp.goblinHp;
         this.goblin = { active: true, x: gx, y: GOBLIN_Y, dir, hp: maxHp, maxHp, anim: 0, flash: 0 };
         this.rings.push({ x: gx, y: GOBLIN_Y, r: 8, max: 38, col: '#facc15' });
-        this.addPop(gx, GOBLIN_Y - 24, '💰 황금 고블린 출현!', '#fef08a');
+        this.addPop(gx, GOBLIN_Y - 24, '💰 GOLD GOBLIN!', '#fef08a');
         sfx.goblinLaugh();
       } else if (this.goblin.active) {
         this.goblin.x += this.goblin.dir * 48 * dt;
@@ -3841,7 +3841,7 @@ export class BattleScene extends Phaser.Scene {
           this.goblin.active = false;
           this.nextGoblinSec = this.timeSec + (this.hasMut('gold_frenzy') ? 11 : 19);
           const popX = Math.max(wbG[0] + 24, Math.min(wbG[1] - 24, this.goblin.x));
-          this.addPop(popX, GOBLIN_Y - 20, '💨 고블린 도주!', '#cbd5e1');
+          this.addPop(popX, GOBLIN_Y - 20, '💨 GOBLIN ESCAPED!', '#cbd5e1');
         }
       }
     }
@@ -3878,8 +3878,8 @@ export class BattleScene extends Phaser.Scene {
           this.wind = { active: true, slotIdx: s1, x1: ax1, x2: ax2, kind: 'tailwind', y1, y2, rem: 5.5, maxDur: 5.5 };
           this.wind2 = { active: true, slotIdx: s2, x1: bx1, x2: bx2, kind: 'headwind', y1, y2, rem: 5.5, maxDur: 5.5 };
           const wyMid = (y1 + y2) * 0.5;
-          this.addPop((ax1 + ax2) * 0.5, wyMid, '💨 축복 지대!', '#7dd3fc');
-          this.addPop((bx1 + bx2) * 0.5, wyMid, '🔥 저주 지대!', '#fda4af');
+          this.addPop((ax1 + ax2) * 0.5, wyMid, '💨 TAILWIND!', '#7dd3fc');
+          this.addPop((bx1 + bx2) * 0.5, wyMid, '🔥 HEADWIND!', '#fda4af');
         }
       } else {
         if (this.wind2.active) {
@@ -3924,7 +3924,7 @@ export class BattleScene extends Phaser.Scene {
           this.addPop(
             wxPop,
             wyMid,
-            kind === 'tailwind' ? '💨 축복 지대! 게이트+2 · HP+35%' : '🔥 저주 지대! 게이트÷2 · 약화',
+            kind === 'tailwind' ? '💨 TAILWIND! Gate +2 · HP +35%' : '🔥 HEADWIND! Gate ÷2 · weakened',
             kind === 'tailwind' ? '#7dd3fc' : '#fda4af',
           );
         }
@@ -4012,7 +4012,7 @@ export class BattleScene extends Phaser.Scene {
               if (rr.hp <= 0) {
                 rr.dead = true;
                 bKills++;
-                this.awardSpecialKill(rr, demo, '폭격 ');
+                this.awardSpecialKill(rr, demo, 'Strike ');
                 this.triggerAcidRupture(rr, demo, isPoison && Boolean(bm.evolved));
               }
             }
@@ -4038,9 +4038,9 @@ export class BattleScene extends Phaser.Scene {
           if (bKills > 0) {
             this.kills += bKills;
             this.goldAcc += bKills * sp.goldPerKill * this.effGoldMult();
-            this.addPop(bm.tx, bm.ty - 14, `${evoP ? '☣️ 황산 안개' : '☠️ 독가스'} ${bKills}처치!`, '#bef264');
+            this.addPop(bm.tx, bm.ty - 14, `${evoP ? '☣️ ACID' : '☠️ VENOM'} ${bKills} KO!`, '#bef264');
           } else {
-            this.addPop(bm.tx, bm.ty - 12, evoP ? '☣️ 황산 안개 전개!' : '☠️ 독가스 전개!', '#86efac');
+            this.addPop(bm.tx, bm.ty - 12, evoP ? '☣️ ACID MIST!' : '☠️ VENOM CLOUD!', '#86efac');
           }
           if (!demo) {
             sfx.skillPoison();
@@ -4074,16 +4074,16 @@ export class BattleScene extends Phaser.Scene {
             }
             swapPop(this.bombs, i);
             const catDmg = this.damageCastle(bm.siegeCastleDmg, bm.tx, SIEGE_GATE_Y + 4, demo, true);
-            this.addPop(bm.tx, SIEGE_GATE_Y + 8, `🪨 성벽 강타 -${formatGold(catDmg)}!${guardSuffix}`, '#fde047');
+            this.addPop(bm.tx, SIEGE_GATE_Y + 8, `🪨 WALL HIT -${formatGold(catDmg)}!${guardSuffix}`, '#fde047');
             if (this.mode === 'RESULT') return;
             continue;
           }
           if (bKills > 0) {
             this.kills += bKills;
             this.goldAcc += bKills * sp.goldPerKill * this.effGoldMult();
-            this.addPop(bm.tx, bm.ty - 14, `💥 ${bKills}처치!`, '#fde047');
+            this.addPop(bm.tx, bm.ty - 14, `💥 ${bKills} KO!`, '#fde047');
           } else {
-            this.addPop(bm.tx, bm.ty - 12, bm.spawnFireZone ? '🌋 화염 지대!' : '💥 폭격!', '#fb923c');
+            this.addPop(bm.tx, bm.ty - 12, bm.spawnFireZone ? '🌋 FIRE ZONE!' : '💥 BOOM!', '#fb923c');
           }
           if (!demo) {
             sfx.artillery();
@@ -4093,7 +4093,7 @@ export class BattleScene extends Phaser.Scene {
             const cDmg = Math.round(bm.dmg * 3 * (bm.evolved ? 1.25 : 1) + this.castleMaxHP * (bm.evolved ? 0.022 : 0.018));
             swapPop(this.bombs, i);
             const metDmg = this.damageCastle(cDmg, bm.tx, SIEGE_GATE_Y + 4, demo, true);
-            this.addPop(bm.tx, SIEGE_GATE_Y + 8, `${bm.evolved ? '🌋' : '☄️'} 성채 강타 -${formatGold(metDmg)}!`, '#fde047');
+            this.addPop(bm.tx, SIEGE_GATE_Y + 8, `${bm.evolved ? '🌋' : '☄️'} CASTLE HIT -${formatGold(metDmg)}!`, '#fde047');
             if (this.mode === 'RESULT') return;
             continue;
           }
@@ -4136,7 +4136,7 @@ export class BattleScene extends Phaser.Scene {
               if (rr.hp <= 0) {
                 rr.dead = true;
                 pKills++;
-                this.awardSpecialKill(rr, demo, '독살 ');
+                this.awardSpecialKill(rr, demo, 'Venom ');
                 this.triggerAcidRupture(rr, demo, Boolean(pc.evolved));
               }
             }
@@ -4179,7 +4179,7 @@ export class BattleScene extends Phaser.Scene {
               if (rr.hp <= 0) {
                 rr.dead = true;
                 fzKills++;
-                this.awardSpecialKill(rr, demo, '화염 ');
+                this.awardSpecialKill(rr, demo, 'Fire ');
                 this.triggerAcidRupture(rr, demo);
               }
             }
@@ -4272,7 +4272,7 @@ export class BattleScene extends Phaser.Scene {
         if (this.rings.length < 36) {
           this.rings.push({ x: cv.tx, y: cv.ty, r: 6, max: cv.radius, col: '#ef4444' });
         }
-        this.addPop(cv.tx, cv.ty - 12, '🔥 성벽 포격!', '#fca5a5');
+        this.addPop(cv.tx, cv.ty - 12, '🔥 WALL SHOT!', '#fca5a5');
         if (!demo) {
           sfx.artillery();
           this.addShake(3.2);
@@ -4368,7 +4368,7 @@ export class BattleScene extends Phaser.Scene {
                 hr.hp -= Math.round(hr.max * 0.22);
                 if (hr.hp <= 0) {
                   hr.dead = true;
-                  this.addPop(hr.x, hr.y - 12, '💀 영웅 전사!', '#fca5a5');
+                  this.addPop(hr.x, hr.y - 12, '💀 HERO FALLEN!', '#fca5a5');
                 }
               }
             }
@@ -4381,14 +4381,14 @@ export class BattleScene extends Phaser.Scene {
                 ram.hp -= Math.round(ram.max * 0.22);
                 if (ram.hp <= 0) {
                   ram.dead = true;
-                  this.addPop(ram.x, ram.y - 10, '💥 공성추 파괴!', '#fca5a5');
+                  this.addPop(ram.x, ram.y - 10, '💥 RAM DESTROYED!', '#fca5a5');
                 }
               }
             }
             if (this.rings.length < 36) {
               this.rings.push({ x: ts.x, y: ts.y, r: 8, max: 38, col: '#fef08a' });
             }
-            this.addPop(ts.x, ts.y - 12, '⛈️ 낙뢰!', '#fef08a');
+            this.addPop(ts.x, ts.y - 12, '⛈️ LIGHTNING!', '#fef08a');
           }
         } else {
           ts.fadeT -= dt;
@@ -4418,7 +4418,7 @@ export class BattleScene extends Phaser.Scene {
           hr.hp -= hr.max * heroHailRate;
           if (hr.hp <= 0) {
             hr.dead = true;
-            this.addPop(hr.x, hr.y - 12, '🌨️ 우박에 전사!', '#bae6fd');
+            this.addPop(hr.x, hr.y - 12, '🌨️ FELL TO HAIL!', '#bae6fd');
           }
         }
         for (let ri = 0; ri < this.rams.length; ri++) {
@@ -4427,7 +4427,7 @@ export class BattleScene extends Phaser.Scene {
           ram.hp -= ram.max * 0.022;
           if (ram.hp <= 0) {
             ram.dead = true;
-            this.addPop(ram.x, ram.y - 10, '💥 공성추 파괴!', '#bae6fd');
+            this.addPop(ram.x, ram.y - 10, '💥 RAM DESTROYED!', '#bae6fd');
           }
         }
       }
@@ -4462,7 +4462,7 @@ export class BattleScene extends Phaser.Scene {
         if (this.rings.length < 36) {
           this.rings.push({ x: gb.tx, y: gb.ty, r: 8, max: 42, col: '#f97316' });
         }
-        this.addPop(gb.tx, gb.ty - 16, '🪨 공격로 봉쇄!', '#fed7aa');
+        this.addPop(gb.tx, gb.ty - 16, '🪨 LANE BLOCKED!', '#fed7aa');
         if (!demo) {
           sfx.artillery();
           this.addShake(4.0);
@@ -4478,7 +4478,7 @@ export class BattleScene extends Phaser.Scene {
         // Spawn turret reinforcements right before the bottleneck
         const nbT = wallBounds(ti, NECK_Y + 12);
         const spanT = Math.max(40, nbT[1] - nbT[0] - 28);
-        this.addPop((nbT[0] + nbT[1]) * 0.5, NECK_Y + 8, `🔥 다연장 지원 +${sp.turReinforce}`, '#fde047');
+        this.addPop((nbT[0] + nbT[1]) * 0.5, NECK_Y + 8, `🔥 TURRET SUPPORT +${sp.turReinforce}`, '#fde047');
         if (this.tracers.length < 18) {
           this.tracers.push({
             x1: turSrcX,
@@ -4549,7 +4549,7 @@ export class BattleScene extends Phaser.Scene {
                 if (rr.hp <= 0) {
                   rr.dead = true;
                   blastKills++;
-                  this.awardSpecialKill(rr, demo, '포격 ');
+                  this.awardSpecialKill(rr, demo, 'Turret ');
                 }
               }
             }
@@ -4562,7 +4562,7 @@ export class BattleScene extends Phaser.Scene {
         if (blastKills > 0) {
           this.kills += blastKills;
           this.goldAcc += blastKills * sp.goldPerKill * this.effGoldMult();
-          this.addPop(turSrcX, NECK_Y - 2, `💥 화포 포격 ${blastKills}처치`, '#fde047');
+          this.addPop(turSrcX, NECK_Y - 2, `💥 TURRET ${blastKills} KO`, '#fde047');
         }
       }
     }
@@ -4682,7 +4682,7 @@ export class BattleScene extends Phaser.Scene {
               if (this.rings.length < 36) {
                 this.rings.push({ x: bp.wx, y: bp.wy, r: 8, max: 38, col: '#fde047' });
               }
-              this.addPop(bp.wx, bp.wy - 22, '🪨 돌무더기 철거!', '#fde047');
+              this.addPop(bp.wx, bp.wy - 22, '🪨 RUBBLE CLEARED!', '#fde047');
               if (!demo) {
                 sfx.ropeBreak();
                 this.addShake(3.8);
@@ -4701,7 +4701,7 @@ export class BattleScene extends Phaser.Scene {
         b.dead = true;
         this.rings.push({ x: b.x, y: ROPE_Y, r: 3, max: 14, col: '#fde047' });
         if (this.lRope <= 0) {
-          this.addPop(104, ROPE_Y - 18, '좌측 개방!', '#60a5fa');
+          this.addPop(104, ROPE_Y - 18, 'LEFT OPEN!', '#60a5fa');
           if (!demo) {
             sfx.ropeBreak();
             this.addShake(3.5);
@@ -4723,7 +4723,7 @@ export class BattleScene extends Phaser.Scene {
           this.addPop(
             isFiveLane ? 210 : isFourLane ? 248.5 : 210,
             ROPE_Y - 18,
-            isFourLane || isFiveLane ? '⚡ C루트 돌파!' : '⚡ 중앙 돌파!',
+            isFourLane || isFiveLane ? '⚡ LANE C OPEN!' : '⚡ CENTER OPEN!',
             '#c084fc',
           );
           if (!demo) {
@@ -4744,7 +4744,7 @@ export class BattleScene extends Phaser.Scene {
           this.turHP = Math.max(0, this.turHP - rDmg * this.propPowerScale(b.power));
           this.underlayDirty = true;
           if (this.turHP <= 0) {
-            this.addPop(318, PROP_Y - 30, '⚡ 황금 화포 점령!', '#fde047');
+            this.addPop(318, PROP_Y - 30, '⚡ TURRET CAPTURED!', '#fde047');
             if (!demo) {
               sfx.ropeBreak();
               this.addShake(4.8);
@@ -4820,7 +4820,7 @@ export class BattleScene extends Phaser.Scene {
             { delay: 0.38, dmg: sp.bombDmg, radius: bombRad, triple: true, seq: 2 },
             { delay: 0.76, dmg: sp.bombDmg, radius: bombRad, triple: true, seq: 3 },
           );
-          this.addPop(94.5, PROP_Y - 28, '💥 3연발 폭격 개시!', '#fda4af');
+          this.addPop(94.5, PROP_Y - 28, '💥 TRIPLE BOMB ONLINE!', '#fda4af');
           if (!demo) {
             sfx.ropeBreak();
             this.addShake(3.6);
@@ -4864,7 +4864,7 @@ export class BattleScene extends Phaser.Scene {
           this.turHP = Math.max(0, this.turHP - rDmg * this.propPowerScale(b.power));
           this.underlayDirty = true;
           if (this.turHP <= 0) {
-            this.addPop(82, PROP_Y - 30, '⚡ 황금 화포 점령!', '#fde047');
+            this.addPop(82, PROP_Y - 30, '⚡ TURRET CAPTURED!', '#fde047');
             if (!demo) {
               sfx.ropeBreak();
               this.addShake(4.8);
@@ -4899,7 +4899,7 @@ export class BattleScene extends Phaser.Scene {
             { delay: 0.38, dmg: sp.bombDmg, radius: bombRad, triple: true, seq: 2 },
             { delay: 0.76, dmg: sp.bombDmg, radius: bombRad, triple: true, seq: 3 },
           );
-          this.addPop(274, PROP_Y - 28, '💥 3연발 폭격 개시!', '#fda4af');
+          this.addPop(274, PROP_Y - 28, '💥 TRIPLE BOMB ONLINE!', '#fda4af');
           if (!demo) {
             sfx.ropeBreak();
             this.addShake(3.6);
@@ -5071,10 +5071,10 @@ export class BattleScene extends Phaser.Scene {
           if (sp.isHeroStage) {
             const clsPool: UnitHeroType[] = ['paladin', 'archmage', 'lancer'];
             const pickCls = clsPool[Math.floor(Math.random() * clsPool.length)] ?? 'paladin';
-            this.spawnArenaHero(sp, pickCls, 210, HERO_WALL_Y - 14, false, '💰 고블린 ');
-            this.addPop(this.goblin.x, GOBLIN_Y - 22, '💰 영웅 소환 · 7초 황금피버!', '#fef08a');
+            this.spawnArenaHero(sp, pickCls, 210, HERO_WALL_Y - 14, false, '💰 Goblin: ');
+            this.addPop(this.goblin.x, GOBLIN_Y - 22, '💰 HERO + 7s GOLD FEVER!', '#fef08a');
             if (!demo) {
-              this.cb.onBanner?.('💰 황금 고블린 처치! 영웅 즉시 소환 & 7초 황금 피버!');
+              this.cb.onBanner?.('💰 Gold Goblin slain! Hero summoned & 7s Gold Fever!');
               sfx.goblinKill();
               this.addShake(4.2);
             }
@@ -5082,9 +5082,9 @@ export class BattleScene extends Phaser.Scene {
             const hx = this.getOpenHeroLaneX(ti);
             this.spawnEquippedHero(sp, hx, CAN_Y - 18, false, '');
             const hDef = HERO_MAP[s.equippedHero ?? 'paladin'] ?? HERO_MAP.paladin;
-            this.addPop(this.goblin.x, GOBLIN_Y - 22, `${hDef.icon} ${hDef.name} 출격 · 7초 황금피버!`, '#fef08a');
+            this.addPop(this.goblin.x, GOBLIN_Y - 22, `${hDef.icon} ${hDef.name} + 7s GOLD FEVER!`, '#fef08a');
             if (!demo) {
-              this.cb.onBanner?.(`💰 황금 고블린 처치! ${hDef.name} 즉시 소환 & 7초 황금 피버!`);
+              this.cb.onBanner?.(`💰 Gold Goblin slain! ${hDef.name} summoned & 7s Gold Fever!`);
               sfx.goblinKill();
               this.addShake(4.2);
             }
@@ -5141,7 +5141,7 @@ export class BattleScene extends Phaser.Scene {
           if (this.bannerPurifyHp <= 0) {
             this.bannerPurifiedTimer = 4.5;
             this.rings.push({ x: this.bannerX, y: MOVING_BANNER_Y, r: 10, max: 52, col: '#fde047' });
-            this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '✨ 저주 정화! 4.5초간 x2!', '#fde047');
+            this.addPop(this.bannerX, MOVING_BANNER_Y - 18, '✨ PURIFIED! x2 FOR 4.5s!', '#fde047');
             if (!demo) {
               sfx.ropeBreak();
               this.addShake(3.2);
@@ -5191,7 +5191,7 @@ export class BattleScene extends Phaser.Scene {
             this.turHP = Math.max(0, this.turHP - rDmg * this.propPowerScale(b.power));
             this.underlayDirty = true;
             if (this.turHP <= 0) {
-              this.addPop(318, PROP_Y - 30, '⚡ 황금 화포 점령!', '#fde047');
+              this.addPop(318, PROP_Y - 30, '⚡ TURRET CAPTURED!', '#fde047');
               if (!demo) {
                 sfx.ropeBreak();
                 this.addShake(4.8);
@@ -5252,7 +5252,7 @@ export class BattleScene extends Phaser.Scene {
               } else if (Math.random() < 0.5) {
                 this.multBlue(b, 2, '+1', '#60a5fa', 7);
               } else if (Math.random() < 0.25) {
-                this.addPop(b.x, b.y - 8, '🔥증폭 무효', '#fda4af');
+                this.addPop(b.x, b.y - 8, '🔥 NO BOOST', '#fda4af');
               }
             } else if (boostLane === 'LEFT') {
               const m = swapStair ? 4 : 3;
@@ -5317,7 +5317,7 @@ export class BattleScene extends Phaser.Scene {
           const wzG = this.getWindZoneAt(b.x, b.y);
           const finalM = this.applyWindGateMod(b, baseM);
           if (finalM <= 1) {
-            if (Math.random() < 0.2) this.addPop(b.x, b.y - 8, '🔥증폭 무효', '#fda4af');
+            if (Math.random() < 0.2) this.addPop(b.x, b.y - 8, '🔥 NO BOOST', '#fda4af');
           } else if (finalM !== baseM && wzG) {
             const isTail = wzG.kind === 'tailwind';
             this.multBlue(b, finalM, (isTail ? '💨x' : '🔥x') + finalM, isTail ? '#7dd3fc' : '#fda4af');
@@ -5476,9 +5476,9 @@ export class BattleScene extends Phaser.Scene {
                 hr.dead = true;
                 const hLabel =
                   hr.heroType === 'lancer'
-                    ? '🔱 질풍 랜서'
+                    ? '🔱 Gale Lancer'
                     : `${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).icon} ${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).name}`;
-                this.addPop(hr.x, hr.y - 20, `${hLabel} 전사!`, '#fda4af');
+                this.addPop(hr.x, hr.y - 20, `${hLabel} FELL!`, '#fda4af');
               }
             }
           }
@@ -5556,9 +5556,9 @@ export class BattleScene extends Phaser.Scene {
                   hr.dead = true;
                   const hLabel =
                     hr.heroType === 'lancer'
-                      ? '🔱 질풍 랜서'
+                      ? '🔱 Gale Lancer'
                       : `${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).icon} ${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).name}`;
-                  this.addPop(hr.x, hr.y - 20, `${hLabel} 전사!`, '#fda4af');
+                  this.addPop(hr.x, hr.y - 20, `${hLabel} FELL!`, '#fda4af');
                 }
               }
             }
@@ -5570,14 +5570,14 @@ export class BattleScene extends Phaser.Scene {
               this.rings.push({ x: slamX, y: slamY, r: 14, max: 135, col: '#a855f7' });
               this.rings.push({ x: slamX, y: slamY, r: 8, max: 92, col: '#fde047' });
             }
-            this.addPop(slamX, slamY - 14, '💥 심연의 일격!', '#e9d5ff');
+            this.addPop(slamX, slamY - 14, '💥 ABYSS SLAM!', '#e9d5ff');
           }
         } else if (ph === 'slam') {
           r.bossPhaseT = (r.bossPhaseT ?? 0) - dt;
           if (r.bossPhaseT <= 0) {
             r.bossPhase = 'recover';
             r.bossPhaseT = 5.0;
-            this.addPop(210, 195, '⚡ 5초 약점 노출! 피해 ×1.5', '#fef08a');
+            this.addPop(210, 195, '⚡ WEAK! ×1.5 FOR 5s', '#fef08a');
           }
         } else if (ph === 'recover') {
           r.bossPhaseT = (r.bossPhaseT ?? 0) - dt;
@@ -5602,8 +5602,8 @@ export class BattleScene extends Phaser.Scene {
         const enraged = r.hp <= r.maxHp * 0.5;
         if (enraged && !this.golemEnraged && !demo) {
           this.golemEnraged = true;
-          this.addPop(210, 174, '🔥 거대 골렘 광폭화!', '#fca5a5');
-          this.cb.onBanner?.('🔥 태고의 거대 골렘 광폭화! 패턴 가속 · 압박 강화!');
+          this.addPop(210, 174, '🔥 GOLEM ENRAGED!', '#fca5a5');
+          this.cb.onBanner?.('🔥 The Ancient Golem is enraged! Faster attacks, more pressure!');
           sfx.overlordWarn();
           this.addShake(6.5);
           if (this.rings.length < 36) {
@@ -5624,9 +5624,9 @@ export class BattleScene extends Phaser.Scene {
                 hr.dead = true;
                 const hLabel =
                   hr.heroType === 'lancer'
-                    ? '🔱 질풍 랜서'
+                    ? '🔱 Gale Lancer'
                     : `${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).icon} ${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).name}`;
-                this.addPop(hr.x, hr.y - 20, `${hLabel} 전사!`, '#fda4af');
+                this.addPop(hr.x, hr.y - 20, `${hLabel} FELL!`, '#fda4af');
               }
             }
           }
@@ -5680,7 +5680,7 @@ export class BattleScene extends Phaser.Scene {
                 this.rings.push({ x: mx, y: my, r: 6, max: 30, col: '#f59e0b' });
               }
             }
-            this.addPop(210, 224, `🗿 소형 골렘 소환! +${toSpawn}`, '#fdba74');
+            this.addPop(210, 224, `🗿 MINI GOLEMS +${toSpawn}`, '#fdba74');
           }
           r.golemSummonCd = enraged ? 7.0 : 9.0;
         }
@@ -5690,7 +5690,7 @@ export class BattleScene extends Phaser.Scene {
           if (!demo && r.golemStompCd <= 0) {
             r.bossPhase = 'stomp_warn';
             r.bossPhaseT = 1.4;
-            this.addPop(210, 236, '⚠️ 대지 구르기 예고!', '#fde047');
+            this.addPop(210, 236, '⚠️ ROLL INCOMING!', '#fde047');
             sfx.overlordWarn();
           } else if (!demo && r.golemThrowCd <= 0 && this.boulders.length + this.golemBoulders.length < 2) {
             // ① Boulder Throw (11s CD, max 2 active, deadlock-free: always keep B(1) or C(2) open!)
@@ -5712,7 +5712,7 @@ export class BattleScene extends Phaser.Scene {
               r.bossPhase = 'throw';
               r.bossPhaseT = 0.75;
               r.bossTargetX = pickLane;
-              this.addPop(210, 176, '🪨 거암 투척 준비!', '#fed7aa');
+              this.addPop(210, 176, '🪨 BOULDER INCOMING!', '#fed7aa');
             } else {
               r.golemThrowCd = 3.0;
             }
@@ -5722,7 +5722,7 @@ export class BattleScene extends Phaser.Scene {
           if (r.bossPhaseT <= 0) {
             const laneIdx = Math.max(0, Math.min(4, Math.round(r.bossTargetX ?? 0))) as 0 | 1 | 2 | 3 | 4;
             const tx = LANE5_CX[laneIdx];
-            // 모든 공격로 초입(분리벽 하단 입구)에 착지 → 기물 스프라이트에 가려지지 않게
+            // Lands at every lane entrance (below the dividers) so prop sprites never hide it
             const ty = ROPE_Y + 26;
             this.golemBoulders.push({ sx: 210, sy: 178, tx, ty, laneIdx, t: 0, dur: 0.65 });
             if (!demo) sfx.artillery();
@@ -5769,9 +5769,9 @@ export class BattleScene extends Phaser.Scene {
                   hr.dead = true;
                   const hLabel =
                     hr.heroType === 'lancer'
-                      ? '🔱 질풍 랜서'
+                      ? '🔱 Gale Lancer'
                       : `${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).icon} ${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).name}`;
-                  this.addPop(hr.x, hr.y - 20, `${hLabel} 전사!`, '#fda4af');
+                  this.addPop(hr.x, hr.y - 20, `${hLabel} FELL!`, '#fda4af');
                 } else {
                   hr.y = Math.min(BREACH_Y - 18, hr.y + 42);
                 }
@@ -5785,14 +5785,14 @@ export class BattleScene extends Phaser.Scene {
               this.rings.push({ x: slamX, y: slamY, r: 16, max: 140, col: '#f97316' });
               this.rings.push({ x: slamX, y: slamY, r: 8, max: 96, col: '#fde047' });
             }
-            this.addPop(slamX, slamY - 14, '💥 대지 구르기!', '#fde047');
+            this.addPop(slamX, slamY - 14, '💥 GROUND ROLL!', '#fde047');
           }
         } else if (ph === 'stomp') {
           r.bossPhaseT = (r.bossPhaseT ?? 0) - dt;
           if (r.bossPhaseT <= 0) {
             r.bossPhase = 'crack';
             r.bossPhaseT = 3.0;
-            this.addPop(210, 190, '💥 3초 암석 균열! 피해 ×1.35', '#fef08a');
+            this.addPop(210, 190, '💥 CRACK! ×1.35 FOR 3s', '#fef08a');
           }
         } else if (ph === 'crack') {
           r.bossPhaseT = (r.bossPhaseT ?? 0) - dt;
@@ -5827,9 +5827,9 @@ export class BattleScene extends Phaser.Scene {
                   hr.dead = true;
                   const hLabel =
                     hr.heroType === 'lancer'
-                      ? '🔱 질풍 랜서'
+                      ? '🔱 Gale Lancer'
                       : `${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).icon} ${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).name}`;
-                  this.addPop(hr.x, hr.y - 20, `${hLabel} 전사!`, '#fda4af');
+                  this.addPop(hr.x, hr.y - 20, `${hLabel} FELL!`, '#fda4af');
                 }
               }
             }
@@ -5864,7 +5864,7 @@ export class BattleScene extends Phaser.Scene {
                 ram.hp -= heroDmg;
                 if (ram.hp <= 0) {
                   ram.dead = true;
-                  this.addPop(ram.x, ram.y - 10, '💥 공성추 파괴!', '#fca5a5');
+                  this.addPop(ram.x, ram.y - 10, '💥 RAM DESTROYED!', '#fca5a5');
                 }
               }
             }
@@ -5876,7 +5876,7 @@ export class BattleScene extends Phaser.Scene {
               sfx.artillery();
               this.addShake(5.0);
             }
-            this.addPop(r.x, r.y - 14, '💥 자폭 폭발!', '#fca5a5');
+            this.addPop(r.x, r.y - 14, '💥 KABOOM!', '#fca5a5');
           }
           continue;
         }
@@ -6043,7 +6043,7 @@ export class BattleScene extends Phaser.Scene {
           wantVx = (dx / dist) * spd * 0.25;
           wantVy = spd * 0.96;
         } else {
-          // Flanker: arc wide around the outside of the blue group, then snap inward ("쌈싸먹기")
+          // Flanker: arc wide around the outside of the blue group, then snap inward ("pincer")
           const wbT = wallBounds(ti, tb.y);
           let side = r.flank;
           if (side < 0 && tb.x - wbT[0] < 24) side = 1;
@@ -6245,9 +6245,9 @@ export class BattleScene extends Phaser.Scene {
                   hr.dead = true;
                   const hLabel =
                     hr.heroType === 'lancer'
-                      ? '🔱 질풍 랜서'
+                      ? '🔱 Gale Lancer'
                       : `${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).icon} ${(HERO_MAP[hr.heroType ?? 'paladin'] ?? HERO_MAP.paladin).name}`;
-                  this.addPop(hr.x, hr.y - 20, `${hLabel} 전사!`, '#fda4af');
+                  this.addPop(hr.x, hr.y - 20, `${hLabel} FELL!`, '#fda4af');
                 }
               }
             }
@@ -6259,7 +6259,7 @@ export class BattleScene extends Phaser.Scene {
               this.rings.push({ x: slamX, y: slamY, r: 12, max: 126, col: '#f97316' });
               this.rings.push({ x: slamX, y: slamY, r: 6, max: 86, col: '#fde047' });
             }
-            this.addPop(slamX, slamY - 12, '🌋 대지 분쇄!', '#fdba74');
+            this.addPop(slamX, slamY - 12, '🌋 EARTH SMASH!', '#fdba74');
           }
         } else if (ph === 'slam') {
           r.bossPhaseT = (r.bossPhaseT ?? 0) - dt;
@@ -6301,7 +6301,7 @@ export class BattleScene extends Phaser.Scene {
               r.bossTargetX = tx;
               r.bossTargetY = ty;
               if (!demo) sfx.summonerCast();
-              this.addPop(r.x, r.y - 22, '🔮 병목 소환 영창!', '#d8b4fe');
+              this.addPop(r.x, r.y - 22, '🔮 SUMMONING!', '#d8b4fe');
             }
           }
         } else if (ph === 'cast') {
@@ -6408,7 +6408,7 @@ export class BattleScene extends Phaser.Scene {
               if (hr0.hp <= 0) {
                 hr0.hp = 0;
                 hr0.dead = true;
-                this.addPop(hr0.x, hr0.y - 20, '🛡️ 성기사 전사!', '#fda4af');
+                this.addPop(hr0.x, hr0.y - 20, '🛡️ PALADIN FELL!', '#fda4af');
               }
             }
           }
@@ -6424,7 +6424,7 @@ export class BattleScene extends Phaser.Scene {
                 rmU.hp = 0;
                 rmU.dead = true;
                 this.underlayDirty = true;
-                this.addPop(rmU.x, rmU.y - 20, '🐏 공성추 파괴!', '#fda4af');
+                this.addPop(rmU.x, rmU.y - 20, '🐏 RAM DESTROYED!', '#fda4af');
               }
             }
           }
@@ -6434,7 +6434,7 @@ export class BattleScene extends Phaser.Scene {
             if (this.rings.length < 36) {
               this.rings.push({ x: r.x, y: r.y + 8, r: 8, max: 34, col: '#fb7185' });
             }
-            this.addPop(r.x, r.y - 22, `⚔️ 휩쓸기!`, '#fda4af');
+            this.addPop(r.x, r.y - 22, `⚔️ SWEEP!`, '#fda4af');
           } else {
             r.cleaveCd = 0.25;
           }
@@ -6458,7 +6458,7 @@ export class BattleScene extends Phaser.Scene {
           sfx.voidLand();
           this.addShake(4.0);
         }
-        this.addPop(orb.tx, orb.ty - 12, '🔮 병목 정예 강하!', '#e9d5ff');
+        this.addPop(orb.tx, orb.ty - 12, '🔮 ELITE DROP!', '#e9d5ff');
         const kbR2 = 36 * 36;
         for (let bi = 0; bi < this.blue.length; bi++) {
           const bu = this.blue[bi];
@@ -6542,7 +6542,7 @@ export class BattleScene extends Phaser.Scene {
       // 🔱 Gale Lancer dedicated AI (charge -> impact -> fight -> re-charge)
       if (hType === 'lancer') {
         const lSt = getLancerStats(this.getLancerLv(sp));
-        // 일반전: 분리벽/밧줄 구간(DIV_TOP 아래)에서는 돌격 금지 → 안전 경로로 상단 교전장 이동
+        // Frontline: no charging inside the divider/rope zone (below DIV_TOP) → take the safe path to the upper field
         const lTransit = !sp.isHeroStage && hr.y > DIV_TOP;
         const lOldX = hr.x;
         if (lTransit) {
@@ -6566,7 +6566,7 @@ export class BattleScene extends Phaser.Scene {
           hr.awk = true;
           hr.hp = awkHp;
           hr.max = awkHp;
-          this.addPop(hr.x, hr.y - 18, '🔱 질풍 랜서 각성! 폭 44px·돌격+50%', '#6ee7b7');
+          this.addPop(hr.x, hr.y - 18, '🔱 LANCER AWAKENED! Charge +50%', '#6ee7b7');
         }
         hr.sw = Math.max(0, hr.sw - dt * 3.6);
         const lState = hr.lancerState ?? 'fight';
@@ -6615,7 +6615,7 @@ export class BattleScene extends Phaser.Scene {
                 if (r2.hp <= 0) {
                   r2.dead = true;
                   cKills++;
-                  this.awardSpecialKill(r2, demo, '돌격 ');
+                  this.awardSpecialKill(r2, demo, 'Charge ');
                   this.tryPlagueSplit(r2, false);
                   this.triggerHeroExplode(r2.x, r2.y, demo);
                   this.triggerAcidRupture(r2, demo);
@@ -6646,7 +6646,7 @@ export class BattleScene extends Phaser.Scene {
               const rdx = r2.x - hr.x;
               const rdy = r2.y - hr.y;
               if (rdx * rdx + rdy * rdy <= impR2) {
-                // 정예 전용 체력비례 충격파 (보스·거신·골렘·미니골렘 제외, 영웅전 절반)
+                // Elite-only %HP shockwave (excludes bosses/colossus/golems/mini golems; half in Hero Arena)
                 const elitePctDmg =
                   r2.isElite && !r2.isBoss && !r2.isMiniGolem && !r2.bossType
                     ? r2.maxHp * lSt.eliteImpactPct * (sp.isHeroStage ? 0.5 : 1.0)
@@ -6665,7 +6665,7 @@ export class BattleScene extends Phaser.Scene {
                   if (r2.hp <= 0) {
                     r2.dead = true;
                     impKills++;
-                    this.awardSpecialKill(r2, demo, '창격 ');
+                    this.awardSpecialKill(r2, demo, 'Spear ');
                     this.triggerHeroExplode(r2.x, r2.y, demo);
                     this.triggerAcidRupture(r2, demo);
                   }
@@ -6718,7 +6718,7 @@ export class BattleScene extends Phaser.Scene {
             if (hr.hp <= 0) {
               hr.hp = 0;
               hr.dead = true;
-              this.addPop(hr.x, hr.y - 20, '🔱 질풍 랜서 전사!', '#fda4af');
+              this.addPop(hr.x, hr.y - 20, '🔱 LANCER FELL!', '#fda4af');
               continue;
             }
           }
@@ -6772,7 +6772,7 @@ export class BattleScene extends Phaser.Scene {
                       if (r2.hp <= 0) {
                         r2.dead = true;
                         tKills++;
-                        this.awardSpecialKill(r2, demo, '창격 ');
+                        this.awardSpecialKill(r2, demo, 'Spear ');
                         this.tryPlagueSplit(r2, false);
                         this.triggerHeroExplode(r2.x, r2.y, demo);
                         this.triggerAcidRupture(r2, demo);
@@ -6799,7 +6799,7 @@ export class BattleScene extends Phaser.Scene {
                 if (hr.hp <= 0) {
                   hr.hp = 0;
                   hr.dead = true;
-                  this.addPop(hr.x, hr.y - 20, '🔱 질풍 랜서 전사!', '#fda4af');
+                  this.addPop(hr.x, hr.y - 20, '🔱 LANCER FELL!', '#fda4af');
                 }
               } else {
                 hr.cd = 0.2;
@@ -6820,14 +6820,14 @@ export class BattleScene extends Phaser.Scene {
           hr.awk = true;
           hr.max += bonusHp;
           hr.hp = Math.min(hr.max, hr.hp + bonusHp);
-          this.addPop(hr.x, hr.y - 18, '🚩 군기수 각성! +1.5초·정예 복제', '#fde047');
+          this.addPop(hr.x, hr.y - 18, '🚩 BANNERMAN AWAKENED! +1.5s', '#fde047');
         } else {
           const awkHp = Math.round(sp.heroAwkHp * hSt.hpMult * this.cardHeroHpMult * this.mHp());
           hr.awk = true;
           hr.hp = awkHp;
           hr.max = awkHp;
           const awkMsg =
-            hType === 'archmage' ? '⚡ 대마법사 각성! 연쇄+3' : `⚡ 성기사 각성! HP ${awkHp}`;
+            hType === 'archmage' ? '⚡ ARCHMAGE AWAKENED! Chain +3' : `⚡ PALADIN AWAKENED! HP ${awkHp}`;
           this.addPop(hr.x, hr.y - 18, awkMsg, '#fde047');
         }
       }
@@ -6984,7 +6984,7 @@ export class BattleScene extends Phaser.Scene {
           hr.hp = 0;
           hr.dead = true;
           const hDef = HERO_MAP[hType] ?? HERO_MAP.paladin;
-          this.addPop(hr.x, hr.y - 20, `${hDef.icon} ${hDef.name} 전사!`, '#fda4af');
+          this.addPop(hr.x, hr.y - 20, `${hDef.icon} ${hDef.name} FELL!`, '#fda4af');
           continue;
         }
       }
@@ -6999,7 +6999,7 @@ export class BattleScene extends Phaser.Scene {
           if (this.rings.length < 36) {
             this.rings.push({ x: hr.x, y: hr.y, r: 8, max: 26, col: '#fde047' });
           }
-          this.addPop(hr.x, hr.y - 20, '🚩 군기수 임무 종료!', '#fde68a');
+          this.addPop(hr.x, hr.y - 20, '🚩 BANNERMAN RETIRES!', '#fde68a');
           continue;
         }
         hr.cloneCd = (hr.cloneCd ?? 0.4) - dt * heroBoost;
@@ -7037,7 +7037,7 @@ export class BattleScene extends Phaser.Scene {
             if (this.rings.length < 36) {
               this.rings.push({ x: hr.x, y: hr.y, r: 8, max: auraRad, col: '#fde047' });
             }
-            this.addPop(hr.x, hr.y - 22, `🚩 x2 증폭 +${cloned}!`, '#fde047');
+            this.addPop(hr.x, hr.y - 22, `🚩 x2 BOOST +${cloned}!`, '#fde047');
           } else {
             hr.cloneCd = 0.25;
           }
@@ -7088,7 +7088,7 @@ export class BattleScene extends Phaser.Scene {
                 if (target.hp <= 0) {
                   target.dead = true;
                   kl++;
-                  this.awardSpecialKill(target, demo, '번개 ');
+                  this.awardSpecialKill(target, demo, 'Bolt ');
                   this.triggerHeroExplode(target.x, target.y, demo);
                   this.triggerAcidRupture(target, demo);
                 }
@@ -7124,7 +7124,7 @@ export class BattleScene extends Phaser.Scene {
             if (hr.hp <= 0) {
               hr.hp = 0;
               hr.dead = true;
-              this.addPop(hr.x, hr.y - 20, '⚡ 폭풍 대마법사 전사!', '#fda4af');
+              this.addPop(hr.x, hr.y - 20, '⚡ ARCHMAGE FELL!', '#fda4af');
             }
           } else {
             hr.cd = 0.22;
@@ -7154,7 +7154,7 @@ export class BattleScene extends Phaser.Scene {
                 if (r2.hp <= 0) {
                   r2.dead = true;
                   kl++;
-                  this.awardSpecialKill(r2, demo, '함성 ');
+                  this.awardSpecialKill(r2, demo, 'Cry ');
                   this.triggerHeroExplode(r2.x, r2.y, demo);
                   this.triggerAcidRupture(r2, demo);
                 } else if (!r2.isBoss && !r2.isMiniGolem) {
@@ -7194,7 +7194,7 @@ export class BattleScene extends Phaser.Scene {
             if (this.rings.length < 36) {
               this.rings.push({ x: hr.x, y: hr.y, r: 6, max: auraRad * 0.65, col: '#fef08a' });
             }
-            this.addPop(hr.x, hr.y - 26, '🚩 황금 군기 함성!', '#fde047');
+            this.addPop(hr.x, hr.y - 26, '🚩 WAR CRY!', '#fde047');
             if (!demo) sfx.bannerRally();
           } else {
             hr.cd = 0.45;
@@ -7250,7 +7250,7 @@ export class BattleScene extends Phaser.Scene {
             }
             hr.hp -= Math.min(6, Math.max(2, Math.ceil(hits * 0.14)));
             this.rings.push({ x: hr.x, y: hr.y - 10, r: 10, max: hSt.radius, col: '#fde047' });
-            this.addPop(hr.x, hr.y - 24, kl > 0 ? '⚔️ ' + kl + '명 휩쓸기!' : '⚔️ ' + hits + '명 타격!', '#fef08a');
+            this.addPop(hr.x, hr.y - 24, kl > 0 ? '⚔️ SWEEP ×' + kl + '!' : '⚔️ HIT ×' + hits + '!', '#fef08a');
             if (hr.hp <= 0) {
               hr.hp = 0;
               hr.dead = true;
@@ -7305,7 +7305,7 @@ export class BattleScene extends Phaser.Scene {
           if (rr.hp <= 0) {
             rr.dead = true;
             ramKills++;
-            this.awardSpecialKill(rr, demo, '공성추 ');
+            this.awardSpecialKill(rr, demo, 'Ram ');
           } else if (!rr.isBoss) {
             rr.x += (dxR >= 0 ? 1 : -1) * 7;
             const wbR = wallBounds(ti, rr.y);
@@ -7328,7 +7328,7 @@ export class BattleScene extends Phaser.Scene {
           ram.hp = 0;
           ram.dead = true;
           this.underlayDirty = true;
-          this.addPop(ram.x, ram.y - 20, '🐏 공성추 파괴!', '#fda4af');
+          this.addPop(ram.x, ram.y - 20, '🐏 RAM DESTROYED!', '#fda4af');
           continue;
         }
       }
@@ -7347,7 +7347,7 @@ export class BattleScene extends Phaser.Scene {
             if (rr.hp <= 0) {
               rr.dead = true;
               gKills++;
-              this.awardSpecialKill(rr, demo, '성문 ');
+              this.awardSpecialKill(rr, demo, 'Gate ');
             }
           }
         }
@@ -7361,7 +7361,7 @@ export class BattleScene extends Phaser.Scene {
           this.addShake(6.2);
         }
         const ramDmg = this.damageCastle(sp.ramCastleDmg, ram.x, SIEGE_GATE_Y + 6, demo, true);
-        this.addPop(ram.x, SIEGE_GATE_Y + 6, `🐏 성문 강타 -${formatGold(ramDmg)}!${ramGuardSuffix}`, '#fde047');
+        this.addPop(ram.x, SIEGE_GATE_Y + 6, `🐏 GATE HIT -${formatGold(ramDmg)}!${ramGuardSuffix}`, '#fde047');
         if (this.mode === 'RESULT') return;
       }
     }
@@ -7611,7 +7611,7 @@ export class BattleScene extends Phaser.Scene {
                               er.dead = true;
                               this.kills++;
                               this.goldAcc += sp.goldPerKill * this.effGoldMult();
-                              if (er.isBoss || er.isElite) this.awardSpecialKill(er, demo, '폭발 ');
+                              if (er.isBoss || er.isElite) this.awardSpecialKill(er, demo, 'Blast ');
                               if (isFirestorm && chainTargets.length < 2) {
                                 chainTargets.push([er.x, er.y]);
                               }
@@ -7658,7 +7658,7 @@ export class BattleScene extends Phaser.Scene {
                                   cr.dead = true;
                                   this.kills++;
                                   this.goldAcc += sp.goldPerKill * this.effGoldMult();
-                                  if (cr.isBoss || cr.isElite) this.awardSpecialKill(cr, demo, '연쇄 폭발 ');
+                                  if (cr.isBoss || cr.isElite) this.awardSpecialKill(cr, demo, 'Chain ');
                                 }
                               }
                             }
@@ -7709,7 +7709,7 @@ export class BattleScene extends Phaser.Scene {
         } else if (!demo && deadRed.isBomber && deadRed.hp <= 0) {
           const bomberBonus = this.bomberBonusGold();
           this.goldAcc += bomberBonus;
-          this.addPop(deadRed.x, deadRed.y - 12, `💣 자폭 저지! +${formatGold(bomberBonus)}🪙`, '#fde047');
+          this.addPop(deadRed.x, deadRed.y - 12, `💣 BOMBER STOPPED! +${formatGold(bomberBonus)}🪙`, '#fde047');
         }
         swapPop(this.red, i);
       }
@@ -7820,7 +7820,7 @@ export class BattleScene extends Phaser.Scene {
       if (sp.isRaid && this.timeSec >= sp.duration) {
         if (!this.devGodMode) {
           this.raidTimeoutLoss = true;
-          this.addPop(210, 220, '⏰ 제한시간 초과! 거신 폭주!', '#fda4af');
+          this.addPop(210, 220, '⏰ TIME UP! COLOSSUS RAGES!', '#fda4af');
           sfx.overlordWarn();
           this.addShake(7.5);
           this.tryOfferRevive('timeout');
@@ -7830,7 +7830,7 @@ export class BattleScene extends Phaser.Scene {
       if (sp.isGolemStage && this.timeSec >= sp.duration) {
         if (!this.devGodMode) {
           this.raidTimeoutLoss = true;
-          this.addPop(210, 220, '⏰ 제한시간 초과! 대관문 붕괴!', '#fda4af');
+          this.addPop(210, 220, '⏰ TIME UP! THE GATE FALLS!', '#fda4af');
           sfx.overlordWarn();
           this.addShake(7.5);
           this.tryOfferRevive('timeout');
@@ -8148,7 +8148,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
 
-    const lbl = isTail ? '💨 축복(이속+25%)\n게이트+2 · HP+35%' : '🔥 저주(이속-25%)\n게이트÷2 · HP÷2';
+    const lbl = isTail ? '💨 TAILWIND (speed +25%)\nGate +2 · HP +35%' : '🔥 HEADWIND (speed -25%)\nGate ÷2 · HP ÷2';
     const lblCol = isTail ? '#bae6fd' : '#fecdd3';
     const pLbl = projectPoint((x1 + x2) * 0.5, 540);
     const lblAlpha = wz.rem < 1.2 ? Math.max(0, wz.rem / 1.2) : 1;
@@ -8332,10 +8332,10 @@ export class BattleScene extends Phaser.Scene {
       ag.lineStyle(1.6, this.snipeAimValid ? (this.snipeLockedBomber ? 0xfbbf24 : 0xf43f5e) : 0x9ca3af, 0.35);
       ag.lineBetween(W - 42, H - 56, pa.x, pa.y);
       const lockMsg = !this.snipeAimValid
-        ? '✖️ 여기서 놓으면 취소'
+        ? '✖️ RELEASE HERE TO CANCEL'
         : this.snipeLockedBomber
-          ? '💣 락온! 놓아서 발사'
-          : '🎯 놓아서 발사';
+          ? '💣 LOCKED! RELEASE TO FIRE'
+          : '🎯 RELEASE TO FIRE';
       const lockCol = !this.snipeAimValid ? '#cbd5e1' : this.snipeLockedBomber ? '#fde047' : '#fca5a5';
       if (this.snipeLockText.text !== lockMsg) this.snipeLockText.setText(lockMsg).setColor(lockCol);
       this.snipeLockText.setPosition(pa.x, pa.y - pr - 10).setVisible(true);
@@ -8752,7 +8752,7 @@ export class BattleScene extends Phaser.Scene {
       this.fogVeil2.x = W * 0.5 - Math.cos(this.timeSec * 0.34) * 18;
     }
 
-    // 1. 기물·밧줄 레이어 (변경될 때만 GPU 업로드, 3D 투영 좌표)
+    // 1. Props & rope layer (GPU upload only on change, 3D projected coords)
     let livingRams = 0;
     if (ti === 4) {
       for (let i = 0; i < this.rams.length; i++) {
@@ -8791,7 +8791,7 @@ export class BattleScene extends Phaser.Scene {
       this.underlayTex.refresh();
     }
 
-    // 2. Phaser 4 WebGL 2.5D 병사 스프라이트 풀 (3D 원근 투영 + 5px 양자화 깊이 정렬 + 행군 바운스)
+    // 2. Phaser 4 WebGL 2.5D soldier sprite pool (3D perspective + 5px quantized depth sort + march bounce)
     const rLen = this.red.length;
     while (this.redPool.length < rLen) {
       this.redPool.push(this.add.image(-50, -50, 'unit-red').setOrigin(0.5, 0.82).setDepth(10).setVisible(false));
@@ -8902,7 +8902,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
 
-    // 3. 공성전 성채 상단 전용 레이어 (420x210, depth 3 — 변경/피격 플래시 시에만 갱신)
+    // 3. Siege castle top layer (420x210, depth 3 — redrawn only on change/hit flash)
     if (ti === 4) {
       if (!this.castleImg.visible) this.castleImg.setVisible(true);
       const guardedNow = this.spec.isSiege && this.hasLivingBoss();
@@ -8929,10 +8929,10 @@ export class BattleScene extends Phaser.Scene {
       this.castleImg.setVisible(false);
     }
 
-    // 4. 2.5D 대포 본체(96x112, depth 22) + WebGL 조준선(depth 19) — 드래그 시 항상 60fps
+    // 4. 2.5D cannon body (96x112, depth 22) + WebGL aim line (depth 19) — always 60fps while dragging
     this.updateCannonAndAim();
 
-    // 5. 대형 액터 수집 + 커스텀 PNG가 로드된 액터는 60fps WebGL actorPool로 렌더링
+    // 5. Collect large actors; ones with a loaded custom sprite render via the 60fps WebGL actorPool
     const actors: OverlayActor[] = [];
     for (let i = 0; i < this.red.length; i++) {
       const ru = this.red[i];

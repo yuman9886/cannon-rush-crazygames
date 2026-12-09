@@ -64,9 +64,9 @@ export interface DailyQuestDef {
 }
 
 export const DAILY_QUESTS: DailyQuestDef[] = [
-  { icon: '⚔️', name: '오늘의 출격', key: 'wins', target: 1, rubies: 10, goldMult: 0.5 },
-  { icon: '💀', name: '전선 소탕', key: 'kills', target: 300, rubies: 10, goldMult: 0.5 },
-  { icon: '👹', name: '보스 사냥', key: 'bosses', target: 2, rubies: 10, goldMult: 0.7 },
+  { icon: '⚔️', name: 'Daily Sortie', key: 'wins', target: 1, rubies: 10, goldMult: 0.5 },
+  { icon: '💀', name: 'Front Sweep', key: 'kills', target: 300, rubies: 10, goldMult: 0.5 },
+  { icon: '👹', name: 'Boss Hunt', key: 'bosses', target: 2, rubies: 10, goldMult: 0.7 },
 ];
 
 export const DAILY_BONUS_BOX = { rubies: 20, goldMult: 1.0 };

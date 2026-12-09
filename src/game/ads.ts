@@ -29,11 +29,11 @@ export function setAdLifecycleHooks(h: AdLifecycleHooks): void {
 }
 
 const PLACEMENT_COPY: Record<AdPlacement, { title: string; msg: string }> = {
-  gem_refill: { title: '💎 파워젬 충전', msg: '💎 파워젬 풀충전 보급 준비 중…' },
-  battle_revive: { title: '🔄 전선 부활', msg: '🔄 전선 부활 보급 준비 중…' },
-  double_gold: { title: '🪙 전리품 2배', msg: '🪙 전리품 2배 보급 준비 중…' },
-  shop_ruby: { title: '♦️ 무료 루비', msg: '♦️ 무료 루비 보급 준비 중…' },
-  daily_checkin_2x: { title: '📅 출석 2배', msg: '📅 출석 2배 보급 준비 중…' },
+  gem_refill: { title: '💎 Refill Power Gems', msg: '💎 Preparing a full Power Gem refill…' },
+  battle_revive: { title: '🔄 Revive', msg: '🔄 Preparing your revive…' },
+  double_gold: { title: '2× Gold', msg: 'Preparing 2× loot…' },
+  shop_ruby: { title: 'Free Royal Rubies', msg: 'Preparing your free Royal Rubies…' },
+  daily_checkin_2x: { title: '2× Daily Reward', msg: 'Preparing your 2× daily reward…' },
 };
 
 let adBusy = false;
@@ -76,7 +76,7 @@ function runSimulatedAd(placement: AdPlacement): Promise<AdRewardResult> {
       if (barEl) barEl.style.width = `${pct.toFixed(1)}%`;
       if (elapsed >= totalMs) {
         window.clearInterval(timer);
-        if (countEl) countEl.textContent = '✅ 보상 지급!';
+        if (countEl) countEl.textContent = '✅ Reward granted!';
         doneTimer = window.setTimeout(() => {
           cleanup();
           resolve({ rewarded: true, reason: 'completed' });

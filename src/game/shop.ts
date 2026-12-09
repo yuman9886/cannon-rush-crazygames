@@ -1,5 +1,5 @@
-// 🏪 왕실 상점 카탈로그 (에셋 0 KB 치장 · 스페셜 · 보급)
-// 이 모듈은 런타임 import 없이 독립적이어야 함 (stages.ts가 값 import → 순환 방지)
+// Royal Shop catalog (0 KB cosmetics · specials · supplies)
+// Must stay free of runtime imports (stages.ts imports values from here → avoid cycles)
 
 export type CannonSkinId = 'default' | 'gold_dragon' | 'obsidian' | 'crystal_frost';
 export type SoldierThemeId = 'default' | 'golden_guard' | 'dark_knight' | 'emerald_order';
@@ -28,22 +28,22 @@ export interface ProfileFrameDef {
 }
 
 export const CANNON_SKINS: CannonSkinDef[] = [
-  { id: 'gold_dragon', name: '🐉 황금 용포', cost: 300, tint: 0xfde047, ring: '#fde047' },
-  { id: 'obsidian', name: '🔮 흑요석 마도포', cost: 350, tint: 0xc084fc, ring: '#c084fc' },
-  { id: 'crystal_frost', name: '❄️ 수정 서리포', cost: 400, tint: 0x67e8f9, ring: '#67e8f9' },
+  { id: 'gold_dragon', name: '🐉 Golden Dragon', cost: 300, tint: 0xfde047, ring: '#fde047' },
+  { id: 'obsidian', name: '🔮 Obsidian Arcana', cost: 350, tint: 0xc084fc, ring: '#c084fc' },
+  { id: 'crystal_frost', name: '❄️ Crystal Frost', cost: 400, tint: 0x67e8f9, ring: '#67e8f9' },
 ];
 
 export const SOLDIER_THEMES: SoldierThemeDef[] = [
-  { id: 'golden_guard', name: '👑 황금 근위대', cost: 350, tint: 0xfef08a },
-  { id: 'dark_knight', name: '⚔️ 다크 나이트', cost: 400, tint: 0xa78bfa },
-  { id: 'emerald_order', name: '🌿 에메랄드 기사단', cost: 450, tint: 0x6ee7b7 },
+  { id: 'golden_guard', name: '👑 Golden Guard', cost: 350, tint: 0xfef08a },
+  { id: 'dark_knight', name: '⚔️ Dark Knights', cost: 400, tint: 0xa78bfa },
+  { id: 'emerald_order', name: '🌿 Emerald Order', cost: 450, tint: 0x6ee7b7 },
 ];
 
 export const PROFILE_FRAMES: ProfileFrameDef[] = [
-  { id: 'royal_gold', name: '👑 황금 왕관', cost: 200, title: '왕실 사령관' },
-  { id: 'abyss_purple', name: '🔮 심연의 군주', cost: 250, title: '거신 학살자' },
-  { id: 'flame_crimson', name: '🔥 불멸의 화염', cost: 300, title: '공성 정복자' },
-  { id: 'emerald_gale', name: '🔱 질풍의 기사', cost: 350, title: '질풍의 지휘관' },
+  { id: 'royal_gold', name: '👑 Golden Crown', cost: 200, title: 'Royal Commander' },
+  { id: 'abyss_purple', name: '🔮 Abyss Lord', cost: 250, title: 'Titan Slayer' },
+  { id: 'flame_crimson', name: '🔥 Eternal Flame', cost: 300, title: 'Siege Conqueror' },
+  { id: 'emerald_gale', name: '🔱 Gale Knight', cost: 350, title: 'Gale Commander' },
 ];
 
 export const CANNON_SKIN_IDS: CannonSkinId[] = ['default', ...CANNON_SKINS.map((d) => d.id)];

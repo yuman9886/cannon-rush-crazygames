@@ -1112,7 +1112,7 @@ export function drawBgMap(
     }
     bgCtx.restore();
   } else if (ti !== 6) {
-    // 영웅 스테이지(ti 6)는 전장의 안개 없음
+    // Hero stage (ti 6) has no fog of war
     const fogTint =
       ti === 0
         ? ['rgba(224,242,254,0.62)', 'rgba(186,230,253,0.22)', 'rgba(186,230,253,0)']
@@ -1567,7 +1567,7 @@ export function drawUnderlayProps(
       uCtx.textAlign = 'center';
       uCtx.strokeStyle = '#1e1108';
       uCtx.lineWidth = 3;
-      const tt = cap ? '지원 가동!' : String(Math.ceil(st.turHP));
+      const tt = cap ? 'ONLINE!' : String(Math.ceil(st.turHP));
       uCtx.strokeText(tt, 0, 23);
       uCtx.fillStyle = '#fff';
       uCtx.fillText(tt, 0, 23);
@@ -1601,7 +1601,7 @@ export function drawUnderlayProps(
       uCtx.textAlign = 'center';
       uCtx.strokeStyle = '#1e1108';
       uCtx.lineWidth = 3.5;
-      const tt = cap ? '지원 가동!' : String(Math.ceil(st.turHP));
+      const tt = cap ? 'ONLINE!' : String(Math.ceil(st.turHP));
       uCtx.strokeText(tt, 0, 26);
       uCtx.fillStyle = '#fff';
       uCtx.fillText(tt, 0, 26);
@@ -1978,9 +1978,9 @@ export function drawUnderlayProps(
     const shrines = st.heroShrines ?? [14, 16, 12];
     const maxes = st.heroShrineMax ?? [14, 16, 12];
     const cfg = [
-      { wx: 104, tag: '🛡️ 성기사', mainCol: '#3b82f6', rimCol: '#fde047', auraCol: 'rgba(59,130,246,0.42)' },
-      { wx: 210, tag: '⚡ 마법사', mainCol: '#38bdf8', rimCol: '#c084fc', auraCol: 'rgba(168,85,247,0.42)' },
-      { wx: 316, tag: '🔱 랜서', mainCol: '#34d399', rimCol: '#e2e8f0', auraCol: 'rgba(52,211,153,0.42)' },
+      { wx: 104, tag: '🛡️ Paladin', mainCol: '#3b82f6', rimCol: '#fde047', auraCol: 'rgba(59,130,246,0.42)' },
+      { wx: 210, tag: '⚡ Archmage', mainCol: '#38bdf8', rimCol: '#c084fc', auraCol: 'rgba(168,85,247,0.42)' },
+      { wx: 316, tag: '🔱 Lancer', mainCol: '#34d399', rimCol: '#e2e8f0', auraCol: 'rgba(52,211,153,0.42)' },
     ];
     for (let si = 0; si < 3; si++) {
       const c = cfg[si];
@@ -2107,7 +2107,7 @@ export function drawUnderlayProps(
       uCtx.textAlign = 'center';
       uCtx.strokeStyle = '#090d16';
       uCtx.lineWidth = 2.0;
-      const turTxt = active ? '가동중!' : `🔥 ${Math.ceil(st.turHP)}`;
+      const turTxt = active ? 'ACTIVE!' : `🔥 ${Math.ceil(st.turHP)}`;
       uCtx.strokeText(turTxt, 0, 24);
       uCtx.fillStyle = active ? '#bbf7d0' : '#fef08a';
       uCtx.fillText(turTxt, 0, 24);

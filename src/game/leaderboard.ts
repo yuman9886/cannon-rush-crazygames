@@ -9,14 +9,14 @@ const PROFILE_KEY = 'cannon_rush_player_profile_v1';
 const LOCAL_SCORE_KEY = 'cannon_rush_local_lb_score_v1';
 
 const NAME_PREFIXES = [
-  '왕실포수',
-  '철벽기사',
-  '황금대장',
-  '성채파괴자',
-  '서리사수',
-  '화염포병',
-  '심연사냥꾼',
-  '전설지휘관',
+  'Gunner',
+  'Knight',
+  'Captain',
+  'Breaker',
+  'Archer',
+  'Bomber',
+  'Hunter',
+  'Legend',
 ];
 
 export interface PlayerProfile {

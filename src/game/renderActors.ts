@@ -467,7 +467,7 @@ export function drawOverlordBoss(ctx: CanvasRenderingContext2D, bs: RedUnit, tim
   const isSummoner = bs.bossType === 'summoner';
   const barW = isBigRaid ? Math.min(176, 152 * s) : (isBehemoth ? 76 : 54) * s;
   const barH = isBigRaid ? Math.max(8, 9.5 * s) : Math.max(6, 7.2 * s);
-  // 거신·골렘(고정 위치)은 상단 HUD와 겹치지 않도록 발 밑에 배치
+  // Colossus/Golem (fixed) labels sit below their feet to avoid the top HUD
   const footTop = p.y + 8 * s;
   const titleY = isBigRaid ? footTop + 10 * s : 0;
   const by = isBigRaid
@@ -477,19 +477,19 @@ export function drawOverlordBoss(ctx: CanvasRenderingContext2D, bs: RedUnit, tim
       : Math.max(102, p.y - (isSummoner ? 74 : 62) * s);
   const title = isGolem
     ? bs.bossPhase === 'crack'
-      ? `💥 암석 균열 ${Math.max(0, bs.bossPhaseT ?? 0).toFixed(1)}s · 피해 ×1.35`
-      : '🗿 태고의 거대 골렘'
+      ? `💥 CRACK! ${Math.max(0, bs.bossPhaseT ?? 0).toFixed(1)}s · ×1.35`
+      : '🗿 Ancient Golem'
     : isColossus
       ? bs.bossPhase === 'recover'
-        ? `⚡ 약점 노출 ${Math.max(0, bs.bossPhaseT ?? 0).toFixed(1)}s · 피해 ×1.5`
-        : '👁️ 심연의 수호 거신'
+        ? `⚡ WEAK! ${Math.max(0, bs.bossPhaseT ?? 0).toFixed(1)}s · ×1.5`
+        : '👁️ Abyss Colossus'
       : isBehemoth
         ? bs.bossPhase === 'recover'
-          ? '🌋 용암 거수 (약점!)'
-          : '🌋 용암 거수'
+          ? '🌋 Lava Behemoth (WEAK!)'
+          : '🌋 Lava Behemoth'
         : isSummoner
-          ? '🔮 공허의 소환군주'
-          : '👑 심연의 패왕';
+          ? '🔮 Void Summoner'
+          : '👑 Abyss Overlord';
   const titleCol = isGolem
     ? bs.bossPhase === 'crack'
       ? '#fde047'
@@ -974,8 +974,8 @@ export function drawSiegeCastle(ctx: CanvasRenderingContext2D, st: CastleRenderS
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2.6;
     const label = guarded
-      ? `🛡️ 보스 수호(-25%) · 성채 ${formatCompactNum(Math.max(0, Math.ceil(st.castleHP)))} / ${formatCompactNum(Math.max(0, Math.ceil(st.castleMaxHP)))}`
-      : `🏰 적 성채 ${formatCompactNum(Math.max(0, Math.ceil(st.castleHP)))} / ${formatCompactNum(Math.max(0, Math.ceil(st.castleMaxHP)))}`;
+      ? `🛡️ BOSS GUARD -25% · Castle ${formatCompactNum(Math.max(0, Math.ceil(st.castleHP)))} / ${formatCompactNum(Math.max(0, Math.ceil(st.castleMaxHP)))}`
+      : `🏰 Enemy Castle ${formatCompactNum(Math.max(0, Math.ceil(st.castleHP)))} / ${formatCompactNum(Math.max(0, Math.ceil(st.castleMaxHP)))}`;
     ctx.strokeText(label, W * 0.5, barY - 3.5);
     ctx.fillStyle = guarded ? '#c084fc' : '#fef08a';
     ctx.fillText(label, W * 0.5, barY - 3.5);

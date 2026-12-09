@@ -3861,3 +3861,98 @@ button:active {
 .pc-sum-stars {
   color: #fbbf24;
 }
+
+/* ── Step 2: WebP UI icons (replace OS emoji) ── */
+.ui-ic {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  vertical-align: -3px;
+  flex: 0 0 auto;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+}
+
+.ui-ic-daily {
+  width: 18px;
+  height: 18px;
+}
+
+.ui-ic-rank,
+.lb-top-ic .ui-ic {
+  width: 20px;
+  height: 20px;
+}
+
+button .ui-ic {
+  margin-right: 1px;
+}
+
+.ruby-bar-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Battle skill orbs: full-bleed round artwork, cooldown sweep/label/number/key layered on top */
+.skill-orb {
+  overflow: visible;
+}
+
+.skill-orb .sk-ico {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 0;
+  filter: none;
+}
+
+.sk-ico-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+.skill-orb .sk-sweep {
+  z-index: 2;
+}
+
+.skill-orb .sk-lbl {
+  position: absolute;
+  left: 50%;
+  bottom: 15px;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(9, 13, 22, 0.62);
+  white-space: nowrap;
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+}
+
+.skill-orb .sk-cd {
+  z-index: 4;
+  font-size: 18px;
+}
+
+.skill-orb .sk-key {
+  z-index: 5;
+}
+
+/* Forge skill rows: 32px artwork on the left */
+.upg-sk-ic {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  margin-right: 8px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}

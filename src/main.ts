@@ -184,7 +184,7 @@ function triggerSafeAutoReload(ver: string): boolean {
   if (updateReloading || isAutoReloadBlocked(ver)) return false;
   updateReloading = true;
   save();
-  showToast('🔄 최신 패치를 적용합니다...');
+  showToast('🔄 Applying the latest update…');
   window.setTimeout(() => applyAppUpdate(ver, false), 350);
   return true;
 }
@@ -201,14 +201,14 @@ window.onerror = (msg, _src, ln) => {
   const el = document.getElementById('errToast');
   if (el) {
     el.style.display = 'block';
-    el.textContent = `[오류 L${ln ?? 0}] ${String(msg)}`;
+    el.textContent = `[Error L${ln ?? 0}] ${String(msg)}`;
   }
 };
 window.addEventListener('unhandledrejection', (e) => {
   const el = document.getElementById('errToast');
   if (el) {
     el.style.display = 'block';
-    el.textContent = `[비동기 오류] ${String(e.reason ?? 'unknown')}`;
+    el.textContent = `[Async error] ${String(e.reason ?? 'unknown')}`;
   }
 });
 
@@ -216,6 +216,24 @@ const $id = (id: string): HTMLElement | null => document.getElementById(id);
 const setText = (id: string, text: string): void => {
   const el = $id(id);
   if (el) el.textContent = text;
+};
+const setHtml = (id: string, html: string): void => {
+  const el = $id(id);
+  if (el) el.innerHTML = html;
+};
+
+// Inline UI icons (WebP) — replaces OS emoji such as 🪙 ♦️ 📅 🏆 so every platform renders the same art.
+const UI_ICON_BASE: string = import.meta.env.BASE_URL || './';
+function uiIconHtml(file: string, cls = 'ui-ic'): string {
+  return `<img class="${cls}" src="${UI_ICON_BASE}assets/ui/${file}" alt="" draggable="false" />`;
+}
+const COIN_IC = uiIconHtml('icon-coin.webp');
+const RUBY_IC = uiIconHtml('icon-ruby.webp');
+const SKILL_ICON_FILE: Record<SkillKey, string> = {
+  poison: 'icon-sk-poison.webp',
+  freeze: 'icon-sk-freeze.webp',
+  snipe: 'icon-sk-snipe.webp',
+  meteor: 'icon-sk-meteor.webp',
 };
 
 const isDevAdSim = (): boolean => isDevUrlFlag() || isDevSandbox();
@@ -231,7 +249,7 @@ applyAudioMute();
 // Beginner protection: ST 1~3 never cost a power gem on defeat / retreat.
 const BEGINNER_PROTECT_MAX_STAGE = 3;
 const isBeginnerProtected = (stage: number): boolean => stage <= BEGINNER_PROTECT_MAX_STAGE;
-const RESET_BTN_LABEL = '🔄 강화 초기화';
+const RESET_BTN_LABEL = '🔄 Reset upgrades';
 let resetArm = false;
 function disarmUpgradeReset(): void {
   resetArm = false;
@@ -367,7 +385,11 @@ function syncSkillDock(skills: HudSkillState[]): void {
     btn.classList.remove('hidden', 'sk-ice', 'sk-toxic', 'sk-fire', 'sk-snipe', 'ready', 'active', 'cooling');
     btn.classList.add(`sk-${def.theme}`);
     btn.classList.toggle('is-evo', evo);
-    setText(`skillIco${i}`, evo ? evoMeta.icon : def.icon);
+    const icoEl = $id(`skillIco${i}`);
+    if (icoEl && icoEl.dataset.sk !== st.id) {
+      icoEl.dataset.sk = st.id;
+      icoEl.innerHTML = uiIconHtml(SKILL_ICON_FILE[st.id], 'sk-ico-img');
+    }
     setText(`skillLbl${i}`, evo ? evoMeta.short : def.short);
     const deg = st.active > 0 && st.cd <= 0 ? 0 : st.cd > 0 ? Math.min(360, Math.round((st.cd / Math.max(0.1, st.maxCd)) * 360)) : 0;
     btn.style.setProperty('--cd-deg', `${deg}deg`);
@@ -425,8 +447,8 @@ function getModeIconOpts(sp: ReturnType<typeof getSpec>): IconBadgeOpts {
       file: 'icon-mode-golem.webp',
       fallback: '🗿',
       tone: 'gold',
-      title: '🗿 거대 골렘 대관문',
-      body: '50초 5공격로 총력전 · 거암 봉쇄 철거 · 균열 ×1.35',
+      title: '🗿 Ancient Golem',
+      body: '50s, 5-lane all-out war · clear boulders · cracks ×1.35',
     };
   }
   if (sp.isSiege) {
@@ -434,8 +456,8 @@ function getModeIconOpts(sp: ReturnType<typeof getSpec>): IconBadgeOpts {
       file: 'icon-mode-siege.webp',
       fallback: '🏰',
       tone: 'gold',
-      title: '🏰 공성전',
-      body: '상단 적 성채 파괴 시 승리 · 투석기/공성추 활용',
+      title: '🏰 Castle Siege',
+      body: 'Destroy the enemy castle to win · use the catapult & ram',
     };
   }
   if (sp.isRaid) {
@@ -443,8 +465,8 @@ function getModeIconOpts(sp: ReturnType<typeof getSpec>): IconBadgeOpts {
       file: 'icon-mode-raid.webp',
       fallback: '👑',
       tone: 'purple',
-      title: '👑 거신 레이드',
-      body: '제한시간 내 거신 격파 · A 3연폭탄·D 영웅성소 · 약점 ×1.5',
+      title: '👑 Colossus Raid',
+      body: 'Slay the Colossus in time · A Triple Bomb · D Hero Shrine · weak ×1.5',
     };
   }
   if (sp.isHeroStage) {
@@ -452,16 +474,16 @@ function getModeIconOpts(sp: ReturnType<typeof getSpec>): IconBadgeOpts {
       file: 'icon-mode-hero.webp',
       fallback: '🔱',
       tone: 'emerald',
-      title: '🔱 영웅단 결전',
-      body: '3성소 영웅(최대 8기) 소환 · 적 5보스 러시 격파',
+      title: '🔱 Hero Arena',
+      body: 'Summon heroes from 3 shrines (max 8) · beat the 5-boss rush',
     };
   }
   return {
     file: 'icon-swords.webp',
     fallback: '⚔️',
     tone: 'blue',
-    title: '⚔️ 일반 전선전',
-    body: '제한시간 동안 적군과 보스를 막아내고 전멸',
+    title: '⚔️ Frontline',
+    body: 'Hold off enemies and bosses until time runs out, then wipe them out',
   };
 }
 
@@ -477,8 +499,8 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
         file: 'icon-gm-cursed.webp',
         fallback: '💀',
         tone: 'danger',
-        title: '💀 저주 배너',
-        body: '공격로 봉쇄 · 정화 시 4.5초 x2 반전 (방치 시 이동)',
+        title: '💀 Cursed Banner',
+        body: 'Blocks a lane · purify it for a 4.5s x2 (moves if ignored)',
       }),
     );
   } else if (gm.movingBanner) {
@@ -487,8 +509,8 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
         file: 'icon-gm-moving.webp',
         fallback: '⚠️',
         tone: 'danger',
-        title: `⚠️ 이동 -${sp.minusBannerDmg} 배너`,
-        body: `입구 왕복 장애물 · 통과 아군 병력 -${sp.minusBannerDmg} (피해서 사격)`,
+        title: `⚠️ Hazard Banner -${sp.minusBannerDmg}`,
+        body: `Patrols the entrance · troops passing lose ${sp.minusBannerDmg} (aim around it)`,
       }),
     );
   }
@@ -498,8 +520,8 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
         file: 'icon-gm-goblin.webp',
         fallback: '💰',
         tone: 'gold',
-        title: '💰 황금 고블린',
-        body: '처치 시 영웅 즉시 출격 + 7초 황금 피버',
+        title: '💰 Gold Goblin',
+        body: 'Kill it to deploy a hero + 7s Gold Fever',
       }),
     );
   }
@@ -509,8 +531,8 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
         file: 'icon-gm-wind.webp',
         fallback: '🌪️',
         tone: 'blue',
-        title: '🌪️ 바람 지대',
-        body: '파랑(+2·HP+35%(최소+2)·가속) / 빨강(÷2·HP÷2·감속)',
+        title: '🌪️ Wind Zone',
+        body: 'Blue (+2 · HP +35% (min +2) · haste) / Red (÷2 · HP ÷2 · slow)',
       }),
     );
   }
@@ -535,9 +557,9 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
         file: 'icon-mode-raid.webp',
         fallback: '⚔️',
         tone: 'danger',
-        sub: '쌍보스',
-        title: '⚔️ 쌍보스 강림',
-        body: `${FINAL_BOSS_NAME[b1]} + ${FINAL_BOSS_NAME[b2]} 동시 협공`,
+        sub: 'Twin',
+        title: '⚔️ Twin Bosses',
+        body: `${FINAL_BOSS_NAME[b1]} + ${FINAL_BOSS_NAME[b2]} attack together`,
       }),
     );
   }
@@ -546,9 +568,9 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
       renderIconBadge({
         fallback: '✨',
         tone: 'gold',
-        sub: '4장',
-        title: '✨ 카드 시너지',
-        body: '전술 카드 4장 선택 · 짝 맞추면 초월 진화',
+        sub: '4 cards',
+        title: '✨ Card Synergy',
+        body: 'Pick 4 tactic cards · match pairs to evolve them',
       }),
     );
   } else if (stage >= 10) {
@@ -556,9 +578,9 @@ function buildStageIconBadges(stage: number, sp: ReturnType<typeof getSpec>, inc
       renderIconBadge({
         fallback: '🃏',
         tone: 'gold',
-        sub: '3장',
-        title: '🃏 전술 카드',
-        body: '전투 중 전술 카드 3장 선택',
+        sub: '3 cards',
+        title: '🃏 Tactic Cards',
+        body: 'Pick 3 tactic cards during battle',
       }),
     );
   }
@@ -646,7 +668,7 @@ async function refreshGlobalInfiniteGems(force = false, notifyChange = false): P
     syncGemUI();
     syncDevUI();
     if (notifyChange) {
-      showToast(remote ? '♾️ 전체 이용자 파워젬 무한 이벤트가 시작되었습니다!' : '💎 파워젬 무한 이벤트가 종료되었습니다.');
+      showToast(remote ? '♾️ Infinite Power Gems event has started!' : '💎 The infinite Power Gems event has ended.');
     }
   } else {
     syncDevUI();
@@ -663,11 +685,11 @@ function renderGemModal(st: PowerGemSyncResult): void {
       }
       slotsInf.innerHTML = h.join('');
     }
-    setText('gemModalTimer', '🎉 이벤트 진행 중! 전체 이용자 파워젬 무한 (무소모)');
+    setText('gemModalTimer', '🎉 Event live! Infinite Power Gems for everyone');
     const adInf = $id('btnAdRefillGem') as HTMLButtonElement | null;
     if (adInf) {
       const lbl = adInf.firstElementChild as HTMLElement | null;
-      if (lbl) lbl.textContent = '♾️ 현재 파워젬 무한 이벤트 중';
+      if (lbl) lbl.textContent = '♾️ Infinite Power Gems event active';
       adInf.className = 'b-off gem-ad-btn';
       adInf.disabled = true;
     }
@@ -696,8 +718,8 @@ function renderGemModal(st: PowerGemSyncResult): void {
   setText(
     'gemModalTimer',
     st.gems >= MAX_POWER_GEMS
-      ? `✅ 파워젬 가득 참 (${MAX_POWER_GEMS}/${MAX_POWER_GEMS})`
-      : `⏱️ 다음 충전 ${formatGemTimer(st.nextMs)} · 전체 충전 ${formatGemTimer(st.fullMs)}`,
+      ? `✅ Power Gems full (${MAX_POWER_GEMS}/${MAX_POWER_GEMS})`
+      : `⏱️ Next gem ${formatGemTimer(st.nextMs)} · Full ${formatGemTimer(st.fullMs)}`,
   );
   const adBtn = $id('btnAdRefillGem') as HTMLButtonElement | null;
   const soonTag = $id('gemAdSoonTag');
@@ -706,8 +728,8 @@ function renderGemModal(st: PowerGemSyncResult): void {
     const labelSpan = adBtn.firstElementChild as HTMLElement | null;
     if (labelSpan) {
       labelSpan.textContent = isFull
-        ? '✅ 이미 가득 찼습니다'
-        : `📺 광고 보고 풀충전 (${MAX_POWER_GEMS}/${MAX_POWER_GEMS})`;
+        ? '✅ Already full'
+        : `📺 Watch ad to refill (${MAX_POWER_GEMS}/${MAX_POWER_GEMS})`;
     }
     adBtn.className = isFull ? 'b-off gem-ad-btn' : 'b-emerald gem-ad-btn';
     adBtn.disabled = isFull;
@@ -722,7 +744,7 @@ function syncGemUI(notifyGain = false): void {
   const st = syncPowerGems(S);
   if (st.changed) save();
   if (notifyGain && st.gained > 0) {
-    showToast(`💎 파워젬 +${st.gained} 충전되었습니다! (${st.gems}/${MAX_POWER_GEMS})`);
+    showToast(`💎 +${st.gained} Power Gem recharged! (${st.gems}/${MAX_POWER_GEMS})`);
   }
 
   const barEl = $id('gemBar');
@@ -739,24 +761,24 @@ function syncGemUI(notifyGain = false): void {
     }
   }
   if (globalInfiniteGems) {
-    setText('gemBarTimer', '♾️ 무한');
+    setText('gemBarTimer', '♾️ ∞');
     setText('gemBarPlus', 'EVENT');
     barEl?.classList.remove('is-empty');
     barEl?.classList.add('is-infinite');
   } else {
     barEl?.classList.remove('is-infinite');
     setText('gemBarTimer', st.gems >= MAX_POWER_GEMS ? 'MAX' : formatGemTimer(st.nextMs));
-    setText('gemBarPlus', st.gems <= 0 ? '충전' : '+');
+    setText('gemBarPlus', st.gems <= 0 ? 'Refill' : '+');
     barEl?.classList.toggle('is-empty', st.gems <= 0);
   }
 
   const startBtn = $id('btnStartGame');
   if (startBtn) {
     if (!globalInfiniteGems && st.gems <= 0) {
-      startBtn.textContent = `💎 파워젬 부족 (${formatGemTimer(st.nextMs)}) · 충전`;
+      startBtn.textContent = `💎 No Power Gems (${formatGemTimer(st.nextMs)}) · Refill`;
       startBtn.className = 'b-red';
     } else {
-      startBtn.textContent = '⚔️ 전투 시작';
+      startBtn.textContent = '⚔️ BATTLE!';
       startBtn.className = 'b-gold';
     }
   }
@@ -766,16 +788,16 @@ function syncGemUI(notifyGain = false): void {
     const resMain = $id('btnResMain');
     if (resMain) {
       if (!globalInfiniteGems && st.gems <= 0) {
-        resMain.textContent = `💎 파워젬 충전 (${formatGemTimer(st.nextMs)})`;
+        resMain.textContent = `💎 Refill Power Gems (${formatGemTimer(st.nextMs)})`;
         resMain.className = 'b-red';
       } else {
-        resMain.textContent = '⚔️ 다시 도전';
+        resMain.textContent = '⚔️ RETRY';
         resMain.className = 'b-gold';
       }
     }
     const badge = $id('resGemBadge');
-    if (badge && badge.classList.contains('is-loss') && st.gems >= 1 && (st.gained > 0 || badge.textContent?.includes('남은 0/'))) {
-      badge.textContent = `💎 파워젬 회복됨 (현재 ${st.gems}/${MAX_POWER_GEMS})`;
+    if (badge && badge.classList.contains('is-loss') && st.gems >= 1 && (st.gained > 0 || badge.textContent?.includes(' 0/'))) {
+      badge.textContent = `💎 Power Gem recovered (${st.gems}/${MAX_POWER_GEMS})`;
       badge.className = 'res-gem-badge is-safe';
     }
   }
@@ -838,7 +860,7 @@ function syncUI(): void {
   const hpLvNow = getSoldierHp(S.soldierHpLv);
   setText(
     'statMulti',
-    hpLvNow > 1 ? `추가 +${totalExtraPct}%·HP${hpLvNow}` : `추가 +${totalExtraPct}%`,
+    hpLvNow > 1 ? `+${totalExtraPct}% · HP${hpLvNow}` : `+${totalExtraPct}%`,
   );
   setText('statRope', (getRopeDmg(S.upg.rope) * canSt.propMult).toFixed(2));
   setText('statGold', `${Math.round(getGoldMult(S.upg.gold) * getMasteryMult(S, 'gold') * 100)}%`);
@@ -850,7 +872,7 @@ function syncUI(): void {
     const lvEl = $id(`lv_${k}`);
     const btn = $id(`buy_${k}`);
     if (k === 'multi') {
-      setText('title_multi', '👥 추가 발사');
+      setText('title_multi', '👥 Multi-shot');
     }
     const cost = upgCost(S, k);
     if (lvEl) {
@@ -860,21 +882,21 @@ function syncUI(): void {
     const step = getUpgStepAt(k, lv);
     let descMsg: string;
     if (isMax) {
-      descMsg = '최대 레벨 도달';
+      descMsg = 'Max level reached';
     } else if (k === 'march') {
-      descMsg = `아군 보병 이속 +${(step * 100).toFixed(1)}% (점감 · 최대 Lv.${maxLv})`;
+      descMsg = `Troop speed +${(step * 100).toFixed(1)}% (diminishing · max Lv.${maxLv})`;
     } else if (k === 'multi') {
       const curPct = Math.round(getMultiChance(lv) * 100);
       const stepPct = Math.round(getMultiStepAt(lv) * 100);
-      descMsg = `추가 발사 확률 +${stepPct}% (현재 ${curPct}% · 100%↑ 2명 확정 · 최대 Lv.${maxLv})`;
+      descMsg = `Multi-shot chance +${stepPct}% (now ${curPct}% · 100%+ = guaranteed 2 · max Lv.${maxLv})`;
     } else if (k === 'rope') {
-      descMsg = `밧줄·화포·성소·폭탄 타격력 +${(step * 100).toFixed(1)}%`;
+      descMsg = `Damage to ropes, turrets, shrines & bombs +${(step * 100).toFixed(1)}%`;
     } else {
-      descMsg = `적 처치 코인 획득량 +${(step * 100).toFixed(1)}%`;
+      descMsg = `Gold from kills +${(step * 100).toFixed(1)}%`;
     }
     setText(`desc_${k}`, descMsg);
     if (btn) {
-      btn.textContent = isMax ? 'MAX' : `🪙 ${formatGold(cost)}`;
+      btn.innerHTML = isMax ? 'MAX' : `${COIN_IC} ${formatGold(cost)}`;
       btn.className = !isMax && S.gold >= cost ? 'b-gold' : 'b-off';
     }
   });
@@ -890,12 +912,12 @@ function syncUI(): void {
   setText(
     'desc_soldierHp',
     hpMax
-      ? `기본 병사 체력 최대 (HP ${hpLvNow} · 중장갑병 HP ${hpLvNow * 2})`
-      : `기본 병사 체력 +1 (현재 HP ${hpLvNow} · 중장갑병 HP ${hpLvNow * 2})`,
+      ? `Base troop HP maxed (HP ${hpLvNow} · heavy troops HP ${hpLvNow * 2})`
+      : `Base troop HP +1 (now HP ${hpLvNow} · heavy troops HP ${hpLvNow * 2})`,
   );
   const hpBtn = $id('buy_soldierHp');
   if (hpBtn) {
-    hpBtn.textContent = hpMax ? 'MAX' : `🪙 ${formatGold(hpCost)}`;
+    hpBtn.innerHTML = hpMax ? 'MAX' : `${COIN_IC} ${formatGold(hpCost)}`;
     hpBtn.className = !hpMax && S.gold >= hpCost ? 'b-gold' : 'b-off';
   }
 
@@ -913,11 +935,11 @@ function syncUI(): void {
     }
     setText(
       'desc_chargeCrit',
-      `첫 적중 치명타 ${Math.round(getChargeCritChance(ccLv) * 100)}%(×1.8) · 영웅 이속·공속 +${(getHeroAwakenBoost(ccLv) * 100).toFixed(1)}%`,
+      `First-hit crit ${Math.round(getChargeCritChance(ccLv) * 100)}% (×1.8) · hero move/attack speed +${(getHeroAwakenBoost(ccLv) * 100).toFixed(1)}%`,
     );
     const ccBtn = $id('buy_chargeCrit');
     if (ccBtn) {
-      ccBtn.textContent = ccMax ? 'MAX' : `🪙 ${formatGold(ccCost)}`;
+      ccBtn.innerHTML = ccMax ? 'MAX' : `${COIN_IC} ${formatGold(ccCost)}`;
       ccBtn.className = !ccMax && S.gold >= ccCost ? 'b-gold' : 'b-off';
     }
   }
@@ -935,11 +957,11 @@ function syncUI(): void {
     }
     setText(
       'desc_eliteGuard',
-      `포격 시 ${Math.round(getEliteGuardChance(egLv) * 100)}% 확률로 체력 2배·이속+15% 정예 출격`,
+      `${Math.round(getEliteGuardChance(egLv) * 100)}% chance per shot to deploy a 2× HP, +15% speed elite`,
     );
     const egBtn = $id('buy_eliteGuard');
     if (egBtn) {
-      egBtn.textContent = egMax ? 'MAX' : `🪙 ${formatGold(egCost)}`;
+      egBtn.innerHTML = egMax ? 'MAX' : `${COIN_IC} ${formatGold(egCost)}`;
       egBtn.className = !egMax && S.gold >= egCost ? 'b-gold' : 'b-off';
     }
   }
@@ -962,8 +984,8 @@ function syncUI(): void {
       setText(`lv_m_${k}`, isMax ? 'Lv.999 MAX' : `Lv.${lv}`);
       const bonusPct = (getMasteryBonus(k, lv) * 100).toFixed(1);
       const nextPct = (getMasteryNextStep(k, lv) * 100).toFixed(1);
-      const label = k === 'atk' ? '전체 화력' : k === 'hp' ? '병사·영웅 생존력' : '전체 골드 획득';
-      setText(`desc_m_${k}`, `${label} +${bonusPct}% (다음 +${nextPct}%)`);
+      const label = k === 'atk' ? 'All damage' : k === 'hp' ? 'Troop & hero toughness' : 'All Gold earned';
+      setText(`desc_m_${k}`, `${label} +${bonusPct}% (next +${nextPct}%)`);
       const bulk = masteryBulkCost(lv, masteryBuyMult);
       const btn = $id(`buy_m_${k}`);
       if (btn) {
@@ -972,7 +994,7 @@ function syncUI(): void {
           btn.className = 'b-off';
         } else {
           btn.textContent =
-            bulk.steps > 1 ? `+${bulk.steps} 🪙 ${formatGold(bulk.cost)}` : `🪙 ${formatGold(bulk.cost)}`;
+            bulk.steps > 1 ? `+${bulk.steps} ${COIN_IC} ${formatGold(bulk.cost)}` : `${COIN_IC} ${formatGold(bulk.cost)}`;
           btn.className = S.gold >= bulk.cost ? 'b-gold' : 'b-off';
         }
         btn.style.minWidth = '86px';
@@ -1016,25 +1038,25 @@ function syncUI(): void {
     }
     if (stEl) {
       if (equipped) {
-        stEl.textContent = '장착중';
+        stEl.textContent = 'Equipped';
         stEl.style.color = '#fde047';
       } else if (owned) {
-        stEl.textContent = '보유중';
+        stEl.textContent = 'Owned';
         stEl.style.color = '#86efac';
       } else {
-        stEl.textContent = '미보유';
+        stEl.textContent = 'Locked';
         stEl.style.color = '#93c5fd';
       }
     }
     if (btn) {
       if (!owned) {
-        btn.textContent = `🪙 ${formatGold(cn.cost)}`;
+        btn.innerHTML = `${COIN_IC} ${formatGold(cn.cost)}`;
         btn.className = S.gold >= cn.cost ? 'b-gold' : 'b-off';
       } else if (equipped) {
-        btn.textContent = '장착중';
+        btn.textContent = 'Equipped';
         btn.className = 'b-blue';
       } else {
-        btn.textContent = '장착하기';
+        btn.textContent = 'Equip';
         btn.className = 'b-wood';
       }
     }
@@ -1042,7 +1064,7 @@ function syncUI(): void {
       if (owned) {
         const cCost = cannonUpgCost(S, cn.id);
         upgBtn.classList.remove('hidden');
-        upgBtn.textContent = isMax ? 'MAX' : `강화 🪙 ${formatGold(cCost)}`;
+        upgBtn.innerHTML = isMax ? 'MAX' : `Upgrade ${COIN_IC} ${formatGold(cCost)}`;
         upgBtn.className = !isMax && S.gold >= cCost ? 'b-gold' : 'b-off';
       } else {
         upgBtn.classList.add('hidden');
@@ -1073,28 +1095,28 @@ function syncUI(): void {
     }
     if (stEl) {
       if (equipped) {
-        stEl.textContent = '장착중';
+        stEl.textContent = 'Equipped';
         stEl.style.color = '#fde047';
       } else if (owned) {
-        stEl.textContent = '보유중';
+        stEl.textContent = 'Owned';
         stEl.style.color = '#86efac';
       } else {
-        stEl.textContent = '미보유';
+        stEl.textContent = 'Locked';
         stEl.style.color = '#93c5fd';
       }
     }
     if (btn) {
       if (!owned && hr.rubyCost) {
-        btn.textContent = `♦️ ${formatCompactNum(hr.rubyCost)}`;
+        btn.innerHTML = `${RUBY_IC} ${formatCompactNum(hr.rubyCost)}`;
         btn.className = S.rubies >= hr.rubyCost ? 'b-red' : 'b-off';
       } else if (!owned) {
-        btn.textContent = `🪙 ${formatGold(hr.cost)}`;
+        btn.innerHTML = `${COIN_IC} ${formatGold(hr.cost)}`;
         btn.className = S.gold >= hr.cost ? 'b-gold' : 'b-off';
       } else if (equipped) {
-        btn.textContent = '장착중';
+        btn.textContent = 'Equipped';
         btn.className = 'b-blue';
       } else {
-        btn.textContent = '장착하기';
+        btn.textContent = 'Equip';
         btn.className = 'b-wood';
       }
     }
@@ -1102,7 +1124,7 @@ function syncUI(): void {
       if (owned) {
         const hCost = heroUpgCost(S, hr.id);
         upgBtn.classList.remove('hidden');
-        upgBtn.textContent = isMax ? 'MAX' : `강화 🪙 ${formatGold(hCost)}`;
+        upgBtn.innerHTML = isMax ? 'MAX' : `Upgrade ${COIN_IC} ${formatGold(hCost)}`;
         upgBtn.className = !isMax && S.gold >= hCost ? 'b-gold' : 'b-off';
       } else {
         upgBtn.classList.add('hidden');
@@ -1120,7 +1142,7 @@ function syncUI(): void {
       const sh = evo ? SKILL_EVO_META[eqId].short : SKILL_MAP[eqId].short;
       setText(`skillSlot${i}`, `${i + 1}: ${ico} ${sh}`);
     } else {
-      setText(`skillSlot${i}`, `${i + 1}: 비어있음`);
+      setText(`skillSlot${i}`, `${i + 1}: Empty`);
     }
   }
   for (const sk of SKILLS) {
@@ -1137,7 +1159,7 @@ function syncUI(): void {
     const btn = $id(`btnSkill_${sk.id}`);
     const upgBtn = $id(`upgSkill_${sk.id}`);
     if (lvEl) {
-      lvEl.textContent = evo ? '✨ 진화' : isMax ? `Lv.${lv} MAX` : `Lv.${lv}/${SKILL_MAX_LV}`;
+      lvEl.textContent = evo ? '✨ Evolved' : isMax ? `Lv.${lv} MAX` : `Lv.${lv}/${SKILL_MAX_LV}`;
       lvEl.style.color = evo || isMax ? '#fde047' : '#93c5fd';
       lvEl.classList.toggle('hidden', !owned);
     }
@@ -1148,7 +1170,7 @@ function syncUI(): void {
       if (owned && (isMax || evo)) {
         evoDescEl.textContent = evo
           ? `✨ ${evoMeta.name} · ${evoMeta.desc}`
-          : `✨ Lv.10 진화: ${evoMeta.name} — ${evoMeta.desc}`;
+          : `✨ Lv.10 Evolution: ${evoMeta.name} — ${evoMeta.desc}`;
         evoDescEl.classList.remove('hidden');
       } else {
         evoDescEl.classList.add('hidden');
@@ -1156,25 +1178,25 @@ function syncUI(): void {
     }
     if (stEl) {
       if (eqIdx !== -1) {
-        stEl.textContent = `슬롯 ${eqIdx + 1} 장착중`;
+        stEl.textContent = `Slot ${eqIdx + 1} equipped`;
         stEl.style.color = '#fde047';
       } else if (owned) {
-        stEl.textContent = '보유중';
+        stEl.textContent = 'Owned';
         stEl.style.color = '#86efac';
       } else {
-        stEl.textContent = '미보유';
+        stEl.textContent = 'Locked';
         stEl.style.color = '#93c5fd';
       }
     }
     if (btn) {
       if (!owned) {
-        btn.textContent = `🪙 ${formatGold(sk.cost)}`;
+        btn.innerHTML = `${COIN_IC} ${formatGold(sk.cost)}`;
         btn.className = S.gold >= sk.cost ? 'b-gold' : 'b-off';
       } else if (eqIdx !== -1) {
-        btn.textContent = '장착 해제';
+        btn.textContent = 'Unequip';
         btn.className = 'b-blue';
       } else {
-        btn.textContent = S.equippedSkills.length >= 2 ? '슬롯 교체' : '장착하기';
+        btn.textContent = S.equippedSkills.length >= 2 ? 'Swap slot' : 'Equip';
         btn.className = 'b-wood';
       }
     }
@@ -1182,15 +1204,15 @@ function syncUI(): void {
       if (!owned) {
         upgBtn.className = 'b-off hidden';
       } else if (evo) {
-        upgBtn.textContent = '진화 완료';
+        upgBtn.textContent = 'Evolved';
         upgBtn.className = 'b-off';
       } else if (isMax) {
         const eCost = SKILL_EVO_COST[sk.id];
-        upgBtn.textContent = `✨ 진화 🪙 ${formatGold(eCost)}`;
+        upgBtn.innerHTML = `✨ Evolve ${COIN_IC} ${formatGold(eCost)}`;
         upgBtn.className = S.gold >= eCost ? 'b-evo' : 'b-off';
       } else {
         const uCost = skillUpgCost(S, sk.id);
-        upgBtn.textContent = `강화 🪙 ${formatGold(uCost)}`;
+        upgBtn.innerHTML = `Upgrade ${COIN_IC} ${formatGold(uCost)}`;
         upgBtn.className = S.gold >= uCost ? 'b-gold' : 'b-off';
       }
     }
@@ -1290,7 +1312,7 @@ function showCardModal(cards: TacticalCardDef[], synergyHints?: Partial<Record<C
     }
     const syn = synergyHints?.[c.id];
     btn.className = syn ? `tcard tc-${c.tone} tcard-syn` : `tcard tc-${c.tone}`;
-    const synBadge = syn ? `<div class="tcard-syn-badge">✨ 시너지 진화 → ${syn.icon} ${syn.name}</div>` : '';
+    const synBadge = syn ? `<div class="tcard-syn-badge">✨ Synergy → ${syn.icon} ${syn.name}</div>` : '';
     btn.innerHTML = `<span class="tcard-ico">${c.icon}</span><div class="tcard-body"><div class="tcard-head"><span>${c.name}</span><span class="tcard-tag">${c.tag}</span></div><div class="tcard-desc">${c.desc}</div>${synBadge}</div>`;
   }
   $id('game-root')?.classList.add('locked');
@@ -1316,7 +1338,7 @@ function showBriefModal(info: BriefingInfo): void {
   }
   const sp = getSpec(info.stage, info.hard, S.upg.gold);
   const th = getThemeCopy(sp);
-  const modeTag = info.hard ? '🔥 하드코어' : '표준';
+  const modeTag = info.hard ? '🔥 Hardcore' : 'Normal';
   setText('briefTitle', `STAGE ${info.stage} (${modeTag}) · ${th.name}`);
   const modeOpts = getModeIconOpts(sp);
   const modeIcEl = $id('briefModeIcon');
@@ -1326,26 +1348,26 @@ function showBriefModal(info: BriefingInfo): void {
   setText(
     'briefGoal',
     info.isGolemStage
-      ? `${info.duration}초 내 태고의 거대 골렘(HP ${formatCompactNum(info.golemBossHp ?? sp.golemBossHp)}) 격파!`
+      ? `Defeat the Ancient Golem (HP ${formatCompactNum(info.golemBossHp ?? sp.golemBossHp)}) within ${info.duration}s!`
       : info.isHeroStage
-        ? `3성소 영웅단으로 ${info.duration}초간 방벽 사수 · 5보스 격파!`
+        ? `Hold the wall for ${info.duration}s with your 3-shrine heroes · beat 5 bosses!`
         : info.isRaid
-          ? `${info.duration}초 내 수호 거신(HP ${formatCompactNum(info.raidBossHp ?? sp.raidBossHp)}) 격파!`
+          ? `Slay the Abyss Colossus (HP ${formatCompactNum(info.raidBossHp ?? sp.raidBossHp)}) within ${info.duration}s!`
           : info.isSiege
-            ? `상단 적 성채(HP ${formatCompactNum(info.castleMaxHp)}) 파괴 시 승리!`
-            : `${info.duration}초 웨이브 격퇴 및 잔여 적군 전멸!`,
+            ? `Destroy the enemy castle (HP ${formatCompactNum(info.castleMaxHp)}) to win!`
+            : `Survive ${info.duration}s of waves, then wipe out the rest!`,
   );
   setText(
     'briefStar',
     info.hard
       ? info.isGolemStage
-        ? '★★ 클리어 · ★★★ 8초↑ 여유/무실점 (보상 2배)'
+        ? '★★ Clear · ★★★ 8s+ left / no leaks (2× rewards)'
         : info.isHeroStage
-          ? '★★ 클리어 · ★★★ 방벽 전방 무실점 (보상 2배)'
+          ? '★★ Clear · ★★★ no wall leaks (2× rewards)'
           : info.isRaid
-            ? '★★ 클리어 · ★★★ 8초↑ 여유/무실점 (보상 2배)'
-            : '★★ 클리어 · ★★★ 병목 무실점 (보상 2배)'
-      : '★ 표준 클리어 · 하드코어 ★★~★★★',
+            ? '★★ Clear · ★★★ 8s+ left / no leaks (2× rewards)'
+            : '★★ Clear · ★★★ no choke leaks (2× rewards)'
+      : '★ Normal clear · Hardcore ★★~★★★',
   );
   const iconHtml = buildStageIconBadges(info.stage, sp, false);
   const iconRowEl = $id('briefIconRow');
@@ -1354,7 +1376,7 @@ function showBriefModal(info: BriefingInfo): void {
   const showSt10 = info.hasCards && info.stage === 10;
   const showSt30 = Boolean(info.hasSynergy) && info.stage === 30;
   if (cardBadgeEl) {
-    cardBadgeEl.textContent = showSt30 ? '🔥 NEW! 30스테이지 해금 · 시너지 진화' : '🎉 NEW! 10스테이지 해금';
+    cardBadgeEl.textContent = showSt30 ? '🔥 NEW! Stage 30 · Synergy evolutions' : '🎉 NEW! Stage 10 unlocked';
     cardBadgeEl.classList.toggle('hidden', !(showSt10 || showSt30));
   }
   if (iconRowEl) {
@@ -1363,7 +1385,7 @@ function showBriefModal(info: BriefingInfo): void {
   if (iconWrapEl) {
     iconWrapEl.classList.remove('hidden');
   }
-  setText('btnBriefGo', info.hasCards ? '🃏 카드 선택 후 출격' : '⚔️ 전투 출격');
+  setText('btnBriefGo', info.hasCards ? '🃏 PICK A CARD & DEPLOY' : '⚔️ DEPLOY!');
   $id('game-root')?.classList.add('locked');
   $id('briefModal')?.classList.remove('hidden');
 }
@@ -1380,14 +1402,14 @@ function syncDoubleGoldBtn(): void {
     btn.classList.remove('hidden');
     btn.className = 'b-off';
     btn.disabled = true;
-    btn.textContent = '✅ 2배 보상 수령 완료!';
+    btn.textContent = '✅ 2× Gold claimed!';
     return;
   }
   const canShow = lastWin && lastWinGoldTotal > 0 && S.dailyDoubleGoldCnt < DAILY_DOUBLE_GOLD_MAX;
   btn.className = canShow ? 'b-gold' : 'b-gold hidden';
   btn.disabled = !canShow;
   if (canShow) {
-    btn.textContent = `📺 광고 보고 +${formatGold(lastWinGoldTotal)}🪙 더 받기 (오늘 ${DAILY_DOUBLE_GOLD_MAX - S.dailyDoubleGoldCnt}/${DAILY_DOUBLE_GOLD_MAX})`;
+    btn.innerHTML = `📺 Watch ad: +${formatGold(lastWinGoldTotal)} ${COIN_IC} (${DAILY_DOUBLE_GOLD_MAX - S.dailyDoubleGoldCnt}/${DAILY_DOUBLE_GOLD_MAX} today)`;
   }
 }
 
@@ -1404,7 +1426,7 @@ function stopReviveTimer(): void {
 }
 
 function renderReviveCountdown(): void {
-  setText('reviveCount', `${Math.max(0, Math.ceil(reviveRemainMs / 1000))}초`);
+  setText('reviveCount', `${Math.max(0, Math.ceil(reviveRemainMs / 1000))}s`);
   const bar = $id('reviveBar');
   if (bar) bar.style.width = `${Math.max(0, Math.min(100, (reviveRemainMs / REVIVE_WINDOW_MS) * 100)).toFixed(1)}%`;
 }
@@ -1427,10 +1449,10 @@ function showReviveOffer(info: ReviveOfferInfo): void {
   setText(
     'reviveMsg',
     info.reason === 'timeout'
-      ? '⏰ 제한시간 초과! 부활 시 제한시간 +15초 연장 · 영웅 지원 · 스킬 쿨 초기화'
-      : '🏰 방어선 돌파! 부활 시 전방 적군 일소 · 3.5초 빙결 · 영웅 지원 · 스킬 쿨 초기화',
+      ? '⏰ Time up! Revive for +15s · hero backup · skill CDs reset'
+      : '🏰 The line broke! Revive to clear the front · 3.5s freeze · hero backup · skill CDs reset',
   );
-  setText('reviveTitle', info.reason === 'timeout' ? '⏰ 시간 초과 — 부활하시겠습니까?' : '💥 방어선 붕괴 — 부활하시겠습니까?');
+  setText('reviveTitle', info.reason === 'timeout' ? '⏰ Time up — revive?' : '💥 The line has fallen — revive?');
   reviveRemainMs = REVIVE_WINDOW_MS;
   reviveAdBusy = false;
   renderReviveCountdown();
@@ -1497,7 +1519,7 @@ function handleFinish(res: BattleResult): void {
   S.gold += res.unpaidGold + cBonus;
   save();
   if (res.win && prevUnlocked < 26 && S.unlocked >= 26) {
-    showToast('👑 STAGE 25 대관문 돌파! 강화소 [👑 왕실 패권] 무한 성장 해금!');
+    showToast('👑 Gate 25 conquered! [👑 Royal Dominion] endless upgrades unlocked in the Forge!');
   }
   void submitScore(S.unlocked, totalStars(S), 0);
   syncUI();
@@ -1508,17 +1530,17 @@ function handleFinish(res: BattleResult): void {
     'resSign',
     res.win
       ? res.isGolemStage
-        ? '🗿 태고의 대관문 돌파!'
+        ? '🗿 GOLEM DEFEATED!'
         : res.isHeroStage
-          ? '🔱 영웅단 결전 승리!'
+          ? '🔱 ARENA VICTORY!'
           : res.isRaid
-            ? '👁️ 심연의 거신 토벌!'
+            ? '👁️ COLOSSUS SLAIN!'
             : res.isSiege
-              ? '🏰 적 성채 함락!'
-              : '🏆 전투 승리!'
+              ? '🏰 CASTLE TAKEN!'
+              : '🏆 VICTORY!'
       : res.raidTimeout
-        ? '⏰ 제한시간 초과'
-        : '💀 방어선 돌파됨',
+        ? '⏰ TIME UP!'
+        : '💀 DEFEAT',
   );
   if (resStarsEl) {
     resStarsEl.textContent = res.win ? renderStarsText(res.stars) : '☆☆☆';
@@ -1527,63 +1549,63 @@ function handleFinish(res: BattleResult): void {
   const starMsg =
     res.stars === 3
       ? res.isGolemStage
-        ? '하드코어 8초↑ 여유/무실점 돌파! (★★★)'
+        ? 'Hardcore with 8s+ left / no leaks! (★★★)'
         : res.isHeroStage
-          ? '하드코어 방벽 전방 무실점! (★★★)'
+          ? 'Hardcore with no wall leaks! (★★★)'
           : res.isRaid
-            ? '하드코어 속전속결/무실점 토벌! (★★★)'
-            : '하드코어 병목 무실점 완벽 방어! (★★★)'
+            ? 'Hardcore speed kill / no leaks! (★★★)'
+            : 'Hardcore flawless choke defense! (★★★)'
       : res.stars === 2
-        ? '하드코어 전선 돌파! (★★☆)'
-        : '표준 클리어 · 하드코어로 ★★~★★★ 도전! (★☆☆)';
+        ? 'Hardcore cleared! (★★☆)'
+        : 'Normal clear · try Hardcore for ★★~★★★! (★☆☆)';
   setText(
     'resSub',
     res.win
       ? res.isGolemStage
-        ? `태고의 거대 골렘을 격파하고 대관문을 돌파했습니다! · ${starMsg}`
+        ? `The Ancient Golem has fallen! · ${starMsg}`
         : res.isHeroStage
-          ? `왕실 영웅단이 방벽을 완벽히 지켜냈습니다! · ${starMsg}`
+          ? `Your heroes held the wall! · ${starMsg}`
           : res.isRaid
-            ? `심연의 수호 거신을 완벽히 토벌했습니다! · ${starMsg}`
+            ? `The Abyss Colossus has been slain! · ${starMsg}`
             : res.isSiege
-              ? `적의 성채를 완벽히 무너뜨렸습니다! · ${starMsg}`
-              : `STAGE ${S.stage} 클리어 · ${starMsg}`
+              ? `The enemy castle has crumbled! · ${starMsg}`
+              : `STAGE ${S.stage} cleared · ${starMsg}`
       : res.raidTimeout
         ? res.isGolemStage
-          ? '돌무더기를 빠르게 철거하고 균열(×1.35) 타이밍에 화력을 집중하세요!'
-          : '거신의 약점 노출(×1.5) 타이밍에 화력을 집중해 재도전하세요!'
+          ? 'Clear the rubble fast and focus fire during cracks (×1.35)!'
+          : 'Focus fire when the Colossus is weak (×1.5) and try again!'
         : res.isHeroStage
-          ? '하단 3성소로 영웅단을 빠르게 소환해 방벽을 사수하세요!'
-          : '열린 공격로 방어와 배수/기물 공략을 조합해 재도전하세요!',
+          ? 'Summon heroes from the 3 shrines quickly to hold the wall!'
+          : 'Guard the open lanes, use multipliers and props, and try again!',
   );
   const resGemBadge = $id('resGemBadge');
   if (resGemBadge) {
     if (globalInfiniteGems) {
-      resGemBadge.textContent = '♾️ 이벤트 · 파워젬 무한 적용중';
+      resGemBadge.textContent = '♾️ Event · Infinite Power Gems';
       resGemBadge.className = 'res-gem-badge is-safe';
     } else if (res.win) {
-      resGemBadge.textContent = `💎 승리 보너스 · 파워젬 보존 (${S.powerGems}/${MAX_POWER_GEMS})`;
+      resGemBadge.textContent = `💎 Victory · Power Gem kept (${S.powerGems}/${MAX_POWER_GEMS})`;
       resGemBadge.className = 'res-gem-badge is-safe';
     } else if (beginnerSaved) {
       resGemBadge.textContent = `🛡️ Beginner Protection · No gem lost (${S.powerGems}/${MAX_POWER_GEMS})`;
       resGemBadge.className = 'res-gem-badge is-safe is-beginner';
     } else {
-      resGemBadge.textContent = `💎 파워젬 -1 (남은 ${S.powerGems}/${MAX_POWER_GEMS})`;
+      resGemBadge.textContent = `💎 Power Gems -1 · ${S.powerGems}/${MAX_POWER_GEMS} left`;
       resGemBadge.className = 'res-gem-badge is-loss';
     }
   }
   const resMainBtn = $id('btnResMain');
   if (resMainBtn) {
     resMainBtn.className = 'b-gold';
-    resMainBtn.textContent = res.win ? '다음 스테이지 ▶' : '⚔️ 다시 도전';
+    resMainBtn.textContent = res.win ? 'NEXT STAGE ▶' : '⚔️ RETRY';
   }
 
-  setText('rcTime', `${res.timeSec.toFixed(1)}초`);
-  setText('rcKills', `${res.kills.toLocaleString()}명`);
+  setText('rcTime', `${res.timeSec.toFixed(1)}s`);
+  setText('rcKills', `${res.kills.toLocaleString()}`);
   setText('rcKillGold', `+${formatGold(res.killGold)}`);
   setText('rcClearGold', `+${formatGold(cBonus)}`);
-  setText('rcTotal', `+${formatGold(res.killGold + cBonus)} 🪙`);
-  setText('rcRuby', `+${formatCompactNum(gainedRuby)}♦️`);
+  setHtml('rcTotal', `+${formatGold(res.killGold + cBonus)} ${COIN_IC}`);
+  setHtml('rcRuby', `+${formatCompactNum(gainedRuby)} ${RUBY_IC}`);
   $id('rcRubyRow')?.classList.toggle('hidden', gainedRuby <= 0);
   if (syncDailyReset(S)) save();
   lastWinGoldTotal = res.win ? Math.max(0, Math.round(res.killGold + cBonus)) : 0;
@@ -1652,9 +1674,9 @@ function buyKey(k: UpgradeKey): void {
     save();
     syncUI();
     if (k === 'march' && S.upg.march >= UPG_MAX_LV.march) {
-      showToast('🔓 신규 2차 업그레이드 [⚔️ 돌격 치명타] 해금!');
+      showToast('🔓 New upgrade unlocked: [⚔️ Charge Crit]!');
     } else if (k === 'multi' && S.upg.multi >= UPG_MAX_LV.multi) {
-      showToast('🔓 신규 2차 업그레이드 [👑 정예 근위병 소집] 해금!');
+      showToast('🔓 New upgrade unlocked: [👑 Elite Guard Call]!');
     }
   }
 }
@@ -1736,7 +1758,7 @@ function handleHeroAction(id: HeroKey): void {
   if (!S.heroes) S.heroes = ['paladin'];
   if (!S.heroes.includes(id) && def.rubyCost) {
     if (!unlockRubyHero(id as 'bannerman' | 'lancer')) {
-      showToast(`♦️ 루비가 부족합니다 (${formatCompactNum(S.rubies)}/${formatCompactNum(def.rubyCost)}) · 왕실 상점으로 이동`);
+      showToast(`Not enough Royal Rubies (${formatCompactNum(S.rubies)}/${formatCompactNum(def.rubyCost)}) · opening the Royal Shop`);
       openShopModal('special');
     }
     return;
@@ -1769,7 +1791,7 @@ function unlockRubyHero(id: 'bannerman' | 'lancer'): boolean {
   syncUI();
   sfx.goblinKill();
   const def = HERO_MAP[id];
-  showToast(`${def.icon} ${def.name} 영구 해금! 일반전에 장착되었습니다.`);
+  showToast(`${def.icon} ${def.name} unlocked forever and equipped!`);
   return true;
 }
 
@@ -1841,7 +1863,7 @@ function upgradeSkill(id: SkillKey): void {
     save();
     syncUI();
     sfx.goblinKill();
-    showToast(`✨ [${SKILL_EVO_META[id].name}] 초월 진화 완료!`);
+    showToast(`✨ [${SKILL_EVO_META[id].name}] evolution complete!`);
     return;
   }
   const cost = skillUpgCost(S, id);
@@ -1899,7 +1921,7 @@ function maybeNotifyDailyOnHome(): void {
   if (!getCheckinState(S).canClaim) return;
   dailyHomeNotified = true;
   $id('dailyBtn')?.classList.add('is-pulse');
-  showToast('📅 오늘의 출석 보상이 도착했습니다! 상단 [출석/미션]을 확인하세요.');
+  showToast('Your daily reward is ready! Tap [Daily] at the top.');
 }
 
 function renderDailyModal(): void {
@@ -1920,17 +1942,17 @@ function renderDailyModal(): void {
       const cls = ['daily-ck-cell', i === 6 ? 'is-day7' : '', claimed ? 'is-claimed' : '', active ? 'is-active' : '']
         .filter(Boolean)
         .join(' ');
-      const title = i === 6 ? '👑 DAY 7 · 왕실 대보상' : `DAY ${i + 1}`;
-      return `<div class="${cls}"><div class="daily-ck-day">${title}</div><div class="daily-ck-ruby">♦️ ${rw.rubies}</div><div>🪙 ${formatCompactNum(getCheckinGold(S, i))}</div></div>`;
+      const title = i === 6 ? '👑 DAY 7 · Grand Prize' : `DAY ${i + 1}`;
+      return `<div class="${cls}"><div class="daily-ck-day">${title}</div><div class="daily-ck-ruby">${RUBY_IC} ${rw.rubies}</div><div>${COIN_IC} ${formatCompactNum(getCheckinGold(S, i))}</div></div>`;
     }).join('');
   }
   const info = $id('dailyCheckinInfo');
   if (info) {
     if (st.canClaim) {
       const rw = CHECKIN_REWARDS[st.activeDayIdx];
-      info.textContent = `오늘의 보상 (DAY ${st.activeDayIdx + 1}): ♦️ ${rw.rubies} + 🪙 ${formatCompactNum(getCheckinGold(S, st.activeDayIdx))}`;
+      info.innerHTML = `Today's reward (DAY ${st.activeDayIdx + 1}): ${RUBY_IC} ${rw.rubies} + ${COIN_IC} ${formatCompactNum(getCheckinGold(S, st.activeDayIdx))}`;
     } else {
-      info.textContent = `✅ 오늘 출석 완료 (누적 ${st.claimedCount}/7) · 내일 다시 오세요!`;
+      info.textContent = `✅ Checked in today (${st.claimedCount}/7) · come back tomorrow!`;
     }
   }
   const b1 = $id('btnCheckin1x') as HTMLButtonElement | null;
@@ -1952,9 +1974,9 @@ function renderDailyModal(): void {
       const pct = Math.round((cur / q.target) * 100);
       const cls = ['daily-q-row', claimed ? 'is-claimed' : done ? 'is-claimable' : ''].filter(Boolean).join(' ');
       const btn = claimed
-        ? '<button type="button" class="b-off" disabled>✔ 완료</button>'
-        : `<button type="button" class="${done ? 'b-gold' : 'b-off'}" data-daily-quest="${i}"${done ? '' : ' disabled'}>받기</button>`;
-      return `<div class="${cls}"><span style="font-size:18px">${q.icon}</span><div class="daily-q-main"><div>${q.name} · ${cur.toLocaleString()}/${q.target.toLocaleString()}</div><div class="daily-q-track"><div class="daily-q-fill" style="width:${pct}%"></div></div><div class="daily-q-reward">♦️ ${q.rubies} + 🪙 ${formatCompactNum(getDailyRewardGold(S, q.goldMult))}</div></div>${btn}</div>`;
+        ? '<button type="button" class="b-off" disabled>✔ Done</button>'
+        : `<button type="button" class="${done ? 'b-gold' : 'b-off'}" data-daily-quest="${i}"${done ? '' : ' disabled'}>Claim</button>`;
+      return `<div class="${cls}"><span style="font-size:18px">${q.icon}</span><div class="daily-q-main"><div>${q.name} · ${cur.toLocaleString()}/${q.target.toLocaleString()}</div><div class="daily-q-track"><div class="daily-q-fill" style="width:${pct}%"></div></div><div class="daily-q-reward">${RUBY_IC} ${q.rubies} + ${COIN_IC} ${formatCompactNum(getDailyRewardGold(S, q.goldMult))}</div></div>${btn}</div>`;
     }).join('');
   }
   const box = $id('dailyBonusCard');
@@ -1964,9 +1986,9 @@ function renderDailyModal(): void {
     const can = canClaimDailyBonus(S);
     box.className = ['daily-bonus', claimed ? 'is-claimed' : can ? 'is-claimable' : ''].filter(Boolean).join(' ');
     const btn = claimed
-      ? '<button type="button" class="b-off" disabled>✔ 완료</button>'
-      : `<button type="button" class="${can ? 'b-gold' : 'b-off'}" data-daily-bonus="1"${can ? '' : ' disabled'}>열기</button>`;
-    box.innerHTML = `<span style="font-size:20px">🎁</span><div class="daily-q-main"><div>일일 완주 상자 · ${doneCnt}/3</div><div class="daily-q-reward">♦️ ${DAILY_BONUS_BOX.rubies} + 🪙 ${formatCompactNum(getDailyRewardGold(S, DAILY_BONUS_BOX.goldMult))}</div></div>${btn}`;
+      ? '<button type="button" class="b-off" disabled>✔ Done</button>'
+      : `<button type="button" class="${can ? 'b-gold' : 'b-off'}" data-daily-bonus="1"${can ? '' : ' disabled'}>Open</button>`;
+    box.innerHTML = `<span style="font-size:20px">🎁</span><div class="daily-q-main"><div>Completion chest · ${doneCnt}/3</div><div class="daily-q-reward">${RUBY_IC} ${DAILY_BONUS_BOX.rubies} + ${COIN_IC} ${formatCompactNum(getDailyRewardGold(S, DAILY_BONUS_BOX.goldMult))}</div></div>${btn}`;
   }
 }
 
@@ -1987,7 +2009,7 @@ function doClaimCheckin(mult: 1 | 2): void {
   save();
   syncUI();
   sfx.goblinKill();
-  showToast(`📅 DAY ${r.day} 출석${mult === 2 ? ' (2배)' : ''}! ♦️ +${formatCompactNum(r.rubies)} · 🪙 +${formatCompactNum(r.gold)}`);
+  showToast(`DAY ${r.day} check-in${mult === 2 ? ' (2×)' : ''}! +${formatCompactNum(r.rubies)} Royal Rubies · +${formatCompactNum(r.gold)} Gold`);
 }
 
 type ShopTab = 'cos' | 'special' | 'supply';
@@ -2019,10 +2041,10 @@ function shopItemRow(
   equipped: boolean,
 ): string {
   const btn = equipped
-    ? '<button type="button" class="b-blue" disabled>장착중</button>'
+    ? '<button type="button" class="b-blue" disabled>Equipped</button>'
     : owned
-      ? `<button type="button" class="b-wood" data-shop-equip="${kind}:${id}">장착</button>`
-      : `<button type="button" class="${S.rubies >= cost ? 'b-red' : 'b-off'}" data-shop-buy="${kind}:${id}">♦️ ${cost}</button>`;
+      ? `<button type="button" class="b-wood" data-shop-equip="${kind}:${id}">Equip</button>`
+      : `<button type="button" class="${S.rubies >= cost ? 'b-red' : 'b-off'}" data-shop-buy="${kind}:${id}">${RUBY_IC} ${cost}</button>`;
   return `<div class="shop-item${equipped ? ' is-equipped' : ''}"><span class="shop-swatch" style="background:${swatch}"></span><div class="shop-item-main"><div>${name}</div><div class="shop-item-sub">${sub}</div></div>${btn}</div>`;
 }
 
@@ -2041,19 +2063,19 @@ function renderShopModal(): void {
   if (!body) return;
   if (shopTab === 'cos') {
     const resetBtn = (kind: string, isDefault: boolean): string =>
-      isDefault ? '' : `<button type="button" class="b-wood" data-shop-equip="${kind}:default">기본 복원</button>`;
+      isDefault ? '' : `<button type="button" class="b-wood" data-shop-equip="${kind}:default">Default</button>`;
     body.innerHTML = `
-      <div class="shop-sec-title"><span>🎯 대포 스킨</span>${resetBtn('cannon', S.equippedCannonSkin === 'default')}</div>
+      <div class="shop-sec-title"><span>🎯 Cannon Skins</span>${resetBtn('cannon', S.equippedCannonSkin === 'default')}</div>
       ${CANNON_SKINS.map((d) =>
-        shopItemRow('cannon', d.id, d.name, d.cost, '대포 틴트 + 발사 링 색상', d.ring, S.ownedCannonSkins.includes(d.id), S.equippedCannonSkin === d.id),
+        shopItemRow('cannon', d.id, d.name, d.cost, 'Cannon tint + muzzle ring color', d.ring, S.ownedCannonSkins.includes(d.id), S.equippedCannonSkin === d.id),
       ).join('')}
-      <div class="shop-sec-title"><span>🛡️ 부대 테마</span>${resetBtn('soldier', S.equippedSoldierTheme === 'default')}</div>
+      <div class="shop-sec-title"><span>🛡️ Army Themes</span>${resetBtn('soldier', S.equippedSoldierTheme === 'default')}</div>
       ${SOLDIER_THEMES.map((d) =>
-        shopItemRow('soldier', d.id, d.name, d.cost, '아군 병사 색상 (전투 버프 색 우선)', hexCol(d.tint), S.ownedSoldierThemes.includes(d.id), S.equippedSoldierTheme === d.id),
+        shopItemRow('soldier', d.id, d.name, d.cost, 'Troop color (battle buff colors take priority)', hexCol(d.tint), S.ownedSoldierThemes.includes(d.id), S.equippedSoldierTheme === d.id),
       ).join('')}
-      <div class="shop-sec-title"><span>🏅 랭킹 프레임 · 칭호</span>${resetBtn('frame', S.equippedFrame === 'default')}</div>
+      <div class="shop-sec-title"><span>🏅 Frames · Titles</span>${resetBtn('frame', S.equippedFrame === 'default')}</div>
       ${PROFILE_FRAMES.map((d) =>
-        shopItemRow('frame', d.id, d.name, d.cost, `칭호 「${d.title}」 · 랭킹 본인 행/도감 프로필`, 'transparent', S.ownedFrames.includes(d.id), S.equippedFrame === d.id),
+        shopItemRow('frame', d.id, d.name, d.cost, `Title “${d.title}” · shown on your Codex profile`, 'transparent', S.ownedFrames.includes(d.id), S.equippedFrame === d.id),
       ).join('')}
     `;
   } else if (shopTab === 'special') {
@@ -2061,26 +2083,26 @@ function renderShopModal(): void {
       const def = HERO_MAP[id];
       const owned = (S.heroes ?? []).includes(id);
       const btn = owned
-        ? '<button type="button" class="b-off" disabled>✅ 보유중 · 강화소에서 장착/강화</button>'
-        : `<button type="button" class="${S.rubies >= cost ? 'b-red' : 'b-off'}" data-shop-hero="${id}">♦️ ${cost} 영구 해금</button>`;
+        ? '<button type="button" class="b-off" disabled>✅ Owned · equip & upgrade in the Forge</button>'
+        : `<button type="button" class="${S.rubies >= cost ? 'b-red' : 'b-off'}" data-shop-hero="${id}">${RUBY_IC} ${cost} · Unlock</button>`;
       return `
       <div class="shop-item shop-special">
         <div class="shop-special-icon">${def.icon}</div>
         <div style="font-size:14px;font-weight:900">${def.name} · ${label}</div>
         <div class="shop-item-sub">${def.desc}</div>
-        <div class="shop-item-sub">일반전 장착 가능 · 골드 강화 Lv.1~10 · 업그레이드 초기화 시에도 해금 유지</div>
+        <div class="shop-item-sub">Equippable in battle · Gold upgrades Lv.1-10 · stays unlocked after upgrade resets</div>
         ${btn}
       </div>`;
     };
-    body.innerHTML = heroCard('lancer', LANCER_RUBY_COST, '보스·정예 돌파') + heroCard('bannerman', BANNERMAN_RUBY_COST, '물량 복제·기물 시너지');
+    body.innerHTML = heroCard('lancer', LANCER_RUBY_COST, 'Boss & elite breaker') + heroCard('bannerman', BANNERMAN_RUBY_COST, 'Army cloning · prop synergy');
   } else {
     const used = Math.min(SHOP_FREE_RUBY_DAILY_MAX, S.dailyRubyAdCnt);
     const adLeft = used < SHOP_FREE_RUBY_DAILY_MAX && AD_REWARD_ENABLED;
     const gemFull = S.powerGems >= MAX_POWER_GEMS;
     const canGem = !gemFull && S.rubies >= SHOP_GEM_REFILL_RUBY;
     body.innerHTML = `
-      <div class="shop-item"><span style="font-size:20px">📺</span><div class="shop-item-main"><div>무료 루비 보급 (+${SHOP_FREE_RUBY_AMT}♦️ · 오늘 ${used}/${SHOP_FREE_RUBY_DAILY_MAX})</div><div class="shop-item-sub">광고 시청 후 즉시 지급 · 매일 자정 초기화</div></div><button type="button" class="${adLeft && !shopRubyAdBusy ? 'b-gold' : 'b-off'}" data-shop-ruby-ad="1"${adLeft && !shopRubyAdBusy ? '' : ' disabled'}>${adLeft ? '📺 받기' : '소진'}</button></div>
-      <div class="shop-item"><span style="font-size:20px">💎</span><div class="shop-item-main"><div>파워젬 즉시 풀충전 (${S.powerGems}/${MAX_POWER_GEMS})</div><div class="shop-item-sub">루비 ${SHOP_GEM_REFILL_RUBY}개로 즉시 ${MAX_POWER_GEMS}/${MAX_POWER_GEMS}</div></div><button type="button" class="${canGem ? 'b-red' : 'b-off'}" data-shop-gem="1"${canGem ? '' : ' disabled'}>${gemFull ? '가득참' : `♦️ ${SHOP_GEM_REFILL_RUBY}`}</button></div>
+      <div class="shop-item"><span style="font-size:20px">📺</span><div class="shop-item-main"><div>Free Royal Rubies (+${SHOP_FREE_RUBY_AMT} ${RUBY_IC} · ${used}/${SHOP_FREE_RUBY_DAILY_MAX} today)</div><div class="shop-item-sub">Granted right after the ad · resets daily at midnight</div></div><button type="button" class="${adLeft && !shopRubyAdBusy ? 'b-gold' : 'b-off'}" data-shop-ruby-ad="1"${adLeft && !shopRubyAdBusy ? '' : ' disabled'}>${adLeft ? '📺 Get' : 'Used up'}</button></div>
+      <div class="shop-item"><span style="font-size:20px">💎</span><div class="shop-item-main"><div>Instant Power Gem refill (${S.powerGems}/${MAX_POWER_GEMS})</div><div class="shop-item-sub">${SHOP_GEM_REFILL_RUBY} Royal Rubies → ${MAX_POWER_GEMS}/${MAX_POWER_GEMS} instantly</div></div><button type="button" class="${canGem ? 'b-red' : 'b-off'}" data-shop-gem="1"${canGem ? '' : ' disabled'}>${gemFull ? 'Full' : `${RUBY_IC} ${SHOP_GEM_REFILL_RUBY}`}</button></div>
     `;
   }
 }
@@ -2096,7 +2118,7 @@ function handleShopClick(btn: HTMLButtonElement): void {
       const cid = (def ? def.id : 'default') as CannonSkinId;
       if (buy) {
         if (!def || S.ownedCannonSkins.includes(cid)) return;
-        if (S.rubies < def.cost) return void showToast('♦️ 루비가 부족합니다!');
+        if (S.rubies < def.cost) return void showToast('Not enough Royal Rubies!');
         S.rubies -= def.cost;
         S.ownedCannonSkins.push(cid);
       }
@@ -2107,7 +2129,7 @@ function handleShopClick(btn: HTMLButtonElement): void {
       const sid = (def ? def.id : 'default') as SoldierThemeId;
       if (buy) {
         if (!def || S.ownedSoldierThemes.includes(sid)) return;
-        if (S.rubies < def.cost) return void showToast('♦️ 루비가 부족합니다!');
+        if (S.rubies < def.cost) return void showToast('Not enough Royal Rubies!');
         S.rubies -= def.cost;
         S.ownedSoldierThemes.push(sid);
       }
@@ -2118,7 +2140,7 @@ function handleShopClick(btn: HTMLButtonElement): void {
       const fid = (def ? def.id : 'default') as ProfileFrameId;
       if (buy) {
         if (!def || S.ownedFrames.includes(fid)) return;
-        if (S.rubies < def.cost) return void showToast('♦️ 루비가 부족합니다!');
+        if (S.rubies < def.cost) return void showToast('Not enough Royal Rubies!');
         S.rubies -= def.cost;
         S.ownedFrames.push(fid);
       }
@@ -2131,14 +2153,14 @@ function handleShopClick(btn: HTMLButtonElement): void {
     syncUI();
     if (buy) {
       sfx.goblinKill();
-      showToast('🎨 치장 구매 & 장착 완료!');
+      showToast('🎨 Cosmetic purchased & equipped!');
     }
     renderShopModal();
     return;
   }
   const heroId = btn.dataset.shopHero;
   if (heroId === 'lancer' || heroId === 'bannerman') {
-    if (!unlockRubyHero(heroId)) showToast('♦️ 루비가 부족합니다!');
+    if (!unlockRubyHero(heroId)) showToast('Not enough Royal Rubies!');
     renderShopModal();
     return;
   }
@@ -2158,7 +2180,7 @@ function handleShopClick(btn: HTMLButtonElement): void {
           save();
           syncUI();
           sfx.goblinKill();
-          showToast(`📺 무료 루비 보급 +${SHOP_FREE_RUBY_AMT}♦️ (${S.dailyRubyAdCnt}/${SHOP_FREE_RUBY_DAILY_MAX})`);
+          showToast(`📺 Free Royal Rubies +${SHOP_FREE_RUBY_AMT} (${S.dailyRubyAdCnt}/${SHOP_FREE_RUBY_DAILY_MAX})`);
         }
       }
       renderShopModal();
@@ -2174,7 +2196,7 @@ function handleShopClick(btn: HTMLButtonElement): void {
     save();
     syncUI();
     sfx.goblinKill();
-    showToast(`💎 파워젬 풀충전! (${MAX_POWER_GEMS}/${MAX_POWER_GEMS}) · ♦️ -${SHOP_GEM_REFILL_RUBY}`);
+    showToast(`💎 Power Gems refilled! (${MAX_POWER_GEMS}/${MAX_POWER_GEMS}) · -${SHOP_GEM_REFILL_RUBY} Royal Rubies`);
     renderShopModal();
   }
 }
@@ -2319,12 +2341,12 @@ interface GimmickTipMeta {
 function movingTipMeta(n: number): GimmickTipMeta {
   return {
     ...GIMMICK_TIP_META.moving,
-    head: `⚠️ -${n} 배너`,
-    tipTitle: `⚠️ 이동 -${n} 배너`,
-    tipBody: `입구 왕복 장애물 · 통과 아군 병력 -${n} (피해서 사격)`,
+    head: `⚠️ -${n} Banner`,
+    tipTitle: `⚠️ Hazard Banner -${n}`,
+    tipBody: `Patrols the entrance · troops passing lose ${n} (aim around it)`,
     chips: [
-      { text: `통과 병력 -${n}`, tone: 'is-warn' },
-      { text: '피해서 사격', tone: 'is-gold' },
+      { text: `Troops -${n}`, tone: 'is-warn' },
+      { text: 'Aim around it', tone: 'is-gold' },
     ],
   };
 }
@@ -2333,112 +2355,112 @@ const GIMMICK_TIP_META: Record<GimmickTipKey, GimmickTipMeta> = {
   moving: {
     file: 'icon-gm-moving.webp',
     fallback: '⚠️',
-    head: '⚠️ -1 배너',
-    tipTitle: '⚠️ 이동 -1 배너',
-    tipBody: '입구 왕복 장애물 · 통과 아군 병력 -1 (피해서 사격)',
+    head: '⚠️ -1 Banner',
+    tipTitle: '⚠️ Hazard Banner -1',
+    tipBody: 'Patrols the entrance · troops passing lose 1 (aim around it)',
     chips: [
-      { text: '통과 병력 -1', tone: 'is-warn' },
-      { text: '피해서 사격', tone: 'is-gold' },
+      { text: 'Troops -1', tone: 'is-warn' },
+      { text: 'Aim around it', tone: 'is-gold' },
     ],
   },
   cursed: {
     file: 'icon-gm-cursed.webp',
     fallback: '💀',
-    head: '💀 저주 배너',
-    tipTitle: '💀 저주 배너',
-    tipBody: '공격로 봉쇄 · 정화 시 4.5초 x2 반전 (방치 시 이동)',
+    head: '💀 Cursed Banner',
+    tipTitle: '💀 Cursed Banner',
+    tipBody: 'Blocks a lane · purify it for a 4.5s x2 (moves if ignored)',
     chips: [
-      { text: '공격로 봉쇄', tone: 'is-warn' },
-      { text: '정화 시 4.5초 x2', tone: 'is-gold' },
-      { text: '방치 시 이동', tone: 'is-mut' },
+      { text: 'Blocks a lane', tone: 'is-warn' },
+      { text: 'Purify: 4.5s x2', tone: 'is-gold' },
+      { text: 'Moves if ignored', tone: 'is-mut' },
     ],
   },
   goblin: {
     file: 'icon-gm-goblin.webp',
     fallback: '💰',
-    head: '💰 황금 고블린',
-    tipTitle: '💰 황금 고블린',
-    tipBody: '처치 시 영웅 즉시 출격 + 7초 황금 피버',
+    head: '💰 Gold Goblin',
+    tipTitle: '💰 Gold Goblin',
+    tipBody: 'Kill it to deploy a hero + 7s Gold Fever',
     chips: [
-      { text: '영웅 즉시 출격', tone: 'is-gold' },
-      { text: '7초 황금 피버', tone: 'is-buff' },
+      { text: 'Instant hero', tone: 'is-gold' },
+      { text: '7s Gold Fever', tone: 'is-buff' },
     ],
   },
   wind: {
     file: 'icon-gm-wind.webp',
     fallback: '🌪️',
-    head: '🌪️ 바람 지대',
-    tipTitle: '🌪️ 바람 지대',
-    tipBody: '파랑(+2·HP+35%(최소+2)·가속) / 빨강(÷2·HP÷2·감속)',
+    head: '🌪️ Wind Zone',
+    tipTitle: '🌪️ Wind Zone',
+    tipBody: 'Blue (+2 · HP +35% (min +2) · haste) / Red (÷2 · HP ÷2 · slow)',
     chips: [
-      { text: '파랑 +2·HP+35%(최소+2)·가속', tone: 'is-buff' },
-      { text: '빨강 ÷2·약화·감속', tone: 'is-warn' },
+      { text: 'Blue +2 · HP +35% · haste', tone: 'is-buff' },
+      { text: 'Red ÷2 · weaken · slow', tone: 'is-warn' },
     ],
   },
   mutator: {
     file: 'icon-gm-mutator.webp',
     fallback: '🌀',
-    head: '🌀 전장 돌연변이',
-    tipTitle: '🌀 전장 돌연변이',
-    tipBody: 'ST 31+ 전장 특수 룰 적용 · ST 35+ 5배수 쌍보스',
+    head: '🌀 Mutators',
+    tipTitle: '🌀 Battlefield Mutators',
+    tipBody: 'ST 31+ special battlefield rules · ST 35+ twin bosses every 5 stages',
     chips: [
-      { text: 'ST 31+ 특수 룰', tone: 'is-mut' },
-      { text: 'ST 35+ 쌍보스', tone: 'is-warn' },
+      { text: 'ST 31+ special rules', tone: 'is-mut' },
+      { text: 'ST 35+ twin bosses', tone: 'is-warn' },
     ],
   },
   raid: {
     file: 'icon-mode-raid.webp',
     fallback: '👑',
-    head: '👑 거신 토벌전',
-    tipTitle: '👑 거신 레이드',
-    tipBody: '제한시간 내 거신 격파 · A 3연폭탄·D 영웅성소 · 약점 ×1.5',
+    head: '👑 Colossus Raid',
+    tipTitle: '👑 Colossus Raid',
+    tipBody: 'Slay the Colossus in time · A Triple Bomb · D Hero Shrine · weak ×1.5',
     chips: [
-      { text: '시간 내 거신 격파', tone: 'is-gold' },
-      { text: '강타 후 약점 ×1.5', tone: 'is-buff' },
+      { text: 'Beat the clock', tone: 'is-gold' },
+      { text: 'Weak ×1.5 after slam', tone: 'is-buff' },
     ],
   },
   heroStage: {
     file: 'icon-mode-hero.webp',
     fallback: '🔱',
-    head: '🔱 영웅단 결전',
-    tipTitle: '🔱 영웅단 결전',
-    tipBody: '3성소 영웅(최대 8기) 소환 · 적 5보스 러시 격파',
+    head: '🔱 Hero Arena',
+    tipTitle: '🔱 Hero Arena',
+    tipBody: 'Summon heroes from 3 shrines (max 8) · beat the 5-boss rush',
     chips: [
-      { text: '3성소 최대 8기', tone: 'is-buff' },
-      { text: '적 5보스 러시', tone: 'is-warn' },
+      { text: '3 shrines · max 8', tone: 'is-buff' },
+      { text: '5-boss rush', tone: 'is-warn' },
     ],
   },
   golemStage: {
     file: 'icon-mode-golem.webp',
     fallback: '🗿',
-    head: '🗿 거대 골렘 대관문',
-    tipTitle: '🗿 태고의 암석 요새 (25배수 대관문)',
-    tipBody: '50초 5공격로 총력전 · 돌무더기 철거 · 땅 구르기 후 3초 균열 ×1.35!',
+    head: '🗿 Ancient Golem',
+    tipTitle: '🗿 Ancient Stone Fortress (every 25)',
+    tipBody: '50s, 5-lane all-out war · clear rubble · cracks ×1.35 for 3s after a roll!',
     chips: [
-      { text: '5공격로 거암 봉쇄', tone: 'is-warn' },
-      { text: '균열 3초 피해 ×1.35', tone: 'is-gold' },
+      { text: 'Boulders block 5 lanes', tone: 'is-warn' },
+      { text: 'Cracks: ×1.35 for 3s', tone: 'is-gold' },
     ],
   },
   bomber: {
     file: 'icon-gm-moving.webp',
     fallback: '💣',
-    head: '💣 영웅 저격 자폭병',
-    tipTitle: '💣 영웅 저격 자폭병 (ST 18+)',
-    tipBody: '영웅에게 고속 돌진 · 0.35초 점화 중 처치하면 자폭 불발!',
+    head: '💣 Bomber Raider',
+    tipTitle: '💣 Bomber Raider (ST 18+)',
+    tipBody: 'Rushes your heroes · kill it during the 0.35s fuse to make it a dud!',
     chips: [
-      { text: '영웅 최우선 돌진', tone: 'is-warn' },
-      { text: '점화 중 처치 시 불발', tone: 'is-buff' },
+      { text: 'Targets heroes first', tone: 'is-warn' },
+      { text: 'Kill while lit = dud', tone: 'is-buff' },
     ],
   },
   werewolf: {
     file: 'icon-gm-mutator.webp',
     fallback: '🐺',
-    head: '🐺 늑대인간 변신',
-    tipTitle: '🐺 늑대인간 (ST 40+ · HP 100+)',
-    tipBody: 'HP 100 이상 적군이 야수로 변신 · 이속 +12% · 골드 1.5배',
+    head: '🐺 Werewolf',
+    tipTitle: '🐺 Werewolf (ST 40+ · HP 100+)',
+    tipBody: 'Enemies with 100+ HP turn into beasts · speed +12% · 1.5× Gold',
     chips: [
-      { text: 'HP 100+ 야수 변신', tone: 'is-mut' },
-      { text: '이속 +12% · 골드 1.5배', tone: 'is-gold' },
+      { text: 'Transforms at 100+ HP', tone: 'is-mut' },
+      { text: 'Speed +12% · 1.5× Gold', tone: 'is-gold' },
     ],
   },
 };
@@ -2468,22 +2490,22 @@ async function renderLeaderboard(): Promise<void> {
     nickInput.value = prof.name;
   }
 
-  setText('lbStatus', '⏳ 랭킹 불러오는 중...');
+  setText('lbStatus', '⏳ Loading…');
   const { entries, myRank, remote } = await fetchLeaderboard(lbTab, 50);
   if (reqId !== lbReqSeq) return;
 
-  setText('lbMyRank', myRank !== null ? `내 순위 #${myRank}` : '내 순위 -');
+  setText('lbMyRank', myRank !== null ? `My rank #${myRank}` : 'My rank -');
   setText(
     'lbStatus',
     remote
-      ? `🌐 글로벌 실시간 랭킹 · 상위 ${entries.length}명`
-      : '📱 로컬 미리보기 (서버 연결 시 글로벌 랭킹 자동 동기화)',
+      ? `🌐 Live leaderboard · top ${entries.length}`
+      : '📱 Personal best (saved on this device)',
   );
 
   const listEl = $id('lbList');
   if (!listEl) return;
   if (entries.length === 0) {
-    listEl.innerHTML = '<div class="lb-empty">등록된 랭킹 기록이 없습니다.</div>';
+    listEl.innerHTML = '<div class="lb-empty">No records yet.</div>';
     return;
   }
 
@@ -2509,9 +2531,9 @@ async function renderLeaderboard(): Promise<void> {
           : `<span class="lb-score-main">⭐${e.stars}</span><span class="lb-score-sub"> · ST ${e.max_stage}</span>`;
       const meFrame = isMe ? getProfileFrame(S.equippedFrame) : null;
       const meTag = isMe
-        ? ` <span style="color:#fde047;font-size:10px">(나)</span>${meFrame ? `<span class="title-chip">${escapeHtml(meFrame.title)}</span>` : ''}`
+        ? ` <span style="color:#fde047;font-size:10px">(you)</span>${meFrame ? `<span class="title-chip">${escapeHtml(meFrame.title)}</span>` : ''}`
         : '';
-      return `<div class="lb-row${rowTierCls}${isMe ? ' is-me' : ''}${meFrame ? ` frame-${meFrame.id}` : ''}"><span class="${rankCls}">${rankBadge}</span><span class="lb-name">${escapeHtml(e.nickname || '익명 지휘관')}${meTag}</span><span class="lb-score">${scoreHtml}</span></div>`;
+      return `<div class="lb-row${rowTierCls}${isMe ? ' is-me' : ''}${meFrame ? ` frame-${meFrame.id}` : ''}"><span class="${rankCls}">${rankBadge}</span><span class="lb-name">${escapeHtml(e.nickname || 'Commander')}${meTag}</span><span class="lb-score">${scoreHtml}</span></div>`;
     })
     .join('');
 }
@@ -2536,31 +2558,31 @@ function renderAchievements(): void {
   });
   rows.sort((a, b) => a.order - b.order || (a.order === 1 ? b.pct - a.pct : 0) || a.idx - b.idx);
 
-  setText('achSummary', `누적 달성 ${totalClaimedAchieves(S).toLocaleString()}단계`);
+  setText('achSummary', `${totalClaimedAchieves(S).toLocaleString()} tiers completed`);
   const allBtn = $id('btnClaimAllAch');
   if (allBtn) {
     allBtn.className = totalPending > 0 ? 'b-gold' : 'b-off';
     const badgeStr = totalPending > 99 ? '99+' : String(totalPending);
-    allBtn.textContent = totalPending > 0 ? `🪙 모두 수령 (${badgeStr})` : '🪙 모두 수령';
+    allBtn.innerHTML = totalPending > 0 ? `${COIN_IC} Claim all (${badgeStr})` : `${COIN_IC} Claim all`;
   }
 
   listEl.innerHTML = rows
     .map(({ def, st, pct }) => {
       const rowCls = st.maxed ? 'ach-row is-claimed' : st.claimable ? 'ach-row is-claimable' : 'ach-row';
-      const stackHtml = st.pendingSteps >= 2 ? `<span class="ach-stack">+${st.pendingSteps}단계 대기</span>` : '';
+      const stackHtml = st.pendingSteps >= 2 ? `<span class="ach-stack">+${st.pendingSteps} ready</span>` : '';
       const btnHtml = st.maxed
         ? '<button type="button" class="b-off ach-btn" disabled>✅ MAX</button>'
         : st.claimable
-          ? `<button type="button" class="b-gold ach-btn" data-claim-ach="${escapeHtml(def.id)}">🪙 수령</button>`
-          : '<button type="button" class="b-off ach-btn" disabled>진행중</button>';
-      return `<div class="${rowCls}"><div class="ach-ico">${def.icon}</div><div class="ach-body"><div class="ach-name">${escapeHtml(def.name)}<span class="ach-tier">Lv.${st.lv}</span></div><div class="ach-desc">${escapeHtml(st.desc)}</div><div class="ach-prog-row"><div class="ach-prog-track"><div class="ach-prog-fill" style="width:${pct}%"></div></div><span class="ach-prog-txt">${formatCompactNum(st.cur)} / ${formatCompactNum(st.target)}</span></div></div><div class="ach-act"><span class="ach-rew">+${formatGold(st.reward)}🪙</span>${stackHtml}${btnHtml}</div></div>`;
+          ? `<button type="button" class="b-gold ach-btn" data-claim-ach="${escapeHtml(def.id)}">${COIN_IC} Claim</button>`
+          : '<button type="button" class="b-off ach-btn" disabled>In progress</button>';
+      return `<div class="${rowCls}"><div class="ach-ico">${def.icon}</div><div class="ach-body"><div class="ach-name">${escapeHtml(def.name)}<span class="ach-tier">Lv.${st.lv}</span></div><div class="ach-desc">${escapeHtml(st.desc)}</div><div class="ach-prog-row"><div class="ach-prog-track"><div class="ach-prog-fill" style="width:${pct}%"></div></div><span class="ach-prog-txt">${formatCompactNum(st.cur)} / ${formatCompactNum(st.target)}</span></div></div><div class="ach-act"><span class="ach-rew">+${formatGold(st.reward)} ${COIN_IC}</span>${stackHtml}${btnHtml}</div></div>`;
     })
     .join('');
 }
 
 function claimAchievement(id: string): void {
   if (isDevSandbox()) {
-    showToast('🧪 테스트 모드에서는 업적 수령이 비활성화됩니다.');
+    showToast('🧪 Feat rewards are disabled in test mode.');
     return;
   }
   const def = ACHIEVE_TRACKS.find((a) => a.id === id);
@@ -2574,12 +2596,12 @@ function claimAchievement(id: string): void {
   syncUI();
   renderAchievements();
   sfx.goblinKill();
-  showToast(`🏆 [${def.name} Lv.${st.lv}] 수령! +${formatGold(st.reward)}🪙`);
+  showToast(`🏆 [${def.name} Lv.${st.lv}] claimed! +${formatGold(st.reward)} Gold`);
 }
 
 function claimAllAchieve(): void {
   if (isDevSandbox()) {
-    showToast('🧪 테스트 모드에서는 업적 수령이 비활성화됩니다.');
+    showToast('🧪 Feat rewards are disabled in test mode.');
     return;
   }
   const tiers = ensureAchieveTiers();
@@ -2596,7 +2618,7 @@ function claimAllAchieve(): void {
     tiers[def.id] = tier;
   }
   if (claimedSteps <= 0) {
-    showToast('수령할 업적 보상이 없습니다.');
+    showToast('No feat rewards to claim.');
     return;
   }
   S.gold += totalRew;
@@ -2604,7 +2626,7 @@ function claimAllAchieve(): void {
   syncUI();
   renderAchievements();
   sfx.goblinKill();
-  showToast(`🏆 업적 ${claimedSteps}단계 일괄 수령! +${formatGold(totalRew)}🪙`);
+  showToast(`🏆 ${claimedSteps} feat tiers claimed! +${formatGold(totalRew)} Gold`);
 }
 
 let codexTab: 'boss' | 'synergy' | 'field' | 'stats' = 'boss';
@@ -2670,13 +2692,13 @@ function renderCodex(resetScroll = false): void {
     ).join('');
     body.innerHTML = `
       <div class="codex-sec-head">
-        <span class="codex-sec-title">✨ 초월 시너지 레시피</span>
-        <span class="codex-sec-pill${synOpen ? ' is-open' : ''}">${synOpen ? '✅ 해금됨 (ST 30+ 4회 드래프트)' : '🔒 STAGE 30 해금 (미리보기)'}</span>
+        <span class="codex-sec-title">✨ Synergy Recipes</span>
+        <span class="codex-sec-pill${synOpen ? ' is-open' : ''}">${synOpen ? '✅ Unlocked (ST 30+ · 4 drafts)' : '🔒 Unlocks at STAGE 30 (preview)'}</span>
       </div>
       ${synRows}
       <div class="codex-sec-head">
-        <span class="codex-sec-title">🃏 전술 카드 목록</span>
-        <span class="codex-sec-pill${S.unlocked >= 10 ? ' is-open' : ''}">ST 10+ · ${TACTICAL_CARDS.length}종</span>
+        <span class="codex-sec-title">🃏 Tactic Cards</span>
+        <span class="codex-sec-pill${S.unlocked >= 10 ? ' is-open' : ''}">ST 10+ · ${TACTICAL_CARDS.length} cards</span>
       </div>
       <div class="codex-card-grid">${cardRows}</div>
     `;
@@ -2726,26 +2748,26 @@ function renderCodex(resetScroll = false): void {
       <div class="codex-ic-frame">${renderIconMedia('icon-swords.webp', '⚔️')}</div>
       <div class="codex-info">
         <div class="codex-head-row">
-          <span class="codex-name">⚔️ 쌍보스 강림</span>
-          <span class="codex-badge ${twinOpen ? 'is-danger' : 'is-locked'}">${twinOpen ? 'ST 35+ 5배수' : '🔒 ST 35+ 5배수'}</span>
+          <span class="codex-name">⚔️ Twin Bosses</span>
+          <span class="codex-badge ${twinOpen ? 'is-danger' : 'is-locked'}">${twinOpen ? 'ST 35+ · every 5' : '🔒 ST 35+ · every 5'}</span>
         </div>
-        <div class="codex-desc">최종 보스 2종 4.5초 시차 동시 협공 · 완전 토벌 시 대량 골드 보너스</div>
+        <div class="codex-desc">Two final bosses attack 4.5s apart · slay both for a huge Gold bonus</div>
       </div>
     </div>`;
     body.innerHTML = `
       <div class="codex-sec-head">
-        <span class="codex-sec-title">⚔️ 특수 전장 모드</span>
-        <span class="codex-sec-pill is-open">${CODEX_MODES.length}종</span>
+        <span class="codex-sec-title">⚔️ Battle Modes</span>
+        <span class="codex-sec-pill is-open">${CODEX_MODES.length} modes</span>
       </div>
       ${modeRows}
       <div class="codex-sec-head">
-        <span class="codex-sec-title">⚡ 전장 기믹</span>
-        <span class="codex-sec-pill">4종</span>
+        <span class="codex-sec-title">⚡ Battlefield Gimmicks</span>
+        <span class="codex-sec-pill">4 types</span>
       </div>
       ${gmRows}
       <div class="codex-sec-head">
-        <span class="codex-sec-title">🌀 전장 돌연변이</span>
-        <span class="codex-sec-pill${mutOpen ? ' is-open' : ''}">ST 31+ · ${MUTATORS.length}종</span>
+        <span class="codex-sec-title">🌀 Mutators</span>
+        <span class="codex-sec-pill${mutOpen ? ' is-open' : ''}">ST 31+ · ${MUTATORS.length} types</span>
       </div>
       ${mutRows}
       ${twinRow}
@@ -2763,43 +2785,43 @@ function renderCodex(resetScroll = false): void {
         <div class="codex-prof-meta">
           <span>⚔️ STAGE ${S.unlocked}</span>
           <span>⭐ ${totalStars(S).toLocaleString()}</span>
-          <span>🏆 ${totalClaimedAchieves(S).toLocaleString()}단계</span>
+          <span>🏆 ${totalClaimedAchieves(S).toLocaleString()} tiers</span>
         </div>
       </div>
       <div class="codex-sec-head">
-        <span class="codex-sec-title">📊 누적 전투 통계</span>
+        <span class="codex-sec-title">📊 Battle Stats</span>
       </div>
       <div class="codex-stat-grid">
-        <div class="codex-stat-cell"><span class="codex-stat-lbl">💀 누적 처치</span><span class="codex-stat-val">${formatCompactNum(S.stats?.totalKills ?? 0)}명</span></div>
-        <div class="codex-stat-cell"><span class="codex-stat-lbl">👹 보스 토벌</span><span class="codex-stat-val">${formatCompactNum(S.stats?.bossKills ?? 0)}기</span></div>
-        <div class="codex-stat-cell"><span class="codex-stat-lbl">🏰 공성전 승리</span><span class="codex-stat-val">${(S.stats?.siegeClears ?? 0).toLocaleString()}회</span></div>
-        <div class="codex-stat-cell"><span class="codex-stat-lbl">👑 거신·골렘 토벌</span><span class="codex-stat-val">${(S.stats?.raidClears ?? 0).toLocaleString()}회</span></div>
-        <div class="codex-stat-cell"><span class="codex-stat-lbl">🔱 영웅단 결전</span><span class="codex-stat-val">${(S.stats?.heroClears ?? 0).toLocaleString()}회</span></div>
-        <div class="codex-stat-cell"><span class="codex-stat-lbl">⭐ 3성 완벽 방어</span><span class="codex-stat-val">${threeStarCount.toLocaleString()}개</span></div>
+        <div class="codex-stat-cell"><span class="codex-stat-lbl">💀 Enemies defeated</span><span class="codex-stat-val">${formatCompactNum(S.stats?.totalKills ?? 0)}</span></div>
+        <div class="codex-stat-cell"><span class="codex-stat-lbl">👹 Bosses slain</span><span class="codex-stat-val">${formatCompactNum(S.stats?.bossKills ?? 0)}</span></div>
+        <div class="codex-stat-cell"><span class="codex-stat-lbl">🏰 Siege wins</span><span class="codex-stat-val">${(S.stats?.siegeClears ?? 0).toLocaleString()}</span></div>
+        <div class="codex-stat-cell"><span class="codex-stat-lbl">👑 Colossus/Golem kills</span><span class="codex-stat-val">${(S.stats?.raidClears ?? 0).toLocaleString()}</span></div>
+        <div class="codex-stat-cell"><span class="codex-stat-lbl">🔱 Hero Arena wins</span><span class="codex-stat-val">${(S.stats?.heroClears ?? 0).toLocaleString()}</span></div>
+        <div class="codex-stat-cell"><span class="codex-stat-lbl">⭐ 3-star clears</span><span class="codex-stat-val">${threeStarCount.toLocaleString()}</span></div>
       </div>
       <div class="codex-sec-head">
-        <span class="codex-sec-title">🛡️ 왕실 병기 수집률</span>
+        <span class="codex-sec-title">🛡️ Arsenal Collection</span>
       </div>
       <div class="codex-coll-grid">
         <div class="codex-coll-cell">
-          <span class="codex-coll-lbl">🎯 대포</span>
+          <span class="codex-coll-lbl">🎯 Cannons</span>
           <span class="codex-coll-cnt">${cannonOwned} / 3</span>
           <div class="codex-coll-bar"><div class="codex-coll-fill" style="width:${Math.min(100, Math.round((cannonOwned / 3) * 100))}%"></div></div>
         </div>
         <div class="codex-coll-cell">
-          <span class="codex-coll-lbl">🦸 영웅</span>
+          <span class="codex-coll-lbl">🦸 Heroes</span>
           <span class="codex-coll-cnt">${heroOwned} / 4</span>
           <div class="codex-coll-bar"><div class="codex-coll-fill" style="width:${Math.min(100, Math.round((heroOwned / 4) * 100))}%"></div></div>
         </div>
         <div class="codex-coll-cell">
-          <span class="codex-coll-lbl">✨ 스킬</span>
+          <span class="codex-coll-lbl">✨ Skills</span>
           <span class="codex-coll-cnt">${skillOwned} / 4</span>
           <div class="codex-coll-bar"><div class="codex-coll-fill" style="width:${Math.min(100, Math.round((skillOwned / 4) * 100))}%"></div></div>
         </div>
       </div>
       <div class="grid2" style="margin-top:2px">
-        <button type="button" data-act="copyRecord" class="b-blue" style="padding:8px 6px;font-size:11.5px">🏅 전적 복사</button>
-        <button type="button" data-act="resetGimmickTips" class="b-wood" style="padding:8px 6px;font-size:11.5px">💡 기믹 안내 다시 보기</button>
+        <button type="button" data-act="copyRecord" class="b-blue" style="padding:8px 6px;font-size:11.5px">🏅 Copy record</button>
+        <button type="button" data-act="resetGimmickTips" class="b-wood" style="padding:8px 6px;font-size:11.5px">💡 Show tips again</button>
       </div>
     `;
   }
@@ -2818,7 +2840,7 @@ function launchBattleNow(): void {
     $id('game-root')?.classList.add('locked');
     syncUI();
     actions.openGemModal();
-    showToast('💎 파워젬이 부족합니다! (5분마다 +1 자동 충전)');
+    showToast('💎 Out of Power Gems! (+1 every 5 min)');
     return;
   }
   clearTimers();
@@ -2912,7 +2934,7 @@ const actions: Record<string, () => void> = {
       lastWinDoubled = true;
       save();
       syncUI();
-      setText('rcTotal', `+${formatGold(amount * 2)} 🪙`);
+      setHtml('rcTotal', `+${formatGold(amount * 2)} ${COIN_IC}`);
       syncDoubleGoldBtn();
       sfx.goblinKill();
     });
@@ -3021,9 +3043,9 @@ const actions: Record<string, () => void> = {
           save();
           syncUI();
           sfx.goblinKill();
-          showToast('💎 파워젬이 가득 충전되었습니다! (3/3)');
+          showToast('💎 Power Gems fully refilled! (3/3)');
         } else if (res.reason === 'disabled') {
-          showToast('📺 광고 충전 기능은 곧 오픈됩니다! (5분마다 1개 자동 충전)');
+          showToast('📺 Ad refills are coming soon! (+1 every 5 min)');
         }
       })
       .finally(() => {
@@ -3034,7 +3056,7 @@ const actions: Record<string, () => void> = {
     if (globalInfGemBusy) return;
     let pin = sessionStorage.getItem(DEV_ADMIN_PIN_KEY) ?? '';
     if (!pin) {
-      pin = window.prompt('전체 이용자 파워젬 무한 모드를 변경하려면 관리자 비밀번호를 입력하세요:') ?? '';
+      pin = window.prompt('Enter the admin password to toggle global infinite Power Gems:') ?? '';
       if (!pin) return;
     }
     const targetEnabled = !globalInfiniteGems;
@@ -3048,14 +3070,14 @@ const actions: Record<string, () => void> = {
           lastGlobalInfGemFetchAt = Date.now();
           syncGemUI();
           syncDevUI();
-          showToast(targetEnabled ? '🌐 전체 이용자 파워젬 무한 모드 ON!' : '🌐 전체 이용자 파워젬 무한 모드 OFF!');
+          showToast(targetEnabled ? '🌐 Global infinite Power Gems ON!' : '🌐 Global infinite Power Gems OFF!');
         } else if (res.reason === 'auth') {
           sessionStorage.removeItem(DEV_ADMIN_PIN_KEY);
-          showToast('❌ 관리자 비밀번호가 올바르지 않습니다.');
+          showToast('❌ Wrong admin password.');
         } else if (res.reason === 'missing_rpc') {
-          showToast('⚠️ Supabase에 set_global_infinite_gems RPC를 먼저 등록해 주세요.');
+          showToast('⚠️ Register the set_global_infinite_gems RPC first.');
         } else {
-          showToast('⚠️ 서버 연결 실패 (잠시 후 다시 시도해 주세요)');
+          showToast('⚠️ Server unavailable (try again later)');
         }
       })
       .finally(() => {
@@ -3071,7 +3093,7 @@ const actions: Record<string, () => void> = {
     save();
     syncUI();
     syncDevUI();
-    showToast('💎 파워젬 풀충전 (3/3)');
+    showToast('💎 Power Gems full (3/3)');
   },
   devGemZero: () => {
     enterDevSandbox(S);
@@ -3082,7 +3104,7 @@ const actions: Record<string, () => void> = {
     save();
     syncUI();
     syncDevUI();
-    showToast('💎 파워젬 0으로 설정 (5분 타이머 시작)');
+    showToast('💎 Power Gems set to 0 (5-min timer started)');
   },
   codexTabBoss: () => {
     codexTab = 'boss';
@@ -3107,7 +3129,7 @@ const actions: Record<string, () => void> = {
     } catch {
       // ignore storage errors
     }
-    showToast('💡 기믹 안내 팝업이 초기화되어 다시 표시됩니다!');
+    showToast('💡 Battlefield tips will show again!');
   },
   openLeaderboard: () => {
     // CrazyGames build: no remote ranking. Route to the local personal-record (Codex stats) tab.
@@ -3135,12 +3157,12 @@ const actions: Record<string, () => void> = {
     const nickInput = $id('lbNickInput') as HTMLInputElement | null;
     const raw = nickInput?.value ?? '';
     if (!raw.trim()) {
-      showToast('⚠️ 1~12자의 지휘관 이름을 입력해주세요.');
+      showToast('⚠️ Enter a commander name (1-12 chars).');
       return;
     }
     const updated = setPlayerNickname(raw);
     if (nickInput) nickInput.value = updated.name;
-    showToast('✅ 지휘관 이름이 변경되었습니다!');
+    showToast('✅ Commander name updated!');
     void submitScore(S.unlocked, totalStars(S), 0).then(() => renderLeaderboard());
   },
   gimmickStart: () => {
@@ -3272,13 +3294,13 @@ const actions: Record<string, () => void> = {
       const note = $id('pauseGemNote');
       if (note) {
         if (globalInfiniteGems) {
-          note.textContent = '♾️ 이벤트 · 파워젬 무한 적용중 (무소모)';
+          note.textContent = '♾️ Event · infinite Power Gems (no cost)';
           note.className = 'pause-gem-note is-safe';
         } else if (battleScene.getBattleTimeSec() > GEM_PENDING_SEC) {
-          note.textContent = '⚠️ 3초 이후 후퇴/재시작 시 파워젬 1개 소모';
+          note.textContent = '⚠️ Retreat/restart after 3s costs 1 Power Gem';
           note.className = 'pause-gem-note is-warn';
         } else {
-          note.textContent = '✅ 3초 이내 후퇴/재시작은 파워젬 무소모';
+          note.textContent = '✅ Retreat/restart within 3s is free';
           note.className = 'pause-gem-note is-safe';
         }
       }
@@ -3327,7 +3349,7 @@ const actions: Record<string, () => void> = {
       syncUI();
       showStageSelect(false);
       actions.openGemModal();
-      showToast('💎 파워젬을 모두 소모했습니다!');
+      showToast('💎 You are out of Power Gems!');
       return;
     }
     launchBattleNow();
@@ -3368,12 +3390,12 @@ const actions: Record<string, () => void> = {
     const refund = calcUpgradeRefund(S);
     if (refund <= 0) {
       disarmUpgradeReset();
-      showToast('초기화할 강화 내역이 없습니다.');
+      showToast('No upgrades to reset.');
       return;
     }
     if (!resetArm) {
       resetArm = true;
-      setText('btnReset', `한번 더 (+${formatGold(refund)}🪙 환급)`);
+      setText('btnReset', `Tap again (+${formatGold(refund)} Gold refund)`);
       return;
     }
     const refunded = resetUpgradesWithRefund(S);
@@ -3381,7 +3403,7 @@ const actions: Record<string, () => void> = {
     save();
     battleScene.startDemo(S.stage);
     syncUI();
-    showToast(`🔄 강화 초기화 완료! +${formatGold(refunded)}🪙 전액 환급!`);
+    showToast(`🔄 Upgrades reset! +${formatGold(refunded)} Gold fully refunded!`);
   },
   applyUpdateNow: () => {
     if (!pendingUpdateVer || updateReloading) return;
@@ -3460,7 +3482,7 @@ const actions: Record<string, () => void> = {
     pendingGimmickKeys = pending;
     hideIconPopover();
 
-    setText('gmModalTitle', `STAGE ${S.stage} · 전장 기믹 안내`);
+    setText('gmModalTitle', `STAGE ${S.stage} · Battlefield Briefing`);
     $id('gmModalNew')?.classList.toggle('hidden', !newMilestone);
     const listEl = $id('gmModalList');
     if (listEl) {
@@ -3493,7 +3515,7 @@ const actions: Record<string, () => void> = {
         showToast('🛡️ Beginner Protection: no power gem lost (Stage 1-3)');
       } else {
         consumePowerGem(S);
-        showToast('💎 중도 후퇴로 파워젬 1개가 소모되었습니다.');
+        showToast('💎 Retreating cost 1 Power Gem.');
       }
     }
     clearTimers();
@@ -3601,7 +3623,7 @@ const actions: Record<string, () => void> = {
     save();
     syncUI();
     syncDevUI();
-    showToast('💰 +100K 골드 지급');
+    showToast('💰 +100K Gold');
   },
   devGold10m: () => {
     enterDevSandbox(S);
@@ -3609,7 +3631,7 @@ const actions: Record<string, () => void> = {
     save();
     syncUI();
     syncDevUI();
-    showToast('💰 +10M 골드 지급');
+    showToast('💰 +10M Gold');
   },
   devGoldInf: () => {
     enterDevSandbox(S);
@@ -3617,7 +3639,7 @@ const actions: Record<string, () => void> = {
     save();
     syncUI();
     syncDevUI();
-    showToast('♾️ 무한 골드 적용');
+    showToast('♾️ Infinite Gold');
   },
   devStageGo: () => {
     const inp = $id('devStageInput') as HTMLInputElement | null;
@@ -3634,7 +3656,7 @@ const actions: Record<string, () => void> = {
     S.rubies += 1000;
     save();
     syncUI();
-    showToast('♦️ 루비 +1,000');
+    showToast('+1,000 Royal Rubies');
   },
   devAllMax: () => {
     enterDevSandbox(S);
@@ -3656,7 +3678,7 @@ const actions: Record<string, () => void> = {
     battleScene.startDemo(S.stage);
     syncUI();
     syncDevUI();
-    showToast('🔥 올 MAX 풀강 적용!');
+    showToast('🔥 Everything maxed!');
   },
   devMaxStars: () => {
     enterDevSandbox(S);
@@ -3666,7 +3688,7 @@ const actions: Record<string, () => void> = {
     save();
     syncUI();
     syncDevUI();
-    showToast(`⭐ ST 1~${S.unlocked} 전 스테이지 3별 달성!`);
+    showToast(`⭐ 3 stars on ST 1-${S.unlocked}!`);
   },
   devWin: () => {
     enterDevSandbox(S);
@@ -3684,14 +3706,14 @@ const actions: Record<string, () => void> = {
     enterDevSandbox(S);
     battleScene.devSpawnWaveBoss();
     syncDevUI();
-    showToast('👹 최종 보스 소환!');
+    showToast('👹 Final boss summoned!');
   },
   devToggleGod: () => {
     enterDevSandbox(S);
     const next = !battleScene.getDevGodMode();
     battleScene.setDevGodMode(next);
     syncDevUI();
-    showToast(next ? '🛡️ 무적 모드 ON' : '🛡️ 무적 모드 OFF');
+    showToast(next ? '🛡️ God mode ON' : '🛡️ God mode OFF');
   },
   devRestore: () => {
     const restored = restoreDevBackup();
@@ -3704,13 +3726,13 @@ const actions: Record<string, () => void> = {
     battleScene.startDemo(S.stage);
     syncUI();
     syncDevUI();
-    showToast('↩️ 정상 세이브로 복원되었습니다!');
+    showToast('↩️ Original save restored!');
   },
   devHardReset: () => {
     if (!devHardResetArm) {
       devHardResetArm = true;
       syncDevUI();
-      showToast('⚠️ 한번 더 누르면 내 기기 기록이 완전 초기화됩니다.');
+      showToast('⚠️ Press again to wipe all data on this device.');
       return;
     }
     clearAllLocalData(SAVE_KEY);
@@ -3722,7 +3744,7 @@ const actions: Record<string, () => void> = {
     battleScene.startDemo(1);
     syncUI();
     syncDevUI();
-    showToast('💣 내 기기 기록이 완전 초기화되었습니다!');
+    showToast('💣 All data on this device was wiped!');
   },
 };
 
@@ -3733,13 +3755,13 @@ function syncDevUI(): void {
   const gInfBtn = $id('btnDevGlobalInfGems');
   if (gInfBtn) {
     if (globalInfGemBusy) {
-      gInfBtn.textContent = '🌐 서버 반영 중...';
+      gInfBtn.textContent = '🌐 Syncing…';
       gInfBtn.className = 'b-off';
     } else if (globalInfiniteGems) {
-      gInfBtn.textContent = '🌐 전체 유저 파워젬 무한: ON (활성)';
+      gInfBtn.textContent = '🌐 Global infinite gems: ON';
       gInfBtn.className = 'b-gold';
     } else {
-      gInfBtn.textContent = '🌐 전체 유저 파워젬 무한: OFF';
+      gInfBtn.textContent = '🌐 Global infinite gems: OFF';
       gInfBtn.className = 'b-off';
     }
   }
@@ -3750,14 +3772,14 @@ function syncDevUI(): void {
   const badge = $id('devSandboxBadge');
   if (badge) {
     const active = isDevSandbox();
-    badge.textContent = active ? '🧪 테스트 모드 활성 (리더보드 전송 차단됨)' : '🔒 샌드박스 대기';
+    badge.textContent = active ? '🧪 Test mode active (score sync blocked)' : '🔒 Sandbox idle';
     badge.classList.toggle('is-active', active);
   }
 
   const godBtn = $id('btnDevGod');
   if (godBtn) {
     const god = battleScene.getDevGodMode();
-    godBtn.textContent = god ? '🛡️ 무적 ON' : '🛡️ 무적 OFF';
+    godBtn.textContent = god ? '🛡️ God ON' : '🛡️ God OFF';
     godBtn.className = god ? 'b-gold' : 'b-off';
   }
 
@@ -3768,7 +3790,7 @@ function syncDevUI(): void {
 
   const hrBtn = $id('btnDevHardReset');
   if (hrBtn) {
-    hrBtn.textContent = devHardResetArm ? '⚠️ 한번 더 누르면 초기화' : '💣 내 기기 완전 하드리셋';
+    hrBtn.textContent = devHardResetArm ? '⚠️ Press again to reset' : '💣 Hard reset this device';
   }
 }
 
@@ -3783,7 +3805,7 @@ function applyDevStage(rawStage: number): void {
   battleScene.startDemo(S.stage);
   syncUI();
   syncDevUI();
-  showToast(`🎯 STAGE ${targetSt}로 이동했습니다!`);
+  showToast(`🎯 Jumped to STAGE ${targetSt}!`);
 }
 
 let devTapTimes: number[] = [];
@@ -3842,7 +3864,7 @@ let snipeSuppressClickUntil = 0;
         battleScene.fireSnipeAt(cur.slotIdx, pt.x, pt.y, true);
       } else {
         battleScene.cancelSnipeAim();
-        showToast('🎯 저격 조준 취소');
+        showToast('🎯 Snipe cancelled');
       }
     }
     ses = null;
@@ -3961,7 +3983,7 @@ document.addEventListener('click', (e) => {
       save();
       syncUI();
       sfx.goblinKill();
-      showToast(`${dqBtn.dataset.dailyBonus ? '🎁 완주 상자' : '📋 미션 완료'}! ♦️ +${formatCompactNum(r.rubies)} · 🪙 +${formatCompactNum(r.gold)}`);
+      showToast(`${dqBtn.dataset.dailyBonus ? '🎁 Completion chest' : '📋 Mission complete'}! +${formatCompactNum(r.rubies)} Royal Rubies · +${formatCompactNum(r.gold)} Gold`);
     } else {
       renderDailyModal();
     }
@@ -4283,13 +4305,13 @@ window.setInterval(syncGemUI, 1000);
 window.setInterval(() => void refreshGlobalInfiniteGems(false, true), 60_000);
 void refreshGlobalInfiniteGems(true, false);
 if (bootOfflineRecovered > 0) {
-  showToast(`💎 자리를 비운 동안 파워젬 +${bootOfflineRecovered} 충전! (${S.powerGems}/${MAX_POWER_GEMS})`);
+  showToast(`💎 +${bootOfflineRecovered} Power Gems recharged while you were away! (${S.powerGems}/${MAX_POWER_GEMS})`);
 } else if (f5GemDeducted) {
-  showToast('💎 이전 전투 비정상 종료로 파워젬 1개가 차감되었습니다.');
+  showToast('💎 Your last battle ended unexpectedly: 1 Power Gem used.');
 }
 {
   const bootToasts: string[] = [];
-  if (bootRubyRetro > 0) bootToasts.push(`♦️ 기존 별점 보너스 +${formatCompactNum(bootRubyRetro)} 루비 소급 지급!`);
+  if (bootRubyRetro > 0) bootToasts.push(`Star bonus: +${formatCompactNum(bootRubyRetro)} Royal Rubies granted!`);
   const hadGemToast = bootOfflineRecovered > 0 || f5GemDeducted;
   let delay = hadGemToast ? 2400 : 0;
   for (const msg of bootToasts) {
@@ -4313,6 +4335,6 @@ void fetchRemoteResetEpoch().then((remoteEpoch) => {
     battleScene.startDemo(1);
     syncUI();
     syncDevUI();
-    showToast('🔄 새 시즌 초기화가 적용되었습니다! (ST 1)');
+    showToast('🔄 New season reset applied! (ST 1)');
   }
 });
