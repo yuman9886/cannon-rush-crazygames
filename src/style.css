@@ -3963,3 +3963,16 @@ button .ui-ic {
   height: 28px;
   vertical-align: middle;
 }
+
+/* Gold pill: center the coin artwork against the number */
+.gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gold-pill .ui-ic,
+.ruby-bar .ui-ic,
+.daily-btn .ui-ic {
+  vertical-align: middle;
+}
