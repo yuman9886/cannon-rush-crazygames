@@ -69,6 +69,12 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'tile-2', path: 'assets/maps/tile-2.webp', displayH: 108 },
   { key: 'tile-3', path: 'assets/maps/tile-3.webp', displayH: 108 },
   { key: 'tile-4', path: 'assets/maps/tile-4.webp', displayH: 108 },
+  // Hand-painted full battlefields (5, ti 0..4)
+  { key: 'map-0', path: 'assets/maps/map-0.webp', displayH: 760 },
+  { key: 'map-1', path: 'assets/maps/map-1.webp', displayH: 760 },
+  { key: 'map-2', path: 'assets/maps/map-2.webp', displayH: 760 },
+  { key: 'map-3', path: 'assets/maps/map-3.webp', displayH: 760 },
+  { key: 'map-4', path: 'assets/maps/map-4.webp', displayH: 760 },
   // Stage full backdrops (5)
   { key: 'bg-0', path: 'assets/maps/bg-0.webp', displayH: 760 },
   { key: 'bg-1', path: 'assets/maps/bg-1.webp', displayH: 760 },

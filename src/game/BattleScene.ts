@@ -1549,7 +1549,8 @@ export class BattleScene extends Phaser.Scene {
     const srcTi = ti === 7 ? 3 : ti === 5 ? 2 : ti === 6 ? 1 : ti;
     const tileImg = getCustomImage(this, `tile-${srcTi}`);
     const backdropImg = getCustomImage(this, `bg-${srcTi}`);
-    drawBgMap(tex.getContext(), ti, tileImg, backdropImg, hasCustomAsset('prop-throne'));
+    const fullMapImg = ti >= 0 && ti <= 4 ? getCustomImage(this, `map-${ti}`) : null;
+    drawBgMap(tex.getContext(), ti, tileImg, backdropImg, hasCustomAsset('prop-throne'), fullMapImg);
     tex.refresh();
   }
 

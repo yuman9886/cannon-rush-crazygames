@@ -401,14 +401,44 @@ export function draw3DWallStrip(
 }
 
 
+/** Perspective breach line (BREACH_Y): defense line the red army must not cross. */
+function drawBreachLine(bgCtx: CanvasRenderingContext2D, ti: number): void {
+  const wbBr = wallBounds(ti, BREACH_Y);
+  const pBrL = projectPoint(wbBr[0] + 4, BREACH_Y);
+  const pBrR = projectPoint(wbBr[1] - 4, BREACH_Y);
+  bgCtx.strokeStyle = 'rgba(239,68,68,0.28)';
+  bgCtx.lineWidth = 7;
+  bgCtx.beginPath();
+  bgCtx.moveTo(pBrL.x, pBrL.y);
+  bgCtx.lineTo(pBrR.x, pBrR.y);
+  bgCtx.stroke();
+  bgCtx.strokeStyle = 'rgba(248,113,113,0.92)';
+  bgCtx.setLineDash([8, 6]);
+  bgCtx.lineWidth = 2.4;
+  bgCtx.beginPath();
+  bgCtx.moveTo(pBrL.x, pBrL.y);
+  bgCtx.lineTo(pBrR.x, pBrR.y);
+  bgCtx.stroke();
+  bgCtx.setLineDash([]);
+}
+
 export function drawBgMap(
   ctx: CanvasRenderingContext2D,
   ti: number,
   floorTileImg?: HTMLImageElement | null,
   backdropImg?: HTMLImageElement | null,
   hasThroneSprite = false,
+  fullMapImg?: HTMLImageElement | null,
 ): void {
   const bgCtx = ctx;
+
+  // Hand-painted full battlefield (ti 0..4): one image replaces backdrop, road, cliffs, walls and bays.
+  // Special modes (ti 5..7) and missing images fall through to the procedural renderer below.
+  if (fullMapImg && ti >= 0 && ti <= 4) {
+    bgCtx.drawImage(fullMapImg, 0, 0, W, H);
+    drawBreachLine(bgCtx, ti);
+    return;
+  }
 
   if (backdropImg) {
     const iw = backdropImg.width || W;
@@ -1255,25 +1285,7 @@ export function drawBgMap(
   }
 
   // 9. Perspective Breach Line (BREACH_Y) — ti === 6 uses HERO_WALL_Y instead
-  if (ti !== 6) {
-    const wbBr = wallBounds(ti, BREACH_Y);
-    const pBrL = projectPoint(wbBr[0] + 4, BREACH_Y);
-    const pBrR = projectPoint(wbBr[1] - 4, BREACH_Y);
-    bgCtx.strokeStyle = 'rgba(239,68,68,0.28)';
-    bgCtx.lineWidth = 7;
-    bgCtx.beginPath();
-    bgCtx.moveTo(pBrL.x, pBrL.y);
-    bgCtx.lineTo(pBrR.x, pBrR.y);
-    bgCtx.stroke();
-    bgCtx.strokeStyle = 'rgba(248,113,113,0.92)';
-    bgCtx.setLineDash([8, 6]);
-    bgCtx.lineWidth = 2.4;
-    bgCtx.beginPath();
-    bgCtx.moveTo(pBrL.x, pBrL.y);
-    bgCtx.lineTo(pBrR.x, pBrR.y);
-    bgCtx.stroke();
-    bgCtx.setLineDash([]);
-  }
+  if (ti !== 6) drawBreachLine(bgCtx, ti);
 
   // 10. Player Cannon Rail Track at CAN_Y
   const pCanL1 = projectPoint(60, CAN_Y - 12);
