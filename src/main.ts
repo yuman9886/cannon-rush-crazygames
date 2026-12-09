@@ -163,7 +163,7 @@ import {
   cgClearBanner,
   isCgAdActive,
 } from './game/crazySdk';
-import { setAdLifecycleHooks, requestMidgameAd, MIDGAME_MIN_STAGE } from './game/ads';
+import { setAdLifecycleHooks } from './game/ads';
 
 let pendingUpdateVer: string | null = null;
 let updateReloading = false;
@@ -2898,7 +2898,6 @@ function launchBattleNow(): void {
 }
 
 let adRefillBusy = false;
-let midgameBusy = false;
 
 const actions: Record<string, () => void> = {
   adRevive: () => {
@@ -3563,20 +3562,10 @@ const actions: Record<string, () => void> = {
       actions.openGemModal();
       return;
     }
-    if (midgameBusy) return;
     const won = lastWin;
-    const clearedStage = S.stage;
     lastWin = false;
     if (won) S.stage = Math.min(S.unlocked, S.stage + 1);
     save();
-    if (won && clearedStage >= MIDGAME_MIN_STAGE) {
-      midgameBusy = true;
-      void requestMidgameAd(clearedStage).finally(() => {
-        midgameBusy = false;
-        actions.startGame();
-      });
-      return;
-    }
     actions.startGame();
   },
   modalUpgrade: () => {

@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <title>Cannon Rush — Crowd Battle</title>
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://yuman9886.github.io/Mini-Game-tug-of-war-/" />
   <meta property="og:title" content="Cannon Rush: Crowd Battle" />
   <meta name="description" content="Fire your cannon through multiplier gates, grow a massive army and smash the enemy lines!" />
   <meta property="og:description" content="Fire your cannon through multiplier gates, grow a massive army and smash the enemy lines!" />
-  <meta property="og:image" content="https://yuman9886.github.io/Mini-Game-tug-of-war-/assets/ui/og-thumb.jpg" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
@@ -50,7 +48,7 @@
             <button type="button" id="btnDevHud" data-act="openDev" class="b-red hidden" style="padding:4px 7px;font-size:10.5px" title="Dev tools">🛠️</button>
             <span id="hudStage" class="chip b-gold">ST 1</span>
           </div>
-          <div class="gold-pill"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> <span id="hudGold">0</span></div>
+          <div class="gold-pill"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> <span id="hudGold">0</span></div>
         </div>
         <div id="fuseTrack"><div id="fuseRope"><span id="fuseSpark"></span></div></div>
         <div id="hudCards" class="hidden"></div>
@@ -98,12 +96,12 @@
           <div style="font-size:18px;font-weight:900;text-shadow:0 2px 0 #261409;line-height:1.1">Cannon Rush</div>
         </div>
         <div class="top-bar-right">
-          <div class="gold-pill"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> <span id="lobbyGold">0</span></div>
+          <div class="gold-pill"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> <span id="lobbyGold">0</span></div>
           <div class="gold-pill portal-stars">⭐ <span id="portalStars">0</span></div>
           <div class="top-bar-icons">
             <button type="button" id="btnDevLobby" data-act="openDev" class="medallion hidden" title="Dev tools">🛠️</button>
             <button type="button" data-act="openLeaderboard" class="lb-top-btn" title="My records">
-              <span class="lb-top-ic"><img class="ui-ic ui-ic-rank" src="/assets/ui/icon-rank.webp" alt="" /></span>
+              <span class="lb-top-ic"><img class="ui-ic ui-ic-rank" src="./assets/ui/icon-rank.webp" alt="" /></span>
               <span class="lb-top-lbl">Records</span>
             </button>
             <button type="button" id="btnLobbyMute" data-act="toggleMute" class="medallion" title="Sound on/off">🔊</button>
@@ -114,10 +112,10 @@
       <div class="gem-bar-row">
         <div class="lobby-top-left">
           <button type="button" id="rubyBar" data-act="openShop" class="ruby-bar" title="Royal Rubies">
-            <span class="ruby-bar-icon"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /></span><span id="lobbyRubies">0</span>
+            <span class="ruby-bar-icon"><img class="ui-ic" src="./assets/ui/icon-ruby.webp" alt="" /></span><span id="lobbyRubies">0</span>
           </button>
           <button type="button" id="dailyBtn" data-act="openDaily" class="daily-btn" title="Daily check-in & missions">
-            <img class="ui-ic ui-ic-daily" src="/assets/ui/icon-daily.webp" alt="" /> Daily<span id="dailyBadge" class="daily-badge hidden">0</span>
+            <img class="ui-ic ui-ic-daily" src="./assets/ui/icon-daily.webp" alt="" /> Daily<span id="dailyBadge" class="daily-badge hidden">0</span>
           </button>
         </div>
         <button type="button" id="gemBar" data-act="openGemModal" class="gem-bar" title="Power Gems">
@@ -138,7 +136,7 @@
         <div class="home-cta-wrap">
           <div class="home-cta-pills">
             <div id="homeLatestBadge" class="home-stage-pill">STAGE 1</div>
-            <button type="button" data-act="openLeaderboard" class="home-rank-chip"><img class="ui-ic" src="/assets/ui/icon-rank.webp" alt="" /> My Records ›</button>
+            <button type="button" data-act="openLeaderboard" class="home-rank-chip"><img class="ui-ic" src="./assets/ui/icon-rank.webp" alt="" /> My Records ›</button>
           </div>
           <div class="home-cta-frame">
             <button type="button" id="btnHomePlay" data-act="playLatest" class="b-gold home-cta-btn">
@@ -225,34 +223,34 @@
           <div id="upgPaneStat" style="display:flex;flex-direction:column;gap:7px">
             <div class="well row" style="padding:8px 9px">
               <div><div style="font-size:12.5px;font-weight:800">🏃 March Speed <span id="lv_march" style="color:#93c5fd">Lv.1</span></div><div id="desc_march" style="font-size:10px;color:#d6b28d">Troop speed +3.0% (diminishing · max Lv.15)</div></div>
-              <button type="button" id="buy_march" data-act="upgMarch" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 90</button>
+              <button type="button" id="buy_march" data-act="upgMarch" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 90</button>
             </div>
             <div id="row_chargeCrit" class="well row is-awakened-upg hidden" style="padding:8px 9px">
               <div><div style="font-size:12.5px;font-weight:800">⚔️ Charge Crit <span id="lv_chargeCrit" style="color:#fde047">Lv.0/10</span></div><div id="desc_chargeCrit" style="font-size:10px;color:#fde68a">First-hit crit 0% (×1.8) · hero move/attack speed +0.0%</div></div>
-              <button type="button" id="buy_chargeCrit" data-act="upgChargeCrit" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 4,500</button>
+              <button type="button" id="buy_chargeCrit" data-act="upgChargeCrit" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 4,500</button>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div><div style="font-size:12.5px;font-weight:800"><span id="title_multi">👥 Multi-shot</span> <span id="lv_multi" style="color:#93c5fd">Lv.1</span></div><div id="desc_multi" style="font-size:10px;color:#d6b28d">Multi-shot chance +8% (now 0% · max Lv.20)</div></div>
-              <button type="button" id="buy_multi" data-act="upgMulti" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 95</button>
+              <button type="button" id="buy_multi" data-act="upgMulti" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 95</button>
             </div>
             <div id="row_eliteGuard" class="well row is-awakened-upg hidden" style="padding:8px 9px">
               <div><div style="font-size:12.5px;font-weight:800">👑 Elite Guard Call <span id="lv_eliteGuard" style="color:#fde047">Lv.0/10</span></div><div id="desc_eliteGuard" style="font-size:10px;color:#fde68a">0% chance per shot to deploy a 2× HP, +15% speed elite</div></div>
-              <button type="button" id="buy_eliteGuard" data-act="upgEliteGuard" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 8,500</button>
+              <button type="button" id="buy_eliteGuard" data-act="upgEliteGuard" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 8,500</button>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div><div style="font-size:12.5px;font-weight:800">🪓 Prop Damage <span id="lv_rope" style="color:#93c5fd">Lv.1</span></div><div id="desc_rope" style="font-size:10px;color:#d6b28d">Damage to ropes, turrets, shrines & bombs +25%</div></div>
-              <button type="button" id="buy_rope" data-act="upgRope" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 95</button>
+              <button type="button" id="buy_rope" data-act="upgRope" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 95</button>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div><div style="font-size:12.5px;font-weight:800">👑 Loot Bonus <span id="lv_gold" style="color:#93c5fd">Lv.1</span></div><div id="desc_gold" style="font-size:10px;color:#d6b28d">Gold from kills +13%</div></div>
-              <button type="button" id="buy_gold" data-act="upgGold" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 90</button>
+              <button type="button" id="buy_gold" data-act="upgGold" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 90</button>
             </div>
             <div class="well row" style="padding:8px 9px">
               <div>
                 <div style="font-size:12.5px;font-weight:800">🛡️ Troop Armor <span id="lv_soldierHp" style="color:#93c5fd">Lv.1/10</span></div>
                 <div id="desc_soldierHp" style="font-size:10px;color:#d6b28d">Base troop HP +1 (now HP 1 · heavy troops HP 2)</div>
               </div>
-              <button type="button" id="buy_soldierHp" data-act="upgSoldierHp" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 22,000</button>
+              <button type="button" id="buy_soldierHp" data-act="upgSoldierHp" class="b-gold" style="padding:7px 10px;font-size:11.5px;min-width:82px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 22,000</button>
             </div>
 
             <div id="masterySection" class="mastery-section">
@@ -277,21 +275,21 @@
                     <div style="font-size:12px;font-weight:800">⚔️ Legion Firepower <span id="lv_m_atk" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
                     <div id="desc_m_atk" style="font-size:10px;color:#e9d5ff">All damage +0.0% (next +2.0%)</div>
                   </div>
-                  <button type="button" id="buy_m_atk" data-act="upgMastery_atk" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 30K</button>
+                  <button type="button" id="buy_m_atk" data-act="upgMastery_atk" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 30K</button>
                 </div>
                 <div class="well row mastery-row" style="padding:7px 8px">
                   <div style="flex:1;min-width:0">
                     <div style="font-size:12px;font-weight:800">🛡️ Royal Armor <span id="lv_m_hp" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
                     <div id="desc_m_hp" style="font-size:10px;color:#e9d5ff">Troop & hero toughness +0.0% (next +2.2%)</div>
                   </div>
-                  <button type="button" id="buy_m_hp" data-act="upgMastery_hp" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 30K</button>
+                  <button type="button" id="buy_m_hp" data-act="upgMastery_hp" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 30K</button>
                 </div>
                 <div class="well row mastery-row" style="padding:7px 8px">
                   <div style="flex:1;min-width:0">
                     <div style="font-size:12px;font-weight:800">💰 Imperial Tax <span id="lv_m_gold" style="color:#fde047">Lv.0</span> <span class="mastery-inf">∞</span></div>
                     <div id="desc_m_gold" style="font-size:10px;color:#e9d5ff">All Gold earned +0.0% (next +2.5%)</div>
                   </div>
-                  <button type="button" id="buy_m_gold" data-act="upgMastery_gold" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 30K</button>
+                  <button type="button" id="buy_m_gold" data-act="upgMastery_gold" class="b-gold" style="padding:7px 8px;font-size:11px;min-width:86px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 30K</button>
                 </div>
               </div>
             </div>
@@ -310,7 +308,7 @@
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
                 <button type="button" id="btnCannon_royal" data-act="cannon_royal" class="b-blue" style="padding:6px 8px;font-size:11px">Equipped</button>
-                <button type="button" id="upgCannon_royal" data-act="upgCannon_royal" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 320</button>
+                <button type="button" id="upgCannon_royal" data-act="upgCannon_royal" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 320</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
@@ -319,8 +317,8 @@
                 <div id="descCannon_frost" style="font-size:10px;color:#d6b28d;margin-top:1px">Fires frost troops · AoE freeze-slow on death</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnCannon_frost" data-act="cannon_frost" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,800</button>
-                <button type="button" id="upgCannon_frost" data-act="upgCannon_frost" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 550</button>
+                <button type="button" id="btnCannon_frost" data-act="cannon_frost" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 1,800</button>
+                <button type="button" id="upgCannon_frost" data-act="upgCannon_frost" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 550</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
@@ -329,8 +327,8 @@
                 <div id="descCannon_siege" style="font-size:10px;color:#d6b28d;margin-top:1px">2× HP heavy troops · smash props/castle · fiery blast on kill</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnCannon_siege" data-act="cannon_siege" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 6,500</button>
-                <button type="button" id="upgCannon_siege" data-act="upgCannon_siege" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 900</button>
+                <button type="button" id="btnCannon_siege" data-act="cannon_siege" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 6,500</button>
+                <button type="button" id="upgCannon_siege" data-act="upgCannon_siege" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 900</button>
               </div>
             </div>
           </div>
@@ -348,7 +346,7 @@
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
                 <button type="button" id="btnHero_paladin" data-act="hero_paladin" class="b-blue" style="padding:6px 8px;font-size:11px">Equipped</button>
-                <button type="button" id="upgHero_paladin" data-act="upgHero_paladin" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 900</button>
+                <button type="button" id="upgHero_paladin" data-act="upgHero_paladin" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 900</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
@@ -357,8 +355,8 @@
                 <div id="descHero_archmage" style="font-size:10px;color:#d6b28d;margin-top:1px">Mid-range chain-lightning nuker · bonus dmg vs boss/elite</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_archmage" data-act="hero_archmage" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 22,000</button>
-                <button type="button" id="upgHero_archmage" data-act="upgHero_archmage" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,600</button>
+                <button type="button" id="btnHero_archmage" data-act="hero_archmage" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 22,000</button>
+                <button type="button" id="upgHero_archmage" data-act="upgHero_archmage" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 1,600</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
@@ -367,8 +365,8 @@
                 <div id="descHero_lancer" style="font-size:10px;color:#d6b28d;margin-top:1px">Fast piercing charge (boss/elite ×1.75) · %HP elite shockwave · ranged spear</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_lancer" data-act="hero_lancer" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> 500</button>
-                <button type="button" id="upgHero_lancer" data-act="upgHero_lancer" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,750</button>
+                <button type="button" id="btnHero_lancer" data-act="hero_lancer" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-ruby.webp" alt="" /> 500</button>
+                <button type="button" id="upgHero_lancer" data-act="upgHero_lancer" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 1,750</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
@@ -377,8 +375,8 @@
                 <div id="descHero_bannerman" style="font-size:10px;color:#d6b28d;margin-top:1px">Lasts 8.0s (drains) · periodic x2 clone aura · war-cry knockback & slow</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:84px">
-                <button type="button" id="btnHero_bannerman" data-act="hero_bannerman" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> 650</button>
-                <button type="button" id="upgHero_bannerman" data-act="upgHero_bannerman" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,900</button>
+                <button type="button" id="btnHero_bannerman" data-act="hero_bannerman" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-ruby.webp" alt="" /> 650</button>
+                <button type="button" id="upgHero_bannerman" data-act="upgHero_bannerman" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 1,900</button>
               </div>
             </div>
           </div>
@@ -393,51 +391,51 @@
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <img class="upg-sk-ic" src="/assets/ui/icon-sk-poison.webp" alt="" />
+              <img class="upg-sk-ic" src="./assets/ui/icon-sk-poison.webp" alt="" />
               <div style="flex:1;min-width:0">
                 <div style="font-size:12.5px;font-weight:800">Venom Cloud <span id="lvSkill_poison" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_poison" style="font-size:10px;color:#93c5fd">Locked</span></div>
                 <div id="descSkill_poison" style="font-size:10px;color:#d6b28d;margin-top:1px">Drops a venom bomb · 4s area damage over time · 16s CD</div>
                 <div id="evoDescSkill_poison" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_poison" data-act="skill_poison" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 500</button>
-                <button type="button" id="upgSkill_poison" data-act="upgSkill_poison" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 350</button>
+                <button type="button" id="btnSkill_poison" data-act="skill_poison" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 500</button>
+                <button type="button" id="upgSkill_poison" data-act="upgSkill_poison" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 350</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <img class="upg-sk-ic" src="/assets/ui/icon-sk-freeze.webp" alt="" />
+              <img class="upg-sk-ic" src="./assets/ui/icon-sk-freeze.webp" alt="" />
               <div style="flex:1;min-width:0">
                 <div style="font-size:12.5px;font-weight:800">Frost Nova <span id="lvSkill_freeze" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_freeze" style="font-size:10px;color:#93c5fd">Locked</span></div>
                 <div id="descSkill_freeze" style="font-size:10px;color:#d6b28d;margin-top:1px">Freezes all enemies 3.5s (-80% speed) + 1 dmg · 14s CD</div>
                 <div id="evoDescSkill_freeze" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_freeze" data-act="skill_freeze" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 3,000</button>
-                <button type="button" id="upgSkill_freeze" data-act="upgSkill_freeze" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 750</button>
+                <button type="button" id="btnSkill_freeze" data-act="skill_freeze" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 3,000</button>
+                <button type="button" id="upgSkill_freeze" data-act="upgSkill_freeze" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 750</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <img class="upg-sk-ic" src="/assets/ui/icon-sk-snipe.webp" alt="" />
+              <img class="upg-sk-ic" src="./assets/ui/icon-sk-snipe.webp" alt="" />
               <div style="flex:1;min-width:0">
                 <div style="font-size:12.5px;font-weight:800">Precision Snipe <span id="lvSkill_snipe" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_snipe" style="font-size:10px;color:#93c5fd">Locked</span></div>
                 <div id="descSkill_snipe" style="font-size:10px;color:#d6b28d;margin-top:1px">Drag to aim · bonus dmg vs elite/boss max HP · defuses Bomber Raiders</div>
                 <div id="evoDescSkill_snipe" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_snipe" data-act="skill_snipe" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 4,500</button>
-                <button type="button" id="upgSkill_snipe" data-act="upgSkill_snipe" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,000</button>
+                <button type="button" id="btnSkill_snipe" data-act="skill_snipe" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 4,500</button>
+                <button type="button" id="upgSkill_snipe" data-act="upgSkill_snipe" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 1,000</button>
               </div>
             </div>
             <div class="well row" style="padding:8px 9px">
-              <img class="upg-sk-ic" src="/assets/ui/icon-sk-meteor.webp" alt="" />
+              <img class="upg-sk-ic" src="./assets/ui/icon-sk-meteor.webp" alt="" />
               <div style="flex:1;min-width:0">
                 <div style="font-size:12.5px;font-weight:800">Meteor Storm <span id="lvSkill_meteor" class="hidden" style="color:#93c5fd">Lv.1</span> <span id="stSkill_meteor" style="font-size:10px;color:#93c5fd">Locked</span></div>
                 <div id="descSkill_meteor" style="font-size:10px;color:#d6b28d;margin-top:1px">4 giant meteors on the densest crowd (2× vs bosses) · 20s CD</div>
                 <div id="evoDescSkill_meteor" class="skill-evo-desc hidden"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;min-width:82px">
-                <button type="button" id="btnSkill_meteor" data-act="skill_meteor" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 5,000</button>
-                <button type="button" id="upgSkill_meteor" data-act="upgSkill_meteor" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> 1,200</button>
+                <button type="button" id="btnSkill_meteor" data-act="skill_meteor" class="b-gold" style="padding:6px 8px;font-size:11px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 5,000</button>
+                <button type="button" id="upgSkill_meteor" data-act="upgSkill_meteor" class="b-gold hidden" style="padding:5px 8px;font-size:10.5px">Upgrade <img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> 1,200</button>
               </div>
             </div>
           </div>
@@ -525,7 +523,7 @@
           <div class="rc-row"><span>Kill loot</span><span id="rcKillGold">+0</span></div>
           <div class="rc-row"><span>Clear / survival bonus</span><span id="rcClearGold">+0</span></div>
           <div class="rc-row" style="border-top:1.5px dashed rgba(255,255,255,.22);padding-top:6px;margin:0;color:#fde047;font-size:13.5px;font-weight:900"><span>Total Gold</span><span id="rcTotal">+0</span></div>
-          <div id="rcRubyRow" class="rc-row hidden" style="margin:5px 0 0;color:#fda4af;font-weight:900"><span><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> First-star Royal Rubies</span><span id="rcRuby">+0</span></div>
+          <div id="rcRubyRow" class="rc-row hidden" style="margin:5px 0 0;color:#fda4af;font-weight:900"><span><img class="ui-ic" src="./assets/ui/icon-ruby.webp" alt="" /> First-star Royal Rubies</span><span id="rcRuby">+0</span></div>
         </div>
         <button type="button" id="btnResDoubleGold" data-act="adDoubleGold" class="b-gold hidden" style="width:100%;padding:10px;font-size:12.5px;margin-bottom:8px">📺 Watch ad for 2× Gold</button>
         <button type="button" id="btnResMain" data-act="modalPrimary" class="b-gold" style="width:100%;padding:11px;font-size:14px;margin-bottom:8px">NEXT STAGE ▶</button>
@@ -564,7 +562,7 @@
         <div class="ribbon">🏆 Royal Feats</div>
         <div class="ach-top-bar">
           <span id="achSummary">0 tiers completed</span>
-          <button type="button" id="btnClaimAllAch" data-act="claimAllAchieve" class="b-gold" style="padding:6px 12px;font-size:11.5px"><img class="ui-ic" src="/assets/ui/icon-coin.webp" alt="" /> Claim all</button>
+          <button type="button" id="btnClaimAllAch" data-act="claimAllAchieve" class="b-gold" style="padding:6px 12px;font-size:11.5px"><img class="ui-ic" src="./assets/ui/icon-coin.webp" alt="" /> Claim all</button>
         </div>
         <div id="achList" class="ach-list"></div>
         <div class="ach-foot-btns">
@@ -579,7 +577,7 @@
         <div class="ribbon">🏪 Royal Shop</div>
         <div class="shop-top-bar">
           <span>Royal Rubies</span>
-          <span class="shop-ruby-amt"><img class="ui-ic" src="/assets/ui/icon-ruby.webp" alt="" /> <span id="shopRubies">0</span></span>
+          <span class="shop-ruby-amt"><img class="ui-ic" src="./assets/ui/icon-ruby.webp" alt="" /> <span id="shopRubies">0</span></span>
         </div>
         <div class="daily-tabs shop-tabs">
           <button type="button" id="btnShopTabCos" data-act="shopTabCos" class="b-gold">🎨 Cosmetics</button>
@@ -596,7 +594,7 @@
     <!-- Daily Check-in & Quest Modal -->
     <div id="dailyModal" class="modal-bg hidden" style="z-index:60">
       <div class="wood modal-box daily-modal-box">
-        <div class="ribbon"><img class="ui-ic ui-ic-daily" src="/assets/ui/icon-daily.webp" alt="" /> Daily Check-in &amp; Missions</div>
+        <div class="ribbon"><img class="ui-ic ui-ic-daily" src="./assets/ui/icon-daily.webp" alt="" /> Daily Check-in &amp; Missions</div>
         <div class="daily-tabs">
           <button type="button" id="btnDailyTabCheckin" data-act="dailyTabCheckin" class="b-gold">7-Day Check-in</button>
           <button type="button" id="btnDailyTabQuest" data-act="dailyTabQuest" class="b-off">📋 Daily Missions</button>

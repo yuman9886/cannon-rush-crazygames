@@ -1,7 +1,7 @@
 // Shared ad bridge.
-// AD_MODE 'crazygames' routes rewarded/midgame ads through the CrazyGames SDK v3 when it is available
+// AD_MODE 'crazygames' routes rewarded ads through the CrazyGames SDK v3 when it is available
 // ('crazygames' or 'local' environment). With no SDK (plain local dev) rewarded ads fall back to the
-// 3s simulated modal (#adSimModal); midgame ads are silently skipped.
+// 3s simulated modal (#adSimModal). No midgame (interstitial) ads are used.
 import { cgRequestAd, isCgSdkActive } from './crazySdk';
 
 export type AdPlacement = 'gem_refill' | 'battle_revive' | 'double_gold' | 'shop_ruby' | 'daily_checkin_2x';
@@ -109,28 +109,6 @@ export async function requestRewardedAd(placement: AdPlacement, _devSim?: boolea
     }
     // Pure local test environment without the SDK: simulated placeholder modal.
     return await runSimulatedAd(placement);
-  } finally {
-    adBusy = false;
-  }
-}
-
-// Midgame ads are conservative: only from ST 4+, only on the "Next stage" button after a win
-// (never after a declined revive), and at most once per cooldown window. Failures pass silently.
-export const MIDGAME_MIN_STAGE = 4;
-const MIDGAME_COOLDOWN_MS = 3 * 60_000;
-let lastMidgameAt = 0;
-
-export async function requestMidgameAd(clearedStage: number): Promise<void> {
-  if (AD_MODE !== 'crazygames' || !isCgSdkActive()) return;
-  if (clearedStage < MIDGAME_MIN_STAGE || adBusy) return;
-  const now = Date.now();
-  if (now - lastMidgameAt < MIDGAME_COOLDOWN_MS) return;
-  lastMidgameAt = now;
-  adBusy = true;
-  try {
-    await runSdkAd('midgame');
-  } catch {
-    // swallow: game flow must never stall on an ad
   } finally {
     adBusy = false;
   }
