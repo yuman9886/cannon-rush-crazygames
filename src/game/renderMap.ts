@@ -473,15 +473,10 @@ function drawSnowDivider(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w
 }
 
 /**
- * Theme 0 outer decorations around the field-0 road. Clipped to the area outside the road outline
- * (even-odd), sorted top to bottom so lower trees overlap higher ones for 2.5D depth.
+ * Theme 0 outer decorations around the field-0 road, drawn whole on top of the outline (anchored outside
+ * the road edge), sorted top to bottom so lower trees overlap higher ones for 2.5D depth.
  */
-function drawSnowFieldDecos(
-  ctx: CanvasRenderingContext2D,
-  d: SnowDecoImages,
-  edgeL: Array<{ x: number; y: number }>,
-  edgeR: Array<{ x: number; y: number }>,
-): void {
+function drawSnowFieldDecos(ctx: CanvasRenderingContext2D, d: SnowDecoImages): void {
   type Spot = { img: HTMLImageElement; x: number; y: number; h: number; flip: boolean };
   type Kind = 'single' | 'cluster' | 'pine' | 'rock';
   const pick: Record<Kind, [HTMLImageElement | null | undefined, number]> = {
@@ -540,14 +535,6 @@ function drawSnowFieldDecos(
   spots.sort((a, b) => a.y - b.y);
 
   ctx.save();
-  // Clip to everything outside the road polygon
-  ctx.beginPath();
-  ctx.rect(0, 0, W, H);
-  ctx.moveTo(edgeL[0].x, edgeL[0].y);
-  for (let i = 1; i < edgeL.length; i++) ctx.lineTo(edgeL[i].x, edgeL[i].y);
-  for (let i = edgeR.length - 1; i >= 0; i--) ctx.lineTo(edgeR[i].x, edgeR[i].y);
-  ctx.closePath();
-  ctx.clip('evenodd');
   for (const sp of spots) {
     const w = sp.h * (sp.img.width / Math.max(1, sp.img.height));
     ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
@@ -655,13 +642,13 @@ export function drawBgMap(
     bgCtx.lineJoin = 'round';
     strokeEdges('rgba(10, 15, 28, 0.24)', 20);
     bgCtx.restore();
-    if (ti === 0 && decoProps) drawSnowFieldDecos(bgCtx, decoProps, edgeL, edgeR);
     bgCtx.save();
     bgCtx.lineJoin = 'round';
     bgCtx.lineCap = 'round';
     strokeEdges('rgba(10, 15, 28, 0.34)', 8);
     strokeEdges('rgba(15, 23, 42, 0.72)', 2.6);
     bgCtx.restore();
+    if (ti === 0 && decoProps) drawSnowFieldDecos(bgCtx, decoProps);
     drawBreachLine(bgCtx, ti);
     return;
   }
