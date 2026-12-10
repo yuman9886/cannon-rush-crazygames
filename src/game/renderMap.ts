@@ -401,15 +401,12 @@ export function draw3DWallStrip(
 }
 
 
-/** Optional modular environment props baked into the static battlefield (theme 0: snow canyon). */
-/** Theme 0 outer-field decorations baked once around the field-0 road (never inside the road). */
-export interface SnowDecoImages {
-  pineCluster?: HTMLImageElement | null;
-  pine?: HTMLImageElement | null;
-  pineSingle?: HTMLImageElement | null;
-  rock?: HTMLImageElement | null;
-}
+/** Outer-field decoration images keyed by theme-local kind (e.g. pineSingle, tall, brazier). */
+export type FieldDecoImages = Record<string, HTMLImageElement | null | undefined>;
+/** @deprecated kept for compatibility: theme 0 decoration map. */
+export type SnowDecoImages = FieldDecoImages;
 
+/** Optional modular environment props baked into the static battlefield (theme 0: snow canyon). */
 export interface EnvPropImages {
   wallSnow?: HTMLImageElement | null;
   decoSnowPine?: HTMLImageElement | null;
@@ -472,34 +469,29 @@ function drawSnowDivider(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w
   ctx.restore();
 }
 
-/**
- * Theme 0 outer decorations around the field-0 road, drawn whole on top of the outline (anchored outside
- * the road edge), sorted top to bottom so lower trees overlap higher ones for 2.5D depth.
- */
-function drawSnowFieldDecos(ctx: CanvasRenderingContext2D, d: SnowDecoImages): void {
-  type Spot = { img: HTMLImageElement; x: number; y: number; h: number; flip: boolean };
-  type Kind = 'single' | 'cluster' | 'pine' | 'rock';
-  const pick: Record<Kind, [HTMLImageElement | null | undefined, number]> = {
-    single: [d.pineSingle, 90],
-    cluster: [d.pineCluster ?? d.pine, 105],
-    pine: [d.pine ?? d.pineSingle, 90],
-    rock: [d.rock, 84],
-  };
-  const spots: Spot[] = [];
-  // gap > 0: inner edge sits `gap` world units outside the wall; gap < 0: centred |gap| px from the canvas border
-  const add = (kind: Kind, side: -1 | 1, wy: number, gap: number, scale: number, flip: boolean) => {
-    const [img, baseH] = pick[kind];
-    if (!img) return;
-    const wb = wallBounds(0, wy);
-    const p = projectPoint(side < 0 ? wb[0] - Math.max(0, gap) : wb[1] + Math.max(0, gap), wy);
-    const h = baseH * scale * (p.s / 1.15);
-    const w = h * (img.width / Math.max(1, img.height));
-    const cx = gap < 0 ? (side < 0 ? -gap : W + gap) : p.x + side * w * 0.5;
-    if (cx + w * 0.5 < 0 || cx - w * 0.5 > W) return;
-    spots.push({ img, x: cx, y: p.y, h, flip });
-  };
-  // Hand-placed, deliberately asymmetric layout (left and right differ in kind, row, depth and size)
-  const left: Array<[Kind, number, number, number, boolean]> = [
+/** One outer decoration: [kind, world row, gap, scale, flipX].
+ * gap > 0: inner edge sits `gap` world units outside the wall; gap < 0: centred |gap| px from the canvas border. */
+type DecoSpot = [string, number, number, number, boolean];
+
+interface FieldDecoLayout {
+  /** kind -> [image keys in fallback order, base height px] */
+  kinds: Record<string, [string[], number]>;
+  shadow: string;
+  left: DecoSpot[];
+  right: DecoSpot[];
+}
+
+/** Per-theme hand-placed, deliberately asymmetric outer decoration layouts (never inside the road). */
+const FIELD_DECO_LAYOUTS: Record<number, FieldDecoLayout> = {
+  0: {
+    kinds: {
+      single: [['pineSingle'], 90],
+      cluster: [['pineCluster', 'pine'], 105],
+      pine: [['pine', 'pineSingle'], 90],
+      rock: [['rock'], 84],
+    },
+    shadow: 'rgba(15, 23, 42, 0.18)',
+    left: [
     ['single', 132, 34, 0.74, false],
     ['cluster', 158, 104, 0.7, false],
     ['rock', 204, 18, 0.6, false],
@@ -514,8 +506,8 @@ function drawSnowFieldDecos(ctx: CanvasRenderingContext2D, d: SnowDecoImages): v
     ['rock', 560, -14, 0.74, false],
     ['pine', 640, -18, 0.9, false],
     ['single', 722, -12, 1.0, true],
-  ];
-  const right: Array<[Kind, number, number, number, boolean]> = [
+      ],
+    right: [
     ['pine', 146, 62, 0.7, true],
     ['single', 188, 16, 0.8, true],
     ['cluster', 222, 98, 0.76, true],
@@ -529,15 +521,72 @@ function drawSnowFieldDecos(ctx: CanvasRenderingContext2D, d: SnowDecoImages): v
     ['single', 588, -14, 0.9, true],
     ['pine', 668, -18, 0.95, true],
     ['rock', 742, -14, 0.82, false],
-  ];
-  for (const [k, wy, gap, sc, fl] of left) add(k, -1, wy, gap, sc, fl);
-  for (const [k, wy, gap, sc, fl] of right) add(k, 1, wy, gap, sc, fl);
+      ],
+  },
+  1: {
+    kinds: {
+      tall: [['tall'], 96],
+      cluster: [['cluster'], 88],
+      low: [['low'], 72],
+      brazier: [['brazier'], 78],
+    },
+    shadow: 'rgba(62, 40, 16, 0.22)',
+    left: [
+      ['brazier', 178, 20, 0.72, false],
+      ['low', 214, 70, 0.66, false],
+      ['tall', 252, 16, 0.86, false],
+      ['cluster', 300, 46, 0.8, false],
+      ['tall', 346, 12, 0.92, true],
+      ['low', 574, -20, 0.75, false],
+      ['tall', 640, -14, 1.0, false],
+      ['brazier', 706, -12, 0.66, false],
+    ],
+    right: [
+      ['tall', 186, 14, 0.82, true],
+      ['cluster', 236, 34, 0.74, true],
+      ['low', 288, 64, 0.7, true],
+      ['brazier', 334, 16, 0.86, true],
+      ['low', 602, -16, 0.6, true],
+      ['brazier', 690, -12, 0.7, true],
+    ],
+  },
+};
+
+/**
+ * Outer decorations around the field-N road, drawn whole on top of the outline (anchored outside
+ * the road edge), sorted top to bottom so lower props overlap higher ones for 2.5D depth.
+ */
+function drawFieldDecos(ctx: CanvasRenderingContext2D, ti: number, d: FieldDecoImages): void {
+  const layout = FIELD_DECO_LAYOUTS[ti];
+  if (!layout) return;
+  type Spot = { img: HTMLImageElement; x: number; y: number; h: number; flip: boolean };
+  const spots: Spot[] = [];
+  const add = (kind: string, side: -1 | 1, wy: number, gap: number, scale: number, flip: boolean) => {
+    const def = layout.kinds[kind];
+    if (!def) return;
+    let img: HTMLImageElement | null | undefined = null;
+    for (const k of def[0]) {
+      img = d[k];
+      if (img) break;
+    }
+    if (!img) return;
+    const baseH = def[1];
+    const wb = wallBounds(ti, wy);
+    const p = projectPoint(side < 0 ? wb[0] - Math.max(0, gap) : wb[1] + Math.max(0, gap), wy);
+    const h = baseH * scale * (p.s / 1.15);
+    const w = h * (img.width / Math.max(1, img.height));
+    const cx = gap < 0 ? (side < 0 ? -gap : W + gap) : p.x + side * w * 0.5;
+    if (cx + w * 0.5 < 0 || cx - w * 0.5 > W) return;
+    spots.push({ img, x: cx, y: p.y, h, flip });
+  };
+  for (const [k, wy, gap, sc, fl] of layout.left) add(k, -1, wy, gap, sc, fl);
+  for (const [k, wy, gap, sc, fl] of layout.right) add(k, 1, wy, gap, sc, fl);
   spots.sort((a, b) => a.y - b.y);
 
   ctx.save();
   for (const sp of spots) {
     const w = sp.h * (sp.img.width / Math.max(1, sp.img.height));
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+    ctx.fillStyle = layout.shadow;
     ctx.beginPath();
     ctx.ellipse(sp.x, sp.y - 1, w * 0.42, Math.max(2.5, sp.h * 0.07), 0, 0, Math.PI * 2);
     ctx.fill();
@@ -548,6 +597,61 @@ function drawSnowFieldDecos(ctx: CanvasRenderingContext2D, d: SnowDecoImages): v
     ctx.restore();
   }
   ctx.restore();
+}
+
+/** Outer ground palette per theme for the split (field-N) battlefield. */
+const FIELD_GROUND_PALETTES: Record<
+  number,
+  { top: string; mid: string; bot: string; shade: string; patches: Array<[number, number, number, number]> }
+> = {
+  0: {
+    top: '#cfe3f5',
+    mid: '#d9eaf8',
+    bot: '#c8ddf0',
+    shade: '148, 179, 214',
+    patches: [
+      [40, 230, 90, 0.1],
+      [380, 260, 90, 0.1],
+      [30, 560, 120, 0.08],
+      [392, 600, 120, 0.08],
+      [210, 130, 160, 0.06],
+    ],
+  },
+  1: {
+    top: '#d8be8f',
+    mid: '#c29f6c',
+    bot: '#a37e4e',
+    shade: '92, 61, 30',
+    patches: [
+      [36, 250, 96, 0.22],
+      [392, 214, 84, 0.18],
+      [24, 600, 120, 0.2],
+      [400, 640, 110, 0.22],
+      [210, 128, 160, 0.12],
+    ],
+  },
+};
+
+/** Sealed-bay cross walls per theme (exact collision spans at SEAL_TOP..SEAL_BOT) and their tones. */
+const SEALED_BAYS: Record<number, { spans: Array<[number, number]>; top: string; front: string; side: string }> = {
+  1: { spans: [[DIV_R, 376]], top: '#e2bf7e', front: '#6b4a26', side: '#a77c45' },
+};
+
+/** Draws the sealed-bay cross walls (with crenellation caps) for the split battlefield. */
+function drawSealedBayWalls(ctx: CanvasRenderingContext2D, ti: number): void {
+  const bay = SEALED_BAYS[ti];
+  if (!bay) return;
+  for (const [x1, x2] of bay.spans) {
+    draw3DWallStrip(ctx, x1, SEAL_TOP, x2, SEAL_BOT, 2, 16, bay.top, bay.front, bay.side);
+    for (let bx = x1 + 6; bx < x2 - 8; bx += 18) {
+      const bp = projectPoint(bx, SEAL_TOP + 8);
+      ctx.fillStyle = bay.top;
+      ctx.fillRect(bp.x - 4 * bp.s, bp.y - 20 * bp.s, 8 * bp.s, 5 * bp.s);
+      ctx.strokeStyle = 'rgba(58, 36, 14, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bp.x - 4 * bp.s, bp.y - 20 * bp.s, 8 * bp.s, 5 * bp.s);
+    }
+  }
 }
 
 /** Perspective breach line (BREACH_Y): defense line the red army must not cross. */
@@ -581,7 +685,7 @@ export function drawBgMap(
   fullMapImg?: HTMLImageElement | null,
   fieldMapImg?: HTMLImageElement | null,
   outerMapImg?: HTMLImageElement | null,
-  decoProps?: SnowDecoImages,
+  decoProps?: FieldDecoImages,
 ): void {
   const bgCtx = ctx;
 
@@ -607,25 +711,19 @@ export function drawBgMap(
     if (outerMapImg) {
       bgCtx.drawImage(outerMapImg, 0, 0, W, H);
     } else {
-      // Clean snowfield ground outside the road (no cropped painted backdrop)
+      // Clean theme ground outside the road (no cropped painted backdrop)
+      const pal = FIELD_GROUND_PALETTES[ti] ?? FIELD_GROUND_PALETTES[0];
       const g = bgCtx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#cfe3f5');
-      g.addColorStop(0.5, '#d9eaf8');
-      g.addColorStop(1, '#c8ddf0');
+      g.addColorStop(0, pal.top);
+      g.addColorStop(0.5, pal.mid);
+      g.addColorStop(1, pal.bot);
       bgCtx.fillStyle = g;
       bgCtx.fillRect(0, 0, W, H);
-      // Soft snow drift shading
-      const drifts: Array<[number, number, number, number]> = [
-        [40, 230, 90, 0.1],
-        [380, 260, 90, 0.1],
-        [30, 560, 120, 0.08],
-        [392, 600, 120, 0.08],
-        [210, 130, 160, 0.06],
-      ];
-      for (const [dx, dy, dr, da] of drifts) {
+      // Soft ground shading patches
+      for (const [dx, dy, dr, da] of pal.patches) {
         const rg = bgCtx.createRadialGradient(dx, dy, dr * 0.1, dx, dy, dr);
-        rg.addColorStop(0, `rgba(148, 179, 214, ${da})`);
-        rg.addColorStop(1, 'rgba(148, 179, 214, 0)');
+        rg.addColorStop(0, `rgba(${pal.shade}, ${da})`);
+        rg.addColorStop(1, `rgba(${pal.shade}, 0)`);
         bgCtx.fillStyle = rg;
         bgCtx.fillRect(dx - dr, dy - dr, dr * 2, dr * 2);
       }
@@ -648,7 +746,8 @@ export function drawBgMap(
     strokeEdges('rgba(10, 15, 28, 0.34)', 8);
     strokeEdges('rgba(15, 23, 42, 0.72)', 2.6);
     bgCtx.restore();
-    if (ti === 0 && decoProps) drawSnowFieldDecos(bgCtx, decoProps);
+    drawSealedBayWalls(bgCtx, ti);
+    if (decoProps) drawFieldDecos(bgCtx, ti, decoProps);
     drawBreachLine(bgCtx, ti);
     return;
   }

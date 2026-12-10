@@ -66,6 +66,11 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'deco-snow-rock', path: 'assets/props/deco-snow-rock.webp', displayH: 84 },
   { key: 'deco-snow-pine-single', path: 'assets/props/deco-snow-pine-single.webp', displayH: 90 },
   { key: 'deco-snow-pine-cluster', path: 'assets/props/deco-snow-pine-cluster.webp', displayH: 105 },
+  { key: 'wall-citadel', path: 'assets/props/wall-citadel.webp', displayH: 130 },
+  { key: 'deco-citadel-tall', path: 'assets/props/deco-citadel-tall.webp', displayH: 96 },
+  { key: 'deco-citadel-cluster', path: 'assets/props/deco-citadel-cluster.webp', displayH: 88 },
+  { key: 'deco-citadel-low', path: 'assets/props/deco-citadel-low.webp', displayH: 72 },
+  { key: 'deco-citadel-brazier', path: 'assets/props/deco-citadel-brazier.webp', displayH: 78 },
   // Wind zone VFX (2, WebGL ADD blending)
   { key: 'vfx-wind-tail', path: 'assets/props/vfx-wind-tail.webp', displayH: 220 },
   { key: 'vfx-wind-head', path: 'assets/props/vfx-wind-head.webp', displayH: 220 },
@@ -77,12 +82,12 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'tile-4', path: 'assets/maps/tile-4.webp', displayH: 108 },
   // Hand-painted full battlefields (5, ti 0..4)
   { key: 'map-0', path: 'assets/maps/map-0.webp', displayH: 760 },
-  { key: 'map-1', path: 'assets/maps/map-1.webp', displayH: 760 },
   { key: 'map-2', path: 'assets/maps/map-2.webp', displayH: 760 },
   { key: 'map-3', path: 'assets/maps/map-3.webp', displayH: 760 },
   { key: 'map-4', path: 'assets/maps/map-4.webp', displayH: 760 },
   // Split battlefields: inner field + outer surroundings (theme 0; field-1..4 / outer-1..4 can be added later)
   { key: 'field-0', path: 'assets/maps/field-0.webp', displayH: 760 },
+  { key: 'field-1', path: 'assets/maps/field-1.webp', displayH: 760 },
   // Stage full backdrops (5)
   { key: 'bg-0', path: 'assets/maps/bg-0.webp', displayH: 760 },
   { key: 'bg-1', path: 'assets/maps/bg-1.webp', displayH: 760 },

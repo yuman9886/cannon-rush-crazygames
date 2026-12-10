@@ -1575,38 +1575,68 @@ export class BattleScene extends Phaser.Scene {
       fullMapImg,
       fieldMapImg,
       outerMapImg,
-      ti === 0
-        ? {
-            pineCluster: getCustomImage(this, 'deco-snow-pine-cluster'),
-            pine: getCustomImage(this, 'deco-snow-pine'),
-            pineSingle: getCustomImage(this, 'deco-snow-pine-single'),
-            rock: getCustomImage(this, 'deco-snow-rock'),
-          }
-        : undefined,
+      this.collectFieldDecos(ti),
     );
     tex.refresh();
+  }
+
+  /** Theme outer-field decoration images for the split battlefield (keys match FIELD_DECO_LAYOUTS kinds). */
+  private collectFieldDecos(ti: number): Record<string, HTMLImageElement | null> | undefined {
+    if (ti === 0) {
+      return {
+        pineCluster: getCustomImage(this, 'deco-snow-pine-cluster'),
+        pine: getCustomImage(this, 'deco-snow-pine'),
+        pineSingle: getCustomImage(this, 'deco-snow-pine-single'),
+        rock: getCustomImage(this, 'deco-snow-rock'),
+      };
+    }
+    if (ti === 1) {
+      return {
+        tall: getCustomImage(this, 'deco-citadel-tall'),
+        cluster: getCustomImage(this, 'deco-citadel-cluster'),
+        low: getCustomImage(this, 'deco-citadel-low'),
+        brazier: getCustomImage(this, 'deco-citadel-brazier'),
+      };
+    }
+    return undefined;
   }
 
   private rebuildFgProps(ti: number): void {
     for (const img of this.fgProps) img.destroy();
     this.fgProps = [];
-    if (ti !== 0) return;
-    if (hasCustomAsset('wall-snow') && this.textures.exists('wall-snow')) {
-      // Lane dividers: bottom-anchored along the projected collision line, Y-sorted with soldiers
-      const wallDepth = 10 + ((DIV_BOT * 0.2) | 0) * 0.01 + 0.008;
-      for (const divX of [DIV_L, DIV_R]) {
-        const pTop = projectPoint(divX, DIV_TOP);
-        const pBot = projectPoint(divX, DIV_BOT);
-        const len = Math.hypot(pBot.x - pTop.x, pBot.y - pTop.y) + 12;
-        this.fgProps.push(
-          this.add
-            .image(pBot.x, pBot.y + 4, 'wall-snow')
-            .setOrigin(0.5, 1)
-            .setDisplaySize(22, len)
-            .setRotation(Math.atan2(pBot.x - pTop.x, pBot.y - pTop.y) * -1)
-            .setDepth(wallDepth),
-        );
-      }
+    // Lane dividers per theme: bottom-anchored along the projected collision line, Y-sorted with soldiers
+    const FG_WALLS: Record<number, { key: string; width: number; walls: Array<{ x: number; topY: number; botY: number }> }> = {
+      0: {
+        key: 'wall-snow',
+        width: 22,
+        walls: [
+          { x: DIV_L, topY: DIV_TOP, botY: DIV_BOT },
+          { x: DIV_R, topY: DIV_TOP, botY: DIV_BOT },
+        ],
+      },
+      1: {
+        key: 'wall-citadel',
+        width: 16,
+        walls: [
+          { x: DIV_L, topY: DIV_TOP, botY: DIV_BOT },
+          { x: DIV_R, topY: SEAL_TOP, botY: DIV_BOT },
+        ],
+      },
+    };
+    const cfg = FG_WALLS[ti];
+    if (!cfg || !hasCustomAsset(cfg.key) || !this.textures.exists(cfg.key)) return;
+    for (const wl of cfg.walls) {
+      const pTop = projectPoint(wl.x, wl.topY);
+      const pBot = projectPoint(wl.x, wl.botY);
+      const len = Math.hypot(pBot.x - pTop.x, pBot.y - pTop.y) + 12;
+      this.fgProps.push(
+        this.add
+          .image(pBot.x, pBot.y + 4, cfg.key)
+          .setOrigin(0.5, 1)
+          .setDisplaySize(cfg.width, len)
+          .setRotation(Math.atan2(pBot.x - pTop.x, pBot.y - pTop.y) * -1)
+          .setDepth(10 + ((wl.botY * 0.2) | 0) * 0.01 + 0.008),
+      );
     }
   }
 
