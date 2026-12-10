@@ -774,11 +774,47 @@ export function drawBgMap(
         bgCtx.stroke();
       }
     };
+    // Soft boundary: tone down everything outside the road instead of a hard dark outline,
+    // plus a thin light lip just inside the edge so the border still reads.
+    const EDGE_STYLE: Record<number, { dim: string; shade: string; lip: string }> = {
+      0: { dim: 'rgba(30, 50, 90, 0.22)', shade: 'rgba(20, 35, 70, 0.16)', lip: 'rgba(255, 255, 255, 0.75)' },
+      1: { dim: 'rgba(70, 45, 20, 0.22)', shade: 'rgba(50, 30, 10, 0.16)', lip: 'rgba(255, 236, 190, 0.6)' },
+      2: { dim: 'rgba(15, 10, 35, 0.28)', shade: 'rgba(10, 5, 25, 0.18)', lip: 'rgba(200, 180, 255, 0.45)' },
+      3: { dim: 'rgba(30, 10, 5, 0.25)', shade: 'rgba(20, 5, 0, 0.18)', lip: 'rgba(255, 190, 140, 0.4)' },
+      4: { dim: 'rgba(10, 15, 30, 0.28)', shade: 'rgba(5, 10, 20, 0.18)', lip: 'rgba(210, 220, 235, 0.45)' },
+    };
+    const es = EDGE_STYLE[ti];
+    const roadPath = () => {
+      bgCtx.beginPath();
+      bgCtx.moveTo(edgeL[0].x, 0);
+      for (const p of edgeL) bgCtx.lineTo(p.x, p.y);
+      for (let i = edgeR.length - 1; i >= 0; i--) bgCtx.lineTo(edgeR[i].x, edgeR[i].y);
+      bgCtx.lineTo(edgeR[0].x, 0);
+      bgCtx.closePath();
+    };
     bgCtx.save();
     bgCtx.lineJoin = 'round';
     bgCtx.lineCap = 'round';
-    strokeEdges('rgba(10, 15, 28, 0.34)', 8);
-    strokeEdges('rgba(15, 23, 42, 0.72)', 2.6);
+    // Outside: tint + soft contact shade hugging the edge
+    bgCtx.save();
+    bgCtx.beginPath();
+    bgCtx.rect(0, 0, W, H);
+    bgCtx.moveTo(edgeL[0].x, 0);
+    for (const p of edgeL) bgCtx.lineTo(p.x, p.y);
+    for (let i = edgeR.length - 1; i >= 0; i--) bgCtx.lineTo(edgeR[i].x, edgeR[i].y);
+    bgCtx.lineTo(edgeR[0].x, 0);
+    bgCtx.closePath();
+    bgCtx.clip('evenodd');
+    bgCtx.fillStyle = es.dim;
+    bgCtx.fillRect(0, 0, W, H);
+    strokeEdges(es.shade, 14);
+    bgCtx.restore();
+    // Inside: thin light lip along the edge
+    bgCtx.save();
+    roadPath();
+    bgCtx.clip();
+    strokeEdges(es.lip, 3);
+    bgCtx.restore();
     bgCtx.restore();
     drawBreachLine(bgCtx, ti);
     return;
