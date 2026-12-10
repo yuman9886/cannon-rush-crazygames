@@ -402,6 +402,15 @@ export function draw3DWallStrip(
 
 
 /** Optional modular environment props baked into the static battlefield (theme 0: snow canyon). */
+/** Theme 0 outer-field decorations baked once around the field-0 road (never inside the road). */
+export interface SnowDecoImages {
+  hill?: HTMLImageElement | null;
+  pineCluster?: HTMLImageElement | null;
+  pine?: HTMLImageElement | null;
+  pineSingle?: HTMLImageElement | null;
+  rock?: HTMLImageElement | null;
+}
+
 export interface EnvPropImages {
   wallSnow?: HTMLImageElement | null;
   decoSnowPine?: HTMLImageElement | null;
@@ -464,6 +473,78 @@ function drawSnowDivider(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w
   ctx.restore();
 }
 
+/**
+ * Theme 0 outer decorations around the field-0 road. Clipped to the area outside the road outline
+ * (even-odd), sorted top to bottom so lower trees overlap higher hills for 2.5D depth.
+ */
+function drawSnowFieldDecos(
+  ctx: CanvasRenderingContext2D,
+  d: SnowDecoImages,
+  edgeL: Array<{ x: number; y: number }>,
+  edgeR: Array<{ x: number; y: number }>,
+): void {
+  type Spot = { img: HTMLImageElement; x: number; y: number; h: number; flip: boolean };
+  const spots: Spot[] = [];
+  // mode 'edge': inner edge sits `gap` world units outside the wall; 'center': image centred there;
+  // 'screen': centred at a fixed screen x from the canvas border.
+  const add = (
+    img: HTMLImageElement | null | undefined,
+    wy: number,
+    baseH: number,
+    scale: number,
+    mode: 'edge' | 'center' | 'screen',
+    gap: number,
+  ) => {
+    if (!img) return;
+    const wb = wallBounds(0, wy);
+    for (const side of [-1, 1] as const) {
+      const p = projectPoint(side < 0 ? wb[0] - gap : wb[1] + gap, wy);
+      const h = baseH * scale * (p.s / 1.15);
+      const w = h * (img.width / Math.max(1, img.height));
+      let cx = p.x;
+      if (mode === 'edge') cx = p.x + side * w * 0.5;
+      if (mode === 'screen') cx = side < 0 ? gap : W - gap;
+      spots.push({ img, x: cx, y: p.y, h, flip: side > 0 });
+    }
+  };
+  // 1. Neck pockets: snowy hills hugging the hourglass bend, pines on the flat above
+  add(d.hill, NECK_Y + 10, 110, 1, 'center', 42);
+  add(d.pineCluster ?? d.pine, NECK_Y - 28, 105, 0.95, 'center', 48);
+  // 2. Upper battlefield margins (nothing above y 145)
+  add(d.pineSingle, 185, 90, 0.8, 'edge', 18);
+  add(d.rock, 245, 84, 0.72, 'edge', 18);
+  add(d.pineSingle, 300, 90, 0.95, 'edge', 18);
+  // 3. Lower three-lane margins along the canvas borders
+  add(d.pineSingle, 470, 90, 0.85, 'screen', 16);
+  add(d.rock, 545, 84, 0.8, 'screen', 18);
+  add(d.pine, 625, 90, 0.9, 'screen', 20);
+  add(d.pineSingle, 695, 90, 0.95, 'screen', 14);
+  spots.sort((a, b) => a.y - b.y);
+
+  ctx.save();
+  // Clip to everything outside the road polygon
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  ctx.moveTo(edgeL[0].x, edgeL[0].y);
+  for (let i = 1; i < edgeL.length; i++) ctx.lineTo(edgeL[i].x, edgeL[i].y);
+  for (let i = edgeR.length - 1; i >= 0; i--) ctx.lineTo(edgeR[i].x, edgeR[i].y);
+  ctx.closePath();
+  ctx.clip('evenodd');
+  for (const sp of spots) {
+    const w = sp.h * (sp.img.width / Math.max(1, sp.img.height));
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(sp.x, sp.y - 1, w * 0.42, Math.max(2.5, sp.h * 0.07), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(sp.x, sp.y);
+    if (sp.flip) ctx.scale(-1, 1);
+    ctx.drawImage(sp.img, -w * 0.5, -sp.h, w, sp.h);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 /** Perspective breach line (BREACH_Y): defense line the red army must not cross. */
 function drawBreachLine(bgCtx: CanvasRenderingContext2D, ti: number): void {
   const wbBr = wallBounds(ti, BREACH_Y);
@@ -495,11 +576,12 @@ export function drawBgMap(
   fullMapImg?: HTMLImageElement | null,
   fieldMapImg?: HTMLImageElement | null,
   outerMapImg?: HTMLImageElement | null,
+  decoProps?: SnowDecoImages,
 ): void {
   const bgCtx = ctx;
 
   // Split battlefield (ti 0..4): outer art everywhere, field art only inside the real collision outline
-  if (outerMapImg && fieldMapImg && ti >= 0 && ti <= 4) {
+  if (fieldMapImg && ti >= 0 && ti <= 4) {
     const edgeL: Array<{ x: number; y: number }> = [];
     const edgeR: Array<{ x: number; y: number }> = [];
     for (let y = MAP_TOP; y <= H; y += 6) {
@@ -517,7 +599,32 @@ export function drawBgMap(
         bgCtx.stroke();
       }
     };
-    bgCtx.drawImage(outerMapImg, 0, 0, W, H);
+    if (outerMapImg) {
+      bgCtx.drawImage(outerMapImg, 0, 0, W, H);
+    } else {
+      // Clean snowfield ground outside the road (no cropped painted backdrop)
+      const g = bgCtx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#cfe3f5');
+      g.addColorStop(0.5, '#d9eaf8');
+      g.addColorStop(1, '#c8ddf0');
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, 0, W, H);
+      // Soft snow drift shading
+      const drifts: Array<[number, number, number, number]> = [
+        [40, 230, 90, 0.1],
+        [380, 260, 90, 0.1],
+        [30, 560, 120, 0.08],
+        [392, 600, 120, 0.08],
+        [210, 130, 160, 0.06],
+      ];
+      for (const [dx, dy, dr, da] of drifts) {
+        const rg = bgCtx.createRadialGradient(dx, dy, dr * 0.1, dx, dy, dr);
+        rg.addColorStop(0, `rgba(148, 179, 214, ${da})`);
+        rg.addColorStop(1, 'rgba(148, 179, 214, 0)');
+        bgCtx.fillStyle = rg;
+        bgCtx.fillRect(dx - dr, dy - dr, dr * 2, dr * 2);
+      }
+    }
     bgCtx.save();
     bgCtx.beginPath();
     bgCtx.moveTo(edgeL[0].x, edgeL[0].y);
@@ -530,6 +637,7 @@ export function drawBgMap(
     bgCtx.lineJoin = 'round';
     strokeEdges('rgba(10, 15, 28, 0.24)', 20);
     bgCtx.restore();
+    if (ti === 0 && decoProps) drawSnowFieldDecos(bgCtx, decoProps, edgeL, edgeR);
     bgCtx.save();
     bgCtx.lineJoin = 'round';
     bgCtx.lineCap = 'round';

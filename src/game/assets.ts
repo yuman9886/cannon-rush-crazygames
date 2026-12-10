@@ -64,6 +64,9 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'wall-snow', path: 'assets/props/wall-snow.webp', displayH: 130 },
   { key: 'deco-snow-pine', path: 'assets/props/deco-snow-pine.webp', displayH: 90 },
   { key: 'deco-snow-rock', path: 'assets/props/deco-snow-rock.webp', displayH: 84 },
+  { key: 'deco-snow-pine-single', path: 'assets/props/deco-snow-pine-single.webp', displayH: 90 },
+  { key: 'deco-snow-pine-cluster', path: 'assets/props/deco-snow-pine-cluster.webp', displayH: 105 },
+  { key: 'deco-snow-hill', path: 'assets/props/deco-snow-hill.webp', displayH: 110 },
   // Wind zone VFX (2, WebGL ADD blending)
   { key: 'vfx-wind-tail', path: 'assets/props/vfx-wind-tail.webp', displayH: 220 },
   { key: 'vfx-wind-head', path: 'assets/props/vfx-wind-head.webp', displayH: 220 },
@@ -81,7 +84,6 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'map-4', path: 'assets/maps/map-4.webp', displayH: 760 },
   // Split battlefields: inner field + outer surroundings (theme 0; field-1..4 / outer-1..4 can be added later)
   { key: 'field-0', path: 'assets/maps/field-0.webp', displayH: 760 },
-  { key: 'outer-0', path: 'assets/maps/outer-0.webp', displayH: 760 },
   // Stage full backdrops (5)
   { key: 'bg-0', path: 'assets/maps/bg-0.webp', displayH: 760 },
   { key: 'bg-1', path: 'assets/maps/bg-1.webp', displayH: 760 },

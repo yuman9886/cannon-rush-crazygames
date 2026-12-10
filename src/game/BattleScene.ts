@@ -1575,6 +1575,15 @@ export class BattleScene extends Phaser.Scene {
       fullMapImg,
       fieldMapImg,
       outerMapImg,
+      ti === 0
+        ? {
+            hill: getCustomImage(this, 'deco-snow-hill'),
+            pineCluster: getCustomImage(this, 'deco-snow-pine-cluster'),
+            pine: getCustomImage(this, 'deco-snow-pine'),
+            pineSingle: getCustomImage(this, 'deco-snow-pine-single'),
+            rock: getCustomImage(this, 'deco-snow-rock'),
+          }
+        : undefined,
     );
     tex.refresh();
   }
@@ -1597,25 +1606,6 @@ export class BattleScene extends Phaser.Scene {
             .setDisplaySize(22, len)
             .setRotation(Math.atan2(pBot.x - pTop.x, pBot.y - pTop.y) * -1)
             .setDepth(wallDepth),
-        );
-      }
-    }
-    if (hasCustomAsset('deco-snow-rock') && this.textures.exists('deco-snow-rock')) {
-      // Neck shoulder snow rocks just outside the road edge, above soldiers and below fog/gates
-      const wb = wallBounds(0, NECK_Y);
-      const src = this.textures.get('deco-snow-rock').getSourceImage() as { width: number; height: number };
-      const pL = projectPoint(wb[0] - 28, NECK_Y + 6);
-      const pR = projectPoint(wb[1] + 28, NECK_Y + 6);
-      // ~82px wide, capped so the inner half never reaches past the road edge
-      const edgeL = projectPoint(wb[0], NECK_Y + 6).x;
-      const rw = Math.min(82, 2 * (edgeL - pL.x));
-      const rh = rw * (src.height / Math.max(1, src.width));
-      for (const [p, flip] of [
-        [pL, false],
-        [pR, true],
-      ] as const) {
-        this.fgProps.push(
-          this.add.image(p.x, p.y, 'deco-snow-rock').setOrigin(0.5, 1).setDisplaySize(rw, rh).setFlipX(flip).setDepth(13.5),
         );
       }
     }
