@@ -321,6 +321,8 @@ export class BattleScene extends Phaser.Scene {
   private grid = new SpatialGrid();
 
   private bgImg!: Phaser.GameObjects.Image;
+  /** Foreground obstacle sprites above the baked battlefield (theme 0: snow dividers & neck rocks). */
+  private fgProps: Phaser.GameObjects.Image[] = [];
   private fogVeil1!: Phaser.GameObjects.Image;
   private fogVeil2!: Phaser.GameObjects.Image;
   private windGfx!: Phaser.GameObjects.Graphics;
@@ -456,6 +458,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.bgImg = this.add.image(W * 0.5, H * 0.5, `bg-baked-${this.spec.ti}`).setDepth(0);
+    this.rebuildFgProps(this.spec.ti);
     const topRoadY = projectPoint(W * 0.5, MAP_TOP).y;
     const initFogKey = `fog-veil-${this.spec.ti === 6 ? 1 : this.spec.ti >= 4 ? 0 : this.spec.ti}`;
     this.fogVeil1 = this.add
@@ -1557,8 +1560,51 @@ export class BattleScene extends Phaser.Scene {
             decoSnowRock: getCustomImage(this, 'deco-snow-rock'),
           }
         : undefined;
-    drawBgMap(tex.getContext(), ti, tileImg, backdropImg, hasCustomAsset('prop-throne'), envProps);
+    const fullMapImg = ti >= 0 && ti <= 4 ? getCustomImage(this, `map-${ti}`) : null;
+    drawBgMap(tex.getContext(), ti, tileImg, backdropImg, hasCustomAsset('prop-throne'), envProps, fullMapImg);
     tex.refresh();
+  }
+
+  private rebuildFgProps(ti: number): void {
+    for (const img of this.fgProps) img.destroy();
+    this.fgProps = [];
+    if (ti !== 0) return;
+    if (hasCustomAsset('wall-snow') && this.textures.exists('wall-snow')) {
+      // Lane dividers: bottom-anchored along the projected collision line, Y-sorted with soldiers
+      const wallDepth = 10 + ((DIV_BOT * 0.2) | 0) * 0.01 + 0.008;
+      for (const divX of [DIV_L, DIV_R]) {
+        const pTop = projectPoint(divX, DIV_TOP);
+        const pBot = projectPoint(divX, DIV_BOT);
+        const len = Math.hypot(pBot.x - pTop.x, pBot.y - pTop.y) + 12;
+        this.fgProps.push(
+          this.add
+            .image(pBot.x, pBot.y + 4, 'wall-snow')
+            .setOrigin(0.5, 1)
+            .setDisplaySize(22, len)
+            .setRotation(Math.atan2(pBot.x - pTop.x, pBot.y - pTop.y) * -1)
+            .setDepth(wallDepth),
+        );
+      }
+    }
+    if (hasCustomAsset('deco-snow-rock') && this.textures.exists('deco-snow-rock')) {
+      // Neck shoulder snow rocks just outside the road edge, above soldiers and below fog/gates
+      const wb = wallBounds(0, NECK_Y);
+      const src = this.textures.get('deco-snow-rock').getSourceImage() as { width: number; height: number };
+      const pL = projectPoint(wb[0] - 28, NECK_Y + 6);
+      const pR = projectPoint(wb[1] + 28, NECK_Y + 6);
+      // ~82px wide, capped so the inner half never reaches past the road edge
+      const edgeL = projectPoint(wb[0], NECK_Y + 6).x;
+      const rw = Math.min(82, 2 * (edgeL - pL.x));
+      const rh = rw * (src.height / Math.max(1, src.width));
+      for (const [p, flip] of [
+        [pL, false],
+        [pR, true],
+      ] as const) {
+        this.fgProps.push(
+          this.add.image(p.x, p.y, 'deco-snow-rock').setOrigin(0.5, 1).setDisplaySize(rw, rh).setFlipX(flip).setDepth(13.5),
+        );
+      }
+    }
   }
 
   private setupBattle(st: number, demo: boolean): void {
@@ -1568,6 +1614,7 @@ export class BattleScene extends Phaser.Scene {
     this.spec = sp;
     if (this.ready) {
       this.bgImg.setTexture(`bg-baked-${sp.ti}`);
+      this.rebuildFgProps(sp.ti);
       if (sp.ti === 4 || sp.ti === 5 || sp.ti === 6 || sp.ti === 7) {
         this.fogVeil1.setVisible(false);
         this.fogVeil2.setVisible(false);

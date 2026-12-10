@@ -492,8 +492,41 @@ export function drawBgMap(
   backdropImg?: HTMLImageElement | null,
   hasThroneSprite = false,
   envProps?: EnvPropImages,
+  fullMapImg?: HTMLImageElement | null,
 ): void {
   const bgCtx = ctx;
+
+  // Hand-painted full battlefield (ti 0..4): one image replaces backdrop, road, cliffs, walls and bays.
+  // Special modes (ti 5..7) and missing images fall through to the procedural renderer below.
+  if (fullMapImg && ti >= 0 && ti <= 4) {
+    bgCtx.drawImage(fullMapImg, 0, 0, W, H);
+    // Edge reinforcement along the real collision walls so the playable road reads clearly
+    const edgeL: Array<{ x: number; y: number }> = [];
+    const edgeR: Array<{ x: number; y: number }> = [];
+    for (let y = MAP_TOP; y <= H; y += 6) {
+      const b = wallBounds(ti, y);
+      edgeL.push(projectPoint(b[0], y));
+      edgeR.push(projectPoint(b[1], y));
+    }
+    const strokeEdges = (style: string, width: number) => {
+      bgCtx.strokeStyle = style;
+      bgCtx.lineWidth = width;
+      for (const pts of [edgeL, edgeR]) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) bgCtx.lineTo(pts[i].x, pts[i].y);
+        bgCtx.stroke();
+      }
+    };
+    bgCtx.save();
+    bgCtx.lineJoin = 'round';
+    bgCtx.lineCap = 'round';
+    strokeEdges('rgba(10, 15, 28, 0.34)', 8);
+    strokeEdges('rgba(15, 23, 42, 0.72)', 2.6);
+    bgCtx.restore();
+    drawBreachLine(bgCtx, ti);
+    return;
+  }
 
   if (backdropImg) {
     const iw = backdropImg.width || W;
