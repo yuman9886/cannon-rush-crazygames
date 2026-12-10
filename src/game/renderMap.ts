@@ -404,7 +404,6 @@ export function draw3DWallStrip(
 /** Optional modular environment props baked into the static battlefield (theme 0: snow canyon). */
 /** Theme 0 outer-field decorations baked once around the field-0 road (never inside the road). */
 export interface SnowDecoImages {
-  hill?: HTMLImageElement | null;
   pineCluster?: HTMLImageElement | null;
   pine?: HTMLImageElement | null;
   pineSingle?: HTMLImageElement | null;
@@ -475,7 +474,7 @@ function drawSnowDivider(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w
 
 /**
  * Theme 0 outer decorations around the field-0 road. Clipped to the area outside the road outline
- * (even-odd), sorted top to bottom so lower trees overlap higher hills for 2.5D depth.
+ * (even-odd), sorted top to bottom so lower trees overlap higher ones for 2.5D depth.
  */
 function drawSnowFieldDecos(
   ctx: CanvasRenderingContext2D,
@@ -484,41 +483,60 @@ function drawSnowFieldDecos(
   edgeR: Array<{ x: number; y: number }>,
 ): void {
   type Spot = { img: HTMLImageElement; x: number; y: number; h: number; flip: boolean };
+  type Kind = 'single' | 'cluster' | 'pine' | 'rock';
+  const pick: Record<Kind, [HTMLImageElement | null | undefined, number]> = {
+    single: [d.pineSingle, 90],
+    cluster: [d.pineCluster ?? d.pine, 105],
+    pine: [d.pine ?? d.pineSingle, 90],
+    rock: [d.rock, 84],
+  };
   const spots: Spot[] = [];
-  // mode 'edge': inner edge sits `gap` world units outside the wall; 'center': image centred there;
-  // 'screen': centred at a fixed screen x from the canvas border.
-  const add = (
-    img: HTMLImageElement | null | undefined,
-    wy: number,
-    baseH: number,
-    scale: number,
-    mode: 'edge' | 'center' | 'screen',
-    gap: number,
-  ) => {
+  // gap > 0: inner edge sits `gap` world units outside the wall; gap < 0: centred |gap| px from the canvas border
+  const add = (kind: Kind, side: -1 | 1, wy: number, gap: number, scale: number, flip: boolean) => {
+    const [img, baseH] = pick[kind];
     if (!img) return;
     const wb = wallBounds(0, wy);
-    for (const side of [-1, 1] as const) {
-      const p = projectPoint(side < 0 ? wb[0] - gap : wb[1] + gap, wy);
-      const h = baseH * scale * (p.s / 1.15);
-      const w = h * (img.width / Math.max(1, img.height));
-      let cx = p.x;
-      if (mode === 'edge') cx = p.x + side * w * 0.5;
-      if (mode === 'screen') cx = side < 0 ? gap : W - gap;
-      spots.push({ img, x: cx, y: p.y, h, flip: side > 0 });
-    }
+    const p = projectPoint(side < 0 ? wb[0] - Math.max(0, gap) : wb[1] + Math.max(0, gap), wy);
+    const h = baseH * scale * (p.s / 1.15);
+    const w = h * (img.width / Math.max(1, img.height));
+    const cx = gap < 0 ? (side < 0 ? -gap : W + gap) : p.x + side * w * 0.5;
+    if (cx + w * 0.5 < 0 || cx - w * 0.5 > W) return;
+    spots.push({ img, x: cx, y: p.y, h, flip });
   };
-  // 1. Neck pockets: snowy hills hugging the hourglass bend, pines on the flat above
-  add(d.hill, NECK_Y + 10, 110, 1, 'center', 42);
-  add(d.pineCluster ?? d.pine, NECK_Y - 28, 105, 0.95, 'center', 48);
-  // 2. Upper battlefield margins (nothing above y 145)
-  add(d.pineSingle, 185, 90, 0.8, 'edge', 18);
-  add(d.rock, 245, 84, 0.72, 'edge', 18);
-  add(d.pineSingle, 300, 90, 0.95, 'edge', 18);
-  // 3. Lower three-lane margins along the canvas borders
-  add(d.pineSingle, 470, 90, 0.85, 'screen', 16);
-  add(d.rock, 545, 84, 0.8, 'screen', 18);
-  add(d.pine, 625, 90, 0.9, 'screen', 20);
-  add(d.pineSingle, 695, 90, 0.95, 'screen', 14);
+  // Hand-placed, deliberately asymmetric layout (left and right differ in kind, row, depth and size)
+  const left: Array<[Kind, number, number, number, boolean]> = [
+    ['single', 132, 34, 0.74, false],
+    ['cluster', 158, 104, 0.7, false],
+    ['rock', 204, 18, 0.6, false],
+    ['pine', 236, 74, 0.82, true],
+    ['single', 278, 14, 0.9, false],
+    ['rock', 300, 118, 0.72, true],
+    ['single', 338, 56, 0.86, false],
+    ['cluster', 392, 28, 0.9, false],
+    ['rock', 428, 78, 0.74, false],
+    ['cluster', NECK_Y - 28, 46, 0.95, false],
+    ['single', 470, -16, 0.85, false],
+    ['rock', 560, -14, 0.74, false],
+    ['pine', 640, -18, 0.9, false],
+    ['single', 722, -12, 1.0, true],
+  ];
+  const right: Array<[Kind, number, number, number, boolean]> = [
+    ['pine', 146, 62, 0.7, true],
+    ['single', 188, 16, 0.8, true],
+    ['cluster', 222, 98, 0.76, true],
+    ['rock', 262, 38, 0.64, true],
+    ['single', 306, 86, 0.92, false],
+    ['single', 352, 18, 0.84, true],
+    ['rock', 378, 92, 0.8, true],
+    ['pine', 414, 44, 0.9, true],
+    ['single', NECK_Y - 18, 64, 0.9, true],
+    ['rock', 498, -16, 0.7, true],
+    ['single', 588, -14, 0.9, true],
+    ['pine', 668, -18, 0.95, true],
+    ['rock', 742, -14, 0.82, false],
+  ];
+  for (const [k, wy, gap, sc, fl] of left) add(k, -1, wy, gap, sc, fl);
+  for (const [k, wy, gap, sc, fl] of right) add(k, 1, wy, gap, sc, fl);
   spots.sort((a, b) => a.y - b.y);
 
   ctx.save();

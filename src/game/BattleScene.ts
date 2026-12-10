@@ -1577,7 +1577,6 @@ export class BattleScene extends Phaser.Scene {
       outerMapImg,
       ti === 0
         ? {
-            hill: getCustomImage(this, 'deco-snow-hill'),
             pineCluster: getCustomImage(this, 'deco-snow-pine-cluster'),
             pine: getCustomImage(this, 'deco-snow-pine'),
             pineSingle: getCustomImage(this, 'deco-snow-pine-single'),

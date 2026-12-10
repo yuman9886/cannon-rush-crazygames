@@ -66,7 +66,6 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'deco-snow-rock', path: 'assets/props/deco-snow-rock.webp', displayH: 84 },
   { key: 'deco-snow-pine-single', path: 'assets/props/deco-snow-pine-single.webp', displayH: 90 },
   { key: 'deco-snow-pine-cluster', path: 'assets/props/deco-snow-pine-cluster.webp', displayH: 105 },
-  { key: 'deco-snow-hill', path: 'assets/props/deco-snow-hill.webp', displayH: 110 },
   // Wind zone VFX (2, WebGL ADD blending)
   { key: 'vfx-wind-tail', path: 'assets/props/vfx-wind-tail.webp', displayH: 220 },
   { key: 'vfx-wind-head', path: 'assets/props/vfx-wind-head.webp', displayH: 220 },
