@@ -777,13 +777,17 @@ export function drawBgMap(
     // Soft boundary: tone down everything outside the road instead of a hard dark outline,
     // plus a thin light lip just inside the edge so the border still reads.
     const EDGE_STYLE: Record<number, { dim: string; shade: string; lip: string }> = {
-      0: { dim: 'rgba(30, 50, 90, 0.22)', shade: 'rgba(20, 35, 70, 0.16)', lip: 'rgba(255, 255, 255, 0.75)' },
       1: { dim: 'rgba(70, 45, 20, 0.22)', shade: 'rgba(50, 30, 10, 0.16)', lip: 'rgba(255, 236, 190, 0.6)' },
       2: { dim: 'rgba(15, 10, 35, 0.28)', shade: 'rgba(10, 5, 25, 0.18)', lip: 'rgba(200, 180, 255, 0.45)' },
       3: { dim: 'rgba(30, 10, 5, 0.25)', shade: 'rgba(20, 5, 0, 0.18)', lip: 'rgba(255, 190, 140, 0.4)' },
       4: { dim: 'rgba(10, 15, 30, 0.28)', shade: 'rgba(5, 10, 20, 0.18)', lip: 'rgba(210, 220, 235, 0.45)' },
     };
     const es = EDGE_STYLE[ti];
+    // Theme 0's painting already follows the collision outline: no drawn boundary at all
+    if (!es) {
+      drawBreachLine(bgCtx, ti);
+      return;
+    }
     const roadPath = () => {
       bgCtx.beginPath();
       bgCtx.moveTo(edgeL[0].x, 0);
