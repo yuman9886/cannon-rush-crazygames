@@ -401,6 +401,69 @@ export function draw3DWallStrip(
 }
 
 
+/** Optional modular environment props baked into the static battlefield (theme 0: snow canyon). */
+export interface EnvPropImages {
+  wallSnow?: HTMLImageElement | null;
+  decoSnowPine?: HTMLImageElement | null;
+  decoSnowRock?: HTMLImageElement | null;
+}
+
+/**
+ * Draws a decoration fully outside the road: anchored on the ground at world row wy, with its inner edge
+ * kept at least 8 world units beyond wallBounds. side -1 = left shoulder, 1 = right shoulder (mirrored).
+ * Called before the road floor is filled, so the road always covers any overlap.
+ */
+function drawShoulderDeco(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  ti: number,
+  wy: number,
+  side: -1 | 1,
+  baseH: number,
+  gap = 8,
+): void {
+  const wb = wallBounds(ti, wy);
+  const edge = projectPoint(side < 0 ? wb[0] - gap : wb[1] + gap, wy);
+  const h = baseH * (edge.s / 1.15);
+  const w = h * (img.width / Math.max(1, img.height));
+  const innerX = edge.x;
+  const cx = innerX + side * w * 0.5;
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,23,42,0.22)';
+  ctx.beginPath();
+  ctx.ellipse(cx, edge.y - 2, w * 0.46, Math.max(3, h * 0.08), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.translate(cx, edge.y);
+  if (side > 0) ctx.scale(-1, 1);
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+  ctx.restore();
+}
+
+/** Snow stone lane divider sprite laid along the projected collision line x = wx, DIV_TOP..DIV_BOT. */
+function drawSnowDivider(ctx: CanvasRenderingContext2D, img: HTMLImageElement, wx: number): void {
+  const pTop = projectPoint(wx, DIV_TOP);
+  const pBot = projectPoint(wx, DIV_BOT);
+  const rise = 11 * pTop.s;
+  const topX = pTop.x;
+  const topY = pTop.y - rise;
+  const len = Math.hypot(pBot.x - topX, pBot.y - topY);
+  const ang = Math.atan2(pBot.x - topX, pBot.y - topY);
+  const w = 18;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.30)';
+  ctx.beginPath();
+  ctx.moveTo(pTop.x + 3, pTop.y + 2);
+  ctx.lineTo(pTop.x + 3 + w * 0.6, pTop.y + 3);
+  ctx.lineTo(pBot.x + 5 + w * 0.6, pBot.y + 6);
+  ctx.lineTo(pBot.x + 3, pBot.y + 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.translate(topX, topY);
+  ctx.rotate(-ang);
+  ctx.drawImage(img, -w * 0.5, 0, w, len);
+  ctx.restore();
+}
+
 /** Perspective breach line (BREACH_Y): defense line the red army must not cross. */
 function drawBreachLine(bgCtx: CanvasRenderingContext2D, ti: number): void {
   const wbBr = wallBounds(ti, BREACH_Y);
@@ -428,41 +491,9 @@ export function drawBgMap(
   floorTileImg?: HTMLImageElement | null,
   backdropImg?: HTMLImageElement | null,
   hasThroneSprite = false,
-  fullMapImg?: HTMLImageElement | null,
+  envProps?: EnvPropImages,
 ): void {
   const bgCtx = ctx;
-
-  // Hand-painted full battlefield (ti 0..4): one image replaces backdrop, road, cliffs, walls and bays.
-  // Special modes (ti 5..7) and missing images fall through to the procedural renderer below.
-  if (fullMapImg && ti >= 0 && ti <= 4) {
-    bgCtx.drawImage(fullMapImg, 0, 0, W, H);
-    // Edge reinforcement along the real collision walls so the playable road reads clearly
-    const edgeL: Array<{ x: number; y: number }> = [];
-    const edgeR: Array<{ x: number; y: number }> = [];
-    for (let y = MAP_TOP; y <= H; y += 6) {
-      const b = wallBounds(ti, y);
-      edgeL.push(projectPoint(b[0], y));
-      edgeR.push(projectPoint(b[1], y));
-    }
-    const strokeEdges = (style: string, width: number) => {
-      bgCtx.strokeStyle = style;
-      bgCtx.lineWidth = width;
-      for (const pts of [edgeL, edgeR]) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) bgCtx.lineTo(pts[i].x, pts[i].y);
-        bgCtx.stroke();
-      }
-    };
-    bgCtx.save();
-    bgCtx.lineJoin = 'round';
-    bgCtx.lineCap = 'round';
-    strokeEdges('rgba(10, 15, 28, 0.34)', 8);
-    strokeEdges('rgba(15, 23, 42, 0.72)', 2.6);
-    bgCtx.restore();
-    drawBreachLine(bgCtx, ti);
-    return;
-  }
 
   if (backdropImg) {
     const iw = backdropImg.width || W;
@@ -817,6 +848,25 @@ export function drawBgMap(
     }
   }
 
+  // 3b. Theme 0 modular snow-canyon shoulders (baked once; road floor below covers any overlap)
+  if (ti === 0 && envProps) {
+    const pine = envProps.decoSnowPine;
+    const rock = envProps.decoSnowRock;
+    const decos: Array<[HTMLImageElement | null | undefined, number, number, number]> = [
+      [pine, 180, 90, 10],
+      [rock, 260, 80, 6],
+      [rock, NECK_Y - 18, 80, 2],
+      [rock, NECK_Y + 18, 80, 2],
+      [pine, 470, 90, 10],
+      [rock, 580, 80, 6],
+    ];
+    for (const [img, wy, baseH, gap] of decos) {
+      if (!img) continue;
+      drawShoulderDeco(bgCtx, img, ti, wy, -1, baseH, Math.max(8, gap));
+      drawShoulderDeco(bgCtx, img, ti, wy, 1, baseH, Math.max(8, gap));
+    }
+  }
+
   // 4. Playable 3D Perspective Road Floor Polygon
   const traceRoad = () => {
     bgCtx.beginPath();
@@ -1093,6 +1143,27 @@ export function drawBgMap(
   drawSideParapet(leftPts, -1);
   drawSideParapet(rightPts, 1);
 
+  // 5b. Road edge reinforcement (ti 0..4): soft contact shadow + crisp cartoon outline on the collision edge
+  if (ti >= 0 && ti <= 4) {
+    bgCtx.save();
+    bgCtx.lineJoin = 'round';
+    bgCtx.lineCap = 'round';
+    for (const [style, width] of [
+      ['rgba(10, 15, 28, 0.34)', 8],
+      ['rgba(15, 23, 42, 0.72)', 2.6],
+    ] as const) {
+      bgCtx.strokeStyle = style;
+      bgCtx.lineWidth = width;
+      for (const pts of [leftPts, rightPts]) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) bgCtx.lineTo(pts[i].x, pts[i].y);
+        bgCtx.stroke();
+      }
+    }
+    bgCtx.restore();
+  }
+
   // 6. Siege Castle Base Strip (ti === 4), Abyssal Throne Dais (ti === 5), or Soft Fog-of-War Road Horizon Blend (ti 0..3)
   const nb = wallBounds(ti, MAP_TOP);
   const pFL = projectPoint(nb[0] - 8, MAP_TOP);
@@ -1302,9 +1373,14 @@ export function drawBgMap(
       }
       draw3DWallStrip(bgCtx, DIV_R, SEAL_TOP, DIV_R, DIV_BOT, 3.5, 11, wallTop, wallDark, wallMid);
     }
-    draw3DWallStrip(bgCtx, DIV_L, DIV_TOP, DIV_L, DIV_BOT, 3.5, 11, wallTop, wallDark, wallMid);
-    if (ti === 0) {
-      draw3DWallStrip(bgCtx, DIV_R, DIV_TOP, DIV_R, DIV_BOT, 3.5, 11, wallTop, wallDark, wallMid);
+    if (ti === 0 && envProps?.wallSnow) {
+      drawSnowDivider(bgCtx, envProps.wallSnow, DIV_L);
+      drawSnowDivider(bgCtx, envProps.wallSnow, DIV_R);
+    } else {
+      draw3DWallStrip(bgCtx, DIV_L, DIV_TOP, DIV_L, DIV_BOT, 3.5, 11, wallTop, wallDark, wallMid);
+      if (ti === 0) {
+        draw3DWallStrip(bgCtx, DIV_R, DIV_TOP, DIV_R, DIV_BOT, 3.5, 11, wallTop, wallDark, wallMid);
+      }
     }
   }
 
