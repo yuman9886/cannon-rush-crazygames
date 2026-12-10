@@ -450,24 +450,25 @@ export class BattleScene extends Phaser.Scene {
     this.bakeBgTexture(6);
     this.bakeBgTexture(7);
     for (let fti = 0; fti < 4; fti++) {
-      const fTex = this.textures.createCanvas(`fog-veil-${fti}`, W + 60, 148);
+      const fTex = this.textures.createCanvas(`fog-veil-${fti}`, W + 60, 236);
       if (fTex) {
-        drawTopFogVeil(fTex.getContext(), fti, W + 60, 148);
+        drawTopFogVeil(fTex.getContext(), fti, W + 60, 236);
         fTex.refresh();
       }
     }
 
     this.bgImg = this.add.image(W * 0.5, H * 0.5, `bg-baked-${this.spec.ti}`).setDepth(0);
     this.rebuildFgProps(this.spec.ti);
-    const topRoadY = projectPoint(W * 0.5, MAP_TOP).y;
     const initFogKey = `fog-veil-${this.spec.ti === 6 ? 1 : this.spec.ti >= 4 ? 0 : this.spec.ti}`;
     this.fogVeil1 = this.add
-      .image(W * 0.5, topRoadY + 28, initFogKey)
+      .image(W * 0.5, 0, initFogKey)
+      .setOrigin(0.5, 0)
       .setDepth(14.4)
       .setAlpha(0.88)
       .setVisible(this.spec.ti !== 4 && this.spec.ti !== 5 && this.spec.ti !== 6 && this.spec.ti !== 7);
     this.fogVeil2 = this.add
-      .image(W * 0.5, topRoadY + 18, initFogKey)
+      .image(W * 0.5, -6, initFogKey)
+      .setOrigin(0.5, 0)
       .setDepth(14.5)
       .setAlpha(0.58)
       .setFlipX(true)

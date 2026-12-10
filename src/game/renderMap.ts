@@ -508,6 +508,44 @@ export function drawBgMap(
       edgeL.push(projectPoint(b[0], y));
       edgeR.push(projectPoint(b[1], y));
     }
+    // Clean road floor inside the collision outline: no painted hill, rock or tree may intrude
+    if (floorTileImg) {
+      bgCtx.save();
+      bgCtx.beginPath();
+      bgCtx.moveTo(edgeL[0].x, edgeL[0].y);
+      for (let i = 1; i < edgeL.length; i++) bgCtx.lineTo(edgeL[i].x, edgeL[i].y);
+      for (let i = edgeR.length - 1; i >= 0; i--) bgCtx.lineTo(edgeR[i].x, edgeR[i].y);
+      bgCtx.closePath();
+      bgCtx.clip();
+      const pat = bgCtx.createPattern(floorTileImg, 'repeat');
+      if (pat) {
+        const tileSc = 108 / Math.max(1, floorTileImg.width);
+        bgCtx.save();
+        bgCtx.scale(tileSc, tileSc);
+        bgCtx.fillStyle = pat;
+        bgCtx.fillRect(0, 0, W / tileSc, H / tileSc);
+        bgCtx.restore();
+      }
+      if (ti === 0) {
+        // Blend the tiles into the painted snowfield tone
+        const snow = bgCtx.createLinearGradient(0, edgeL[0].y, 0, H);
+        snow.addColorStop(0, 'rgba(235, 244, 255, 0.32)');
+        snow.addColorStop(1, 'rgba(215, 232, 248, 0.16)');
+        bgCtx.fillStyle = snow;
+        bgCtx.fillRect(0, 0, W, H);
+      }
+      // Inner edge contact shadow (only the inside half of the stroke survives the clip)
+      bgCtx.lineJoin = 'round';
+      bgCtx.strokeStyle = 'rgba(10, 15, 28, 0.22)';
+      bgCtx.lineWidth = 22;
+      for (const pts of [edgeL, edgeR]) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) bgCtx.lineTo(pts[i].x, pts[i].y);
+        bgCtx.stroke();
+      }
+      bgCtx.restore();
+    }
     const strokeEdges = (style: string, width: number) => {
       bgCtx.strokeStyle = style;
       bgCtx.lineWidth = width;
@@ -2424,29 +2462,31 @@ export function drawTopFogVeil(ctx: CanvasRenderingContext2D, ti: number, w: num
           ? { dense: 'rgba(49,46,129,0.90)', mid: 'rgba(139,92,246,0.46)', zero: 'rgba(139,92,246,0)' }
           : { dense: 'rgba(45,26,22,0.92)', mid: 'rgba(234,88,12,0.34)', zero: 'rgba(234,88,12,0)' };
 
-  // Soft vertical mist curtain: dense 0..42, fading 42..105, clear 105..148
+  // Soft vertical mist curtain: dense from y = 0 (no top cut line) to 108, then fading to clear at h
+  const solid = Math.min(108, h * 0.46);
   const vg = ctx.createLinearGradient(0, 0, 0, h);
   vg.addColorStop(0, pal.dense);
-  vg.addColorStop(Math.min(0.45, 42 / Math.max(1, h)), pal.mid);
-  vg.addColorStop(Math.min(0.82, 105 / Math.max(1, h)), 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(0,0,0,0)');
+  vg.addColorStop(solid / Math.max(1, h), pal.dense);
+  vg.addColorStop(Math.min(0.8, (solid + (h - solid) * 0.42) / Math.max(1, h)), pal.mid);
+  vg.addColorStop(1, pal.zero);
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, w, h);
 
   // Overlapping volumetric fog cloud puffs across top horizon
+  // Cloud puffs along the lower edge of the dense band, feathering it into the clear zone
   const puffs = [
-    [0.06, 26, 62, 1.0],
-    [0.16, 36, 70, 0.85],
-    [0.27, 22, 66, 0.95],
-    [0.38, 38, 74, 0.88],
-    [0.49, 24, 72, 1.0],
-    [0.60, 36, 74, 0.88],
-    [0.71, 22, 66, 0.95],
-    [0.82, 34, 68, 0.86],
-    [0.93, 25, 62, 1.0],
-    [0.32, 54, 58, 0.52],
-    [0.68, 54, 58, 0.52],
-  ];
+    [0.06, 110, 62, 1.0],
+    [0.16, 120, 70, 0.85],
+    [0.27, 106, 66, 0.95],
+    [0.38, 122, 74, 0.88],
+    [0.49, 108, 72, 1.0],
+    [0.60, 120, 74, 0.88],
+    [0.71, 106, 66, 0.95],
+    [0.82, 118, 68, 0.86],
+    [0.93, 109, 62, 1.0],
+    [0.32, 140, 58, 0.52],
+    [0.68, 140, 58, 0.52],
+  ].map(([rx, cy, rad, st]) => [rx, (cy * h) / 236, rad, st]);
   for (let i = 0; i < puffs.length; i++) {
     const [rx, cy, rad, strength] = puffs[i];
     const cx = w * rx;
