@@ -764,44 +764,6 @@ export function drawBgMap(
       edgeL.push(projectPoint(b[0], y));
       edgeR.push(projectPoint(b[1], y));
     }
-    // Clean road floor inside the collision outline: no painted hill, rock or tree may intrude
-    if (floorTileImg) {
-      bgCtx.save();
-      bgCtx.beginPath();
-      bgCtx.moveTo(edgeL[0].x, edgeL[0].y);
-      for (let i = 1; i < edgeL.length; i++) bgCtx.lineTo(edgeL[i].x, edgeL[i].y);
-      for (let i = edgeR.length - 1; i >= 0; i--) bgCtx.lineTo(edgeR[i].x, edgeR[i].y);
-      bgCtx.closePath();
-      bgCtx.clip();
-      const pat = bgCtx.createPattern(floorTileImg, 'repeat');
-      if (pat) {
-        const tileSc = 108 / Math.max(1, floorTileImg.width);
-        bgCtx.save();
-        bgCtx.scale(tileSc, tileSc);
-        bgCtx.fillStyle = pat;
-        bgCtx.fillRect(0, 0, W / tileSc, H / tileSc);
-        bgCtx.restore();
-      }
-      if (ti === 0) {
-        // Blend the tiles into the painted snowfield tone
-        const snow = bgCtx.createLinearGradient(0, edgeL[0].y, 0, H);
-        snow.addColorStop(0, 'rgba(235, 244, 255, 0.32)');
-        snow.addColorStop(1, 'rgba(215, 232, 248, 0.16)');
-        bgCtx.fillStyle = snow;
-        bgCtx.fillRect(0, 0, W, H);
-      }
-      // Inner edge contact shadow (only the inside half of the stroke survives the clip)
-      bgCtx.lineJoin = 'round';
-      bgCtx.strokeStyle = 'rgba(10, 15, 28, 0.22)';
-      bgCtx.lineWidth = 22;
-      for (const pts of [edgeL, edgeR]) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) bgCtx.lineTo(pts[i].x, pts[i].y);
-        bgCtx.stroke();
-      }
-      bgCtx.restore();
-    }
     const strokeEdges = (style: string, width: number) => {
       bgCtx.strokeStyle = style;
       bgCtx.lineWidth = width;

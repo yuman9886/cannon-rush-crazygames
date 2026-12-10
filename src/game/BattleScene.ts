@@ -1614,15 +1614,39 @@ export class BattleScene extends Phaser.Scene {
           { x: DIV_R, topY: DIV_TOP, botY: DIV_BOT },
         ],
       },
-      1: {
-        key: 'wall-citadel',
-        width: 16,
-        walls: [
-          { x: DIV_L, topY: DIV_TOP, botY: DIV_BOT },
-          { x: DIV_R, topY: SEAL_TOP, botY: DIV_BOT },
-        ],
-      },
     };
+    const wallDepth = 10 + ((DIV_BOT * 0.2) | 0) * 0.01 + 0.008;
+    // ti 1..4: dividers cut out of the painted full map, placed back on their exact screen rect [key, x0, y0, x1, y1]
+    const CUT_WALLS: Record<number, Array<[string, number, number, number, number]>> = {
+      1: [
+        ['wallcut-1-0', 135.83, 418.33, 172.5, 563.33],
+        ['wallcut-1-1', 247.5, 418.33, 284.17, 562.5],
+      ],
+      2: [
+        ['wallcut-2-0', 144.17, 427.5, 168.33, 563.33],
+        ['wallcut-2-1', 246.67, 418.33, 269.17, 561.67],
+      ],
+      3: [
+        ['wallcut-3-0', 129.17, 418.33, 155.83, 558.33],
+        ['wallcut-3-1', 200.83, 435.83, 219.17, 561.67],
+        ['wallcut-3-2', 265.0, 418.33, 291.67, 558.33],
+      ],
+      4: [
+        ['wallcut-4-0', 125.83, 417.5, 155.83, 563.33],
+        ['wallcut-4-1', 194.17, 434.17, 219.17, 564.17],
+        ['wallcut-4-2', 258.33, 416.67, 287.5, 563.33],
+      ],
+    };
+    const cuts = CUT_WALLS[ti];
+    if (cuts && this.textures.exists(`map-${ti}`)) {
+      for (const [key, x0, y0, x1, y1] of cuts) {
+        if (!hasCustomAsset(key) || !this.textures.exists(key)) continue;
+        this.fgProps.push(
+          this.add.image(x0, y0, key).setOrigin(0, 0).setDisplaySize(x1 - x0, y1 - y0).setDepth(wallDepth),
+        );
+      }
+      return;
+    }
     const cfg = FG_WALLS[ti];
     if (!cfg || !hasCustomAsset(cfg.key) || !this.textures.exists(cfg.key)) return;
     for (const wl of cfg.walls) {
