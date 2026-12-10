@@ -61,18 +61,12 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'banner-lane', path: 'assets/props/banner-lane.webp', displayH: 30 },
   { key: 'banner-boost', path: 'assets/props/banner-boost.webp', displayH: 34 },
   // Theme 0 modular snow canyon props (baked into the static battlefield)
+  // Theme lane divider walls (ti 0..4), Y-sorted foreground props along the collision lines
   { key: 'wall-snow', path: 'assets/props/wall-snow.webp', displayH: 130 },
-  // Lane dividers cut out of the painted full maps (ti 1..4), drawn as Y-sorted foreground props
-  { key: 'wallcut-1-0', path: 'assets/props/wallcut-1-0.webp', displayH: 145 },
-  { key: 'wallcut-1-1', path: 'assets/props/wallcut-1-1.webp', displayH: 144 },
-  { key: 'wallcut-2-0', path: 'assets/props/wallcut-2-0.webp', displayH: 136 },
-  { key: 'wallcut-2-1', path: 'assets/props/wallcut-2-1.webp', displayH: 143 },
-  { key: 'wallcut-3-0', path: 'assets/props/wallcut-3-0.webp', displayH: 140 },
-  { key: 'wallcut-3-1', path: 'assets/props/wallcut-3-1.webp', displayH: 126 },
-  { key: 'wallcut-3-2', path: 'assets/props/wallcut-3-2.webp', displayH: 140 },
-  { key: 'wallcut-4-0', path: 'assets/props/wallcut-4-0.webp', displayH: 146 },
-  { key: 'wallcut-4-1', path: 'assets/props/wallcut-4-1.webp', displayH: 130 },
-  { key: 'wallcut-4-2', path: 'assets/props/wallcut-4-2.webp', displayH: 147 },
+  { key: 'wall-citadel', path: 'assets/props/wall-citadel.webp', displayH: 130 },
+  { key: 'wall-abyss', path: 'assets/props/wall-abyss.webp', displayH: 130 },
+  { key: 'wall-volcano', path: 'assets/props/wall-volcano.webp', displayH: 130 },
+  { key: 'wall-castle', path: 'assets/props/wall-castle.webp', displayH: 130 },
   // Wind zone VFX (2, WebGL ADD blending)
   { key: 'vfx-wind-tail', path: 'assets/props/vfx-wind-tail.webp', displayH: 220 },
   { key: 'vfx-wind-head', path: 'assets/props/vfx-wind-head.webp', displayH: 220 },
