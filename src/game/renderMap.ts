@@ -493,8 +493,52 @@ export function drawBgMap(
   hasThroneSprite = false,
   envProps?: EnvPropImages,
   fullMapImg?: HTMLImageElement | null,
+  fieldMapImg?: HTMLImageElement | null,
+  outerMapImg?: HTMLImageElement | null,
 ): void {
   const bgCtx = ctx;
+
+  // Split battlefield (ti 0..4): outer art everywhere, field art only inside the real collision outline
+  if (outerMapImg && fieldMapImg && ti >= 0 && ti <= 4) {
+    const edgeL: Array<{ x: number; y: number }> = [];
+    const edgeR: Array<{ x: number; y: number }> = [];
+    for (let y = MAP_TOP; y <= H; y += 6) {
+      const b = wallBounds(ti, y);
+      edgeL.push(projectPoint(b[0], y));
+      edgeR.push(projectPoint(b[1], y));
+    }
+    const strokeEdges = (style: string, width: number) => {
+      bgCtx.strokeStyle = style;
+      bgCtx.lineWidth = width;
+      for (const pts of [edgeL, edgeR]) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) bgCtx.lineTo(pts[i].x, pts[i].y);
+        bgCtx.stroke();
+      }
+    };
+    bgCtx.drawImage(outerMapImg, 0, 0, W, H);
+    bgCtx.save();
+    bgCtx.beginPath();
+    bgCtx.moveTo(edgeL[0].x, edgeL[0].y);
+    for (let i = 1; i < edgeL.length; i++) bgCtx.lineTo(edgeL[i].x, edgeL[i].y);
+    for (let i = edgeR.length - 1; i >= 0; i--) bgCtx.lineTo(edgeR[i].x, edgeR[i].y);
+    bgCtx.closePath();
+    bgCtx.clip();
+    bgCtx.drawImage(fieldMapImg, 0, 0, W, H);
+    // Inner edge contact shadow (only the inside half of the stroke survives the clip)
+    bgCtx.lineJoin = 'round';
+    strokeEdges('rgba(10, 15, 28, 0.24)', 20);
+    bgCtx.restore();
+    bgCtx.save();
+    bgCtx.lineJoin = 'round';
+    bgCtx.lineCap = 'round';
+    strokeEdges('rgba(10, 15, 28, 0.34)', 8);
+    strokeEdges('rgba(15, 23, 42, 0.72)', 2.6);
+    bgCtx.restore();
+    drawBreachLine(bgCtx, ti);
+    return;
+  }
 
   // Hand-painted full battlefield (ti 0..4): one image replaces backdrop, road, cliffs, walls and bays.
   // Special modes (ti 5..7) and missing images fall through to the procedural renderer below.

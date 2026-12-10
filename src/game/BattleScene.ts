@@ -1562,7 +1562,20 @@ export class BattleScene extends Phaser.Scene {
           }
         : undefined;
     const fullMapImg = ti >= 0 && ti <= 4 ? getCustomImage(this, `map-${ti}`) : null;
-    drawBgMap(tex.getContext(), ti, tileImg, backdropImg, hasCustomAsset('prop-throne'), envProps, fullMapImg);
+    const splitMap = ti >= 0 && ti <= 4;
+    const fieldMapImg = splitMap ? getCustomImage(this, `field-${ti}`) : null;
+    const outerMapImg = splitMap ? getCustomImage(this, `outer-${ti}`) : null;
+    drawBgMap(
+      tex.getContext(),
+      ti,
+      tileImg,
+      backdropImg,
+      hasCustomAsset('prop-throne'),
+      envProps,
+      fullMapImg,
+      fieldMapImg,
+      outerMapImg,
+    );
     tex.refresh();
   }
 

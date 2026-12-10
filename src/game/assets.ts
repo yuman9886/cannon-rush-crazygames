@@ -79,6 +79,9 @@ export const SPRITE_MANIFEST: SpriteAssetSpec[] = [
   { key: 'map-2', path: 'assets/maps/map-2.webp', displayH: 760 },
   { key: 'map-3', path: 'assets/maps/map-3.webp', displayH: 760 },
   { key: 'map-4', path: 'assets/maps/map-4.webp', displayH: 760 },
+  // Split battlefields: inner field + outer surroundings (theme 0; field-1..4 / outer-1..4 can be added later)
+  { key: 'field-0', path: 'assets/maps/field-0.webp', displayH: 760 },
+  { key: 'outer-0', path: 'assets/maps/outer-0.webp', displayH: 760 },
   // Stage full backdrops (5)
   { key: 'bg-0', path: 'assets/maps/bg-0.webp', displayH: 760 },
   { key: 'bg-1', path: 'assets/maps/bg-1.webp', displayH: 760 },
